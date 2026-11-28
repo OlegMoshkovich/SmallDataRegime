@@ -86,6 +86,19 @@ export function Header() {
     const pathOn =
       pathname === url.pathname || (url.pathname !== "/" && pathname.startsWith(`${url.pathname}/`));
     if (!pathOn) return false;
+    const view = url.searchParams.get("view");
+    if (view) {
+      if (searchParams.get("view") === view) return true;
+      const shared = nav.some((entry) => {
+        const children = itemsOf(entry);
+        if (!children) return false;
+        return children.some((child) => {
+          if (child.href === href) return false;
+          return new URL(child.href, "http://local").pathname === url.pathname;
+        });
+      });
+      return !shared && pathname === url.pathname;
+    }
     const group = url.searchParams.get("group");
     if (!group) return true;
     const active = searchParams.get("group") ?? "sdr";
@@ -94,7 +107,7 @@ export function Header() {
 
   function selected(item: Item) {
     const items = itemsOf(item);
-    if (items) return items.some((child) => current(child.href));
+    if (items) return items.some((child) => current(child.href)) || current(item.href);
     return current(item.href);
   }
 

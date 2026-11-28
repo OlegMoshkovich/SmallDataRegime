@@ -147,15 +147,161 @@ function RunLink({
   );
 }
 
-function CursorRunDiagram() {
+const gleanNodes: Record<string, { label: string; detail: string; more: string; info: string; example: string }> = {
+  ide: {
+    label: "SOURCES",
+    detail: "the apps",
+    more: "files stay there",
+    info: "Drive, SharePoint, Slack, and the rest stay the system of record. Glean reads them. It does not become the place a policy is published.",
+    example: "The travel policy stays in SharePoint. The employee opens the cited page there.",
+  },
+  chat: {
+    label: "ASSISTANT",
+    detail: "the question",
+    more: "this person",
+    info: "A person asks in plain language. The thread holds the question and the cited answer.",
+    example: "An employee asks what the travel policy allows. The next turn still knows which page was cited.",
+  },
+  server: {
+    label: "GLEAN",
+    detail: "every question",
+    more: "permissions first",
+    info: "Every question goes through Glean. It checks the signed-in person, retrieves only passages they can open, and then calls the model.",
+    example: "The travel question is checked against that person’s SharePoint grants before a passage is retrieved.",
+  },
+  trace: {
+    label: "CITATIONS",
+    detail: "the sources",
+    more: "in the answer",
+    info: "The answer names the documents it used. Each citation opens the file in the source.",
+    example: "The travel answer cites the policy page. That page is the citation, not a second copy.",
+  },
+  sync: {
+    label: "CRAWL",
+    detail: "connectors",
+    more: "what changed",
+    info: "One connector per application crawls documents, the permission map, people, and activity. A webhook or the next crawl picks up what changed.",
+    example: "An admin connects SharePoint. A later edit to the policy arrives by webhook. The crawl does not start over.",
+  },
+  tools: {
+    label: "ACTIONS",
+    detail: "live tools",
+    more: "not the index",
+    info: "A tool talks to a system at request time: a ticket, a status, a warehouse question. Those records are not copied into the document index.",
+    example: "The agent looks up the open travel ticket. The ticket stays in Jira.",
+  },
+  loop: {
+    label: "AGENT",
+    detail: "one procedure",
+    more: "as that person",
+    info: "An agent runs a repeatable job as the person who started it, with that person’s permissions. It reads, then acts, then waits.",
+    example: "A diligence agent collects the security pack, the last review, and the open ticket. You stop it after the pack is gathered. The ticket is not updated.",
+  },
+  cache: {
+    label: "GRAPH",
+    detail: "content, people",
+    more: "and activity",
+    info: "The knowledge graph links documents, people, and activity across every connected source. Glean ranks and retrieves with it, so an answer reflects who is asking and what their team works on, not just keyword overlap. Permissions are still checked for the signed-in person.",
+    example: "A question about the launch surfaces the doc this person’s own team last edited, ranked by the graph, ahead of an older copy elsewhere.",
+  },
+  index: {
+    label: "INDEX",
+    detail: "passages",
+    more: "and permissions",
+    info: "The index keeps terms, embeddings, metadata, and the permission snapshot. The source file remains the record.",
+    example: "Search finds the travel policy from the index. The file itself stays in SharePoint.",
+  },
+  model: {
+    label: "MODEL",
+    detail: "the answer",
+    more: "from passages",
+    info: "The model answers from the passages this person can open. A document the permission check removed is not in the prompt.",
+    example: "The model writes the travel answer from the cited policy page.",
+  },
+};
+
+const databricksNodes: Record<string, { label: string; detail: string; more: string; info: string; example: string }> = {
+  ide: {
+    label: "GENIE",
+    detail: "plain question",
+    more: "becomes SQL",
+    info: "An analyst asks in plain language. Genie turns the question into SQL against a metric view, then sends it to the warehouse.",
+    example: "An analyst asks for this quarter’s NPS. Genie writes the SQL against gold.customer_metrics.",
+  },
+  chat: {
+    label: "SQL",
+    detail: "the warehouse",
+    more: "reads Delta",
+    info: "The SQL warehouse runs the query. It reads the Delta tables Spark wrote, applies the Catalog grant, and returns rows.",
+    example: "The dashboard sends SELECT nps FROM gold.customer_metrics. The warehouse returns one number.",
+  },
+  server: {
+    label: "CATALOG",
+    detail: "every query",
+    more: "the grant",
+    info: "Unity Catalog is the governance layer. A notebook, a Genie question, an agent, and an app each ask Catalog before they touch a table or a model. A missing grant stops the query.",
+    example: "The NPS question names gold.customer_metrics. Catalog checks the analyst’s grant before the warehouse reads a row.",
+  },
+  trace: {
+    label: "AUDIT",
+    detail: "who read it",
+    more: "and lineage",
+    info: "Catalog records who read a table, which job wrote it, and which model was trained on it.",
+    example: "The audit shows the analyst read gold.customer_metrics, and the nightly job that wrote it.",
+  },
+  sync: {
+    label: "SPARK",
+    detail: "the clusters",
+    more: "writes tables",
+    info: "Spark runs the Lakeflow jobs. A transformation is split into tasks, then committed as one Delta transaction.",
+    example: "The hourly job writes silver.card_payments. Readers see the previous version until the commit finishes.",
+  },
+  tools: {
+    label: "GATEWAY",
+    detail: "the model call",
+    more: "caller and cost",
+    info: "AI Gateway sits in front of model serving. It records the caller, the model, the token cost, and the response, and it applies the limit.",
+    example: "The agent calls the scoring endpoint. The gateway logs the caller and the cost of that request.",
+  },
+  loop: {
+    label: "AGENTS",
+    detail: "one task",
+    more: "on the tables",
+    info: "An agent retrieves rows or documents, calls a model, and returns an answer. Catalog still decides which tables and model versions it may open.",
+    example: "The agent reads the customer’s Delta row, searches the documents, and model serving returns the score.",
+  },
+  cache: {
+    label: "VECTOR",
+    detail: "the embeddings",
+    more: "synced from Delta",
+    info: "Mosaic AI Vector Search keeps an embedding index synced from a Delta table. An agent queries it to retrieve passages before it calls the model. The index is a Unity Catalog object, so the same grant that governs the table governs the index.",
+    example: "The support agent searches the policy embeddings in Vector Search, then passes the top passages to model serving.",
+  },
+  index: {
+    label: "DELTA",
+    detail: "the tables",
+    more: "one shared copy",
+    info: "Delta tables are the shared copy. Spark writes them. The warehouse, the agents, and the apps read the same files.",
+    example: "Spark writes silver.card_payments. The warehouse, the agent, and the app all read that table.",
+  },
+  model: {
+    label: "SERVING",
+    detail: "the endpoint",
+    more: "from MLflow",
+    info: "Model serving hosts a named model on an endpoint. Agent Bricks calls it through the gateway. Catalog decides who may call it.",
+    example: "The score comes back from the endpoint. The model version stays registered in MLflow.",
+  },
+};
+
+export function CursorRunDiagram({ story = "cursor" }: { story?: "cursor" | "glean" | "databricks" }) {
   const col = [170, 360, 554, 744];
   const ide = { x: col[0], y: 118 };
   const chat = { x: col[1], y: 118 };
   const server = { x: col[2], y: 118 };
   const trace = { x: col[3], y: 118 };
   const sync = { x: col[0], y: 212 };
-  const tools = { x: col[1], y: 212 };
-  const loop = { x: col[2], y: 212 };
+  const tools = { x: story === "databricks" ? col[2] : col[1], y: 212 };
+  const loop = { x: story === "databricks" ? col[1] : col[2], y: 212 };
   const cache = { x: col[3], y: 212 };
   const index = { x: (col[0] + col[1]) / 2, y: 306 };
   const model = { x: col[2], y: 306 };
@@ -218,12 +364,14 @@ function CursorRunDiagram() {
   }
 
   const node = { onShow: showTip, onHide: hideTip, onPress: pressTip };
+  const told = (id: string, fallback: { label: string; detail: string; more: string; info: string; example: string }) =>
+    story === "glean" ? gleanNodes[id] : story === "databricks" ? databricksNodes[id] : fallback;
 
   return (
     <section ref={sectionRef} className="relative border border-line bg-surface px-4 py-8 lg:px-8 lg:py-10">
       <p className="flex items-center gap-2 font-mono text-[0.75rem] tracking-[-0.015rem] text-accent uppercase">
         <span className="size-1.5 bg-accent" aria-hidden />
-        How Cursor runs
+        {story === "glean" ? "How Glean runs" : story === "databricks" ? "How Databricks runs" : "How Cursor runs"}
       </p>
       <div className="mt-6 max-w-full min-w-0 overflow-x-auto">
         <svg
@@ -234,7 +382,11 @@ function CursorRunDiagram() {
           viewBox="0 0 860 448"
           className="block h-auto w-full min-w-[40rem]"
           role="img"
-          aria-label="How Cursor runs. The IDE and the chat stay on this machine. Every request goes to Cursor’s server, which builds the prompt. The agent loop calls tools locally. The index keeps the path and the lines. The chat log is the trace of the run. The model call leaves through that server."
+          aria-label={story === "glean"
+            ? "How Glean runs. Connectors crawl the sources. The index keeps passages and the permission snapshot. The knowledge graph links documents, people, and activity, and ranks what is retrieved. Every question checks the signed-in person, then the model answers from those passages. The file stays in the source."
+            : story === "databricks"
+              ? "How Databricks runs. Genie turns a question into SQL. The warehouse reads Delta. Unity Catalog checks the grant on every query. Spark writes the tables. Vector Search retrieves embeddings synced from Delta, and agents call model serving through the gateway."
+              : "How Cursor runs. The IDE and the chat stay on this machine. Every request goes to Cursor’s server, which builds the prompt. The agent loop calls tools locally. The index keeps the path and the lines. The chat log is the trace of the run. The model call leaves through that server."}
         >
           <rect x="76" y="64" width="760" height="326" fill="#f4f3f2" stroke="#d6d3d2" />
 
@@ -250,56 +402,24 @@ function CursorRunDiagram() {
           <RunLink id="sync-index" picked={picked} onPick={pickEdge} idle="#c8c4c2" width={1.25} dashed d={`M${sync.x + 6},${sync.y + 4} L${index.x - 8},${index.y - 18}`} />
           <RunLink id="server-model" picked={picked} onPick={pickEdge} idle="#FF5C00" width={1.6} d={`M${server.x + 14},${server.y - 8} C ${server.x + 150},${server.y + 24} ${model.x + 150},${model.y - 80} ${model.x + 12},${model.y - 18}`} />
 
-          <CodeNode x={ide.x} y={ide.y} mark={mark("ide")} label="IDE" detail="this machine" more="read, edit, shell"
-            info="You type the task here. Read, edit, search, and the terminal run in the IDE, on your machine."
-            example="A developer types the order status task in the IDE. Search, read, and edit of the schema, the API handler, and the page all run in that window, on this machine, in the folder already open."
-            onSelect={() => pick("ide")}
-            {...node} />
-          <CodeNode x={chat.x} y={chat.y} mark={mark("chat")} label="CHAT" detail="this thread" more="previous turns"
-            info="This thread holds the previous turns. The next request sends that thread with the task."
-            example="The thread already holds the schema read and the migration edit. The next turn sends that thread, so the API step starts from the order status work already done."
-            onSelect={() => pick("chat")}
-            {...node} />
-          <CodeNode x={server.x} y={server.y} mark={mark("server")} accent label="SERVER" detail="every request" more="builds the prompt"
-            info="Every request goes to Cursor’s server over HTTPS, including one that uses your own key. The server builds the prompt and calls the model."
-            example="Each step of the order status task goes to Cursor’s server. The server builds the prompt from the task, the thread, and the tool results for the schema, the API, and the page, then calls the model."
-            onSelect={() => pick("server")}
-            {...node} />
-          <CodeNode x={trace.x} y={trace.y} mark={mark("trace")} label="TRACE" detail="the chat log" more="on this machine"
-            info="The chat log on this machine is the trace of the run: the task, each tool call, and each model turn."
-            example="The chat log on this machine keeps the trace: the order status task, the search of the schema, the edit of the migration, the edit of the API, the edit of the page, and each model turn."
-            onSelect={() => pick("trace")}
-            {...node} />
-          <CodeNode x={sync.x} y={sync.y} mark={mark("sync")} label="SYNC" detail="changed files" more="a hash per file"
-            info="Cursor hashes the file tree. A changed file is chunked and embedded again. An unchanged chunk keeps the embedding it already has."
-            example="After the order status edits, sync hashes the tree again. The migration, the API handler, and the page are chunked and embedded. Every other file keeps the embedding it already has."
-            onSelect={() => pick("sync")}
-            {...node} />
-          <CodeNode x={tools.x} y={tools.y} mark={mark("tools")} label="TOOLS" detail="run in the IDE" more="read, edit, search"
-            info="The agent asks for a tool, and the IDE runs it. Read, edit, and search stay on your machine."
-            example="A developer asks for an order status stored in the database, returned by the API, and shown on the page. The loop calls search, then read, on the schema. The IDE returns the table. It then calls edit on the migration, the API handler, and the page. Each edit runs in the open folder, and the result is sent back before the next call."
-            onSelect={() => pick("tools")}
-            {...node} />
-          <CodeNode x={loop.x} y={loop.y} mark={mark("loop")} label="LOOP" detail="one step" more="then the result"
-            info="The loop takes one step, waits for the tool result, then asks the model again. You can stop the run before a file changes."
-            example="A developer asks to add an order status that is stored in the database, returned by the API, and shown in the front end. The loop searches for the schema, reads it, and waits. The next step edits the migration. The step after that reads the API handler and edits the response. The last step edits the page that renders the status. You stop it after the API edit, and the front end file stays as it was."
-            onSelect={() => pick("loop")}
-            {...node} />
-          <CodeNode x={cache.x} y={cache.y} mark={mark("cache")} label="CACHE" detail="this request" more="encrypted"
-            info="File text can be cached encrypted for that request. The cache lasts only as long as the request."
-            example="While the order status request is open, the text of the schema, the API handler, and the page can be cached encrypted for that request. The cache ends when the request ends."
-            onSelect={() => pick("cache")}
-            {...node} />
-          <CodeNode x={index.x} y={index.y} mark={mark("index")} label="INDEX" detail="embeddings" more="path and lines"
-            info="The index stores embeddings with the path and the line range. The source text stays in the repo. A later search returns the path and the lines, and the IDE reads the file when the text is needed."
-            example="A developer asks for an order status in the database, the API, and the front end. The index finds the schema, the API handler, and the page from their embeddings. Each hit is a path and a line range. The source text stays in the repo. The IDE then reads those three files at the lines the index named."
-            onSelect={() => pick("index")}
-            {...node} />
-          <CodeNode x={model.x} y={model.y} mark={mark("model")} accent label="MODEL" detail="the only call" more="out of the IDE"
-            info="The model call leaves the IDE only through Cursor’s server. The reply streams back into the same window."
-            example="The model call leaves the IDE only through Cursor’s server. It names the migration edit, then the API edit, then the page edit. Each reply streams back into the same window."
-            onSelect={() => pick("model")}
-            {...node} />
+          {([
+            ["ide", ide, false, { label: "IDE", detail: "this machine", more: "read, edit, shell", info: "You type the task here. Read, edit, search, and the terminal run in the IDE, on your machine.", example: "A developer types the order status task in the IDE. Search, read, and edit of the schema, the API handler, and the page all run in that window, on this machine, in the folder already open." }],
+            ["chat", chat, false, { label: "CHAT", detail: "this thread", more: "previous turns", info: "This thread holds the previous turns. The next request sends that thread with the task.", example: "The thread already holds the schema read and the migration edit. The next turn sends that thread, so the API step starts from the order status work already done." }],
+            ["server", server, true, { label: "SERVER", detail: "every request", more: "builds the prompt", info: "Every request goes to Cursor’s server over HTTPS, including one that uses your own key. The server builds the prompt and calls the model.", example: "Each step of the order status task goes to Cursor’s server. The server builds the prompt from the task, the thread, and the tool results for the schema, the API, and the page, then calls the model." }],
+            ["trace", trace, false, { label: "TRACE", detail: "the chat log", more: "on this machine", info: "The chat log on this machine is the trace of the run: the task, each tool call, and each model turn.", example: "The chat log on this machine keeps the trace: the order status task, the search of the schema, the edit of the migration, the edit of the API, the edit of the page, and each model turn." }],
+            ["sync", sync, false, { label: "SYNC", detail: "changed files", more: "a hash per file", info: "Cursor hashes the file tree. A changed file is chunked and embedded again. An unchanged chunk keeps the embedding it already has.", example: "After the order status edits, sync hashes the tree again. The migration, the API handler, and the page are chunked and embedded. Every other file keeps the embedding it already has." }],
+            ["tools", tools, false, { label: "TOOLS", detail: "run in the IDE", more: "read, edit, search", info: "The agent asks for a tool, and the IDE runs it. Read, edit, and search stay on your machine.", example: "A developer asks for an order status stored in the database, returned by the API, and shown on the page. The loop calls search, then read, on the schema. The IDE returns the table. It then calls edit on the migration, the API handler, and the page. Each edit runs in the open folder, and the result is sent back before the next call." }],
+            ["loop", loop, false, { label: "LOOP", detail: "one step", more: "then the result", info: "The loop takes one step, waits for the tool result, then asks the model again. You can stop the run before a file changes.", example: "A developer asks to add an order status that is stored in the database, returned by the API, and shown in the front end. The loop searches for the schema, reads it, and waits. The next step edits the migration. The step after that reads the API handler and edits the response. The last step edits the page that renders the status. You stop it after the API edit, and the front end file stays as it was." }],
+            ["cache", cache, false, { label: "CACHE", detail: "this request", more: "encrypted", info: "File text can be cached encrypted for that request. The cache lasts only as long as the request.", example: "While the order status request is open, the text of the schema, the API handler, and the page can be cached encrypted for that request. The cache ends when the request ends." }],
+            ["index", index, false, { label: "INDEX", detail: "embeddings", more: "path and lines", info: "The index stores embeddings with the path and the line range. The source text stays in the repo. A later search returns the path and the lines, and the IDE reads the file when the text is needed.", example: "A developer asks for an order status in the database, the API, and the front end. The index finds the schema, the API handler, and the page from their embeddings. Each hit is a path and a line range. The source text stays in the repo. The IDE then reads those three files at the lines the index named." }],
+            ["model", model, true, { label: "MODEL", detail: "the only call", more: "out of the IDE", info: "The model call leaves the IDE only through Cursor’s server. The reply streams back into the same window.", example: "The model call leaves the IDE only through Cursor’s server. It names the migration edit, then the API edit, then the page edit. Each reply streams back into the same window." }],
+          ] as const).map(([id, at, accent, fallback]) => {
+            const copy = told(id, fallback);
+            return (
+              <CodeNode key={id} x={at.x} y={at.y} mark={mark(id)} accent={accent} label={copy.label} detail={copy.detail} more={copy.more}
+                info={copy.info} example={copy.example} onSelect={() => pick(id)} {...node} />
+            );
+          })}
 
           <g
             role="switch"

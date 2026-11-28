@@ -8,15 +8,23 @@ export const nav = [
       { href: "/research/market", label: "Market cases" },
     ],
   },
-  { href: "/architecture", label: "Modules" },
+  {
+    href: "/architecture",
+    label: "Modules",
+    items: [
+      { href: "/architecture?view=agents", label: "Agents" },
+      { href: "/architecture?view=gateway", label: "Gateway" },
+      { href: "/architecture?view=models", label: "Models" },
+    ],
+  },
   {
     href: "/data-ecosystem",
     label: "Platform",
     items: [
-      { href: "/data-ecosystem", label: "Data" },
-      { href: "/documents", label: "Documents" },
-      { href: "/coder", label: "Coding" },
-      { href: "/inference", label: "Inference" },
+      { href: "/data-ecosystem?view=setup", label: "Data" },
+      { href: "/documents?view=setup", label: "Documents" },
+      { href: "/coder?view=setup", label: "Coding" },
+      { href: "/inference?view=setup", label: "Inference" },
     ],
   },
 ] as const;

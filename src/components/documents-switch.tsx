@@ -3,6 +3,7 @@
 import { useRef, useState, type MouseEvent as ReactMouseEvent } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { ArrowRight } from "@/components/button";
+import { CursorRunDiagram } from "@/components/coding-switch";
 
 const views = [
   { id: "summary", label: "Summary" },
@@ -1318,7 +1319,12 @@ export function DocumentsSwitch() {
         </div>
       ) : null}
 
-      {view === "setup" ? <DocumentConnectDiagram /> : null}
+      {view === "setup" ? (
+        <div className="grid min-w-0 gap-6 *:min-w-0">
+          <CursorRunDiagram story="glean" />
+          <DocumentConnectDiagram />
+        </div>
+      ) : null}
     </div>
   );
 }

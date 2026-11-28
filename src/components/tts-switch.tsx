@@ -4,6 +4,7 @@ import { useRef, useState, type MouseEvent as ReactMouseEvent } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { ArrowRight } from "@/components/button";
 import { DemoChat } from "@/components/demo-chat";
+import { CursorRunDiagram } from "@/components/coding-switch";
 
 const views = [
   { id: "summary", label: "Summary" },
@@ -1905,7 +1906,12 @@ export function TtsSwitch() {
           <DemoChat embedded label="Use Cases" />
         </div>
       ) : null}
-      {view === "setup" ? <DatabricksConnectDiagram /> : null}
+      {view === "setup" ? (
+        <div className="grid min-w-0 gap-6 *:min-w-0">
+          <CursorRunDiagram story="databricks" />
+          <DatabricksConnectDiagram />
+        </div>
+      ) : null}
     </div>
   );
 }

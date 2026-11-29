@@ -17,13 +17,14 @@ const views = [
   { id: "gateway", label: "Gateway" },
   { id: "premise", label: "Machines" },
   { id: "demo", label: "Demo" },
-  { id: "setup", label: "Architecture" },
+  { id: "setup", label: "Pilot setup" },
 ] as const;
 
 type View = (typeof views)[number]["id"];
 
 function viewFromParam(value: string | null): View {
-  const match = views.find((item) => item.label.toLowerCase() === value);
+  const normalized = value === "architecture" ? "pilot setup" : value;
+  const match = views.find((item) => item.label.toLowerCase() === normalized);
   return match?.id ?? "summary";
 }
 

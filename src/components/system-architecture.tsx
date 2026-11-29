@@ -37,11 +37,19 @@ function Right() {
   );
 }
 
+const moduleTracks = "lg:grid-cols-[minmax(0,1fr)_0.75rem_minmax(0,1fr)_0.75rem_minmax(0,1fr)]";
+
 function Fork() {
   return (
-    <svg viewBox="0 0 300 32" preserveAspectRatio="none" className="hidden h-8 w-full lg:block" aria-hidden>
-      <path d="M150 0 V12 H50 V32 M150 12 V32 M150 12 H250 V32" fill="none" stroke="#c8c4c2" strokeWidth="1.6" vectorEffect="non-scaling-stroke" />
-    </svg>
+    <div className={`relative hidden h-16 lg:grid ${moduleTracks}`} aria-hidden>
+      <div className="absolute top-0 left-1/2 h-6 w-px -translate-x-1/2 bg-[#c8c4c2]" />
+      <div className="absolute top-6 h-px bg-[#c8c4c2]" style={{ left: "calc((100% - 1.5rem) / 6)", right: "calc((100% - 1.5rem) / 6)" }} />
+      {[0, 1, 2].map((index) => (
+        <div key={index} className="flex justify-center pt-6" style={{ gridColumn: index * 2 + 1 }}>
+          <div className="h-full w-px bg-[#c8c4c2]" />
+        </div>
+      ))}
+    </div>
   );
 }
 
@@ -152,51 +160,65 @@ export function SystemArchitecture() {
         <div className="lg:hidden">
           <Down />
         </div>
-        <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_14.5rem] lg:grid-rows-[auto_auto] lg:items-stretch lg:gap-x-3">
-          <div className="lg:col-start-1 lg:row-start-1">
+        <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_14.5rem] lg:items-stretch lg:gap-x-8">
+          <div className="flex min-w-0 flex-col lg:h-full">
             <Fork />
-          </div>
-          <div className="min-w-0 lg:col-start-1 lg:row-start-2">
-            <div className="grid gap-3 lg:grid-cols-3">
+            <div className="grid gap-3 lg:hidden">
               {modules.map((item) => (
-                <div key={item.title} className="border border-dashed border-line px-3 py-3 lg:border-b-0">
+                <div key={item.title} className="border border-dashed border-line px-3 py-3">
                   <p className="text-center font-mono text-[0.75rem] tracking-[-0.015rem] uppercase">{item.title}</p>
                   <p className="mt-1 text-center text-xs leading-snug text-faint">{item.detail}</p>
-                  <div className="mt-3 grid gap-2">
+                  <div className="mt-4 grid gap-4">
                     {item.items.map((name) => (
                       <Box key={name} title={name} />
                     ))}
-                    <div className="lg:hidden">
-                      <Box title={item.agent} />
-                    </div>
+                    <Box title={item.agent} />
                   </div>
                 </div>
               ))}
             </div>
-            <div className="hidden items-center gap-1 lg:flex">
-              <div className="grid min-w-0 flex-1 grid-cols-3 gap-3 border border-dashed border-accent p-2">
-                {modules.map((item) => (
-                  <Box key={item.agent} title={item.agent} />
+            <div className={`hidden h-full flex-1 lg:grid lg:grid-rows-[auto_auto_1fr] ${moduleTracks}`}>
+              {modules.map((item, index) => (
+                <div key={item.title} className="border-x border-t border-dashed border-line px-3 pt-4 pb-4" style={{ gridColumn: index * 2 + 1 }}>
+                  <p className="text-center font-mono text-[0.75rem] tracking-[-0.015rem] uppercase">{item.title}</p>
+                  <p className="mt-1 text-center text-xs leading-snug text-faint">{item.detail}</p>
+                  <div className="mt-4 grid gap-4">
+                    {item.items.map((name) => (
+                      <Box key={name} title={name} />
+                    ))}
+                  </div>
+                </div>
+              ))}
+              <div className="relative col-span-5 grid grid-cols-subgrid outline outline-1 outline-dashed outline-[#FF5C00]">
+                {modules.map((item, index) => (
+                  <div key={item.agent} className="border-x border-dashed border-line px-3 py-4" style={{ gridColumn: index * 2 + 1 }}>
+                    <Box title={item.agent} />
+                  </div>
                 ))}
+                <div className="absolute top-1/2 -right-8 -translate-y-1/2">
+                  <Right />
+                </div>
               </div>
-              <Right />
+              {modules.map((item, index) => (
+                <div key={`${item.title}-stem`} className="border-x border-b border-dashed border-line" style={{ gridColumn: index * 2 + 1 }} />
+              ))}
+            </div>
+            <div className={`mt-1 hidden lg:grid ${moduleTracks}`}>
+              {modules.map((item, index) => (
+                <div key={item.title} style={{ gridColumn: index * 2 + 1 }}>
+                  <Down />
+                </div>
+              ))}
             </div>
           </div>
-          <div className="mt-3 border border-accent px-3 py-3 lg:col-start-2 lg:row-start-2 lg:mt-0">
+          <div className="mt-3 border border-accent px-3 py-3 lg:mt-0 lg:h-full">
             <p className="text-center font-mono text-[0.75rem] tracking-[-0.015rem] text-accent uppercase">Agent design</p>
             <p className="mt-1 text-center text-xs leading-snug text-faint">Same in all three</p>
-            <div className="mt-3 grid gap-2">
+            <div className="mt-4 grid gap-4">
               {design.map((name) => (
                 <Box key={name} title={name} />
               ))}
             </div>
-          </div>
-        </div>
-        <div className="hidden lg:grid lg:grid-cols-[minmax(0,1fr)_14.5rem] lg:gap-x-3">
-          <div className="grid grid-cols-3">
-            {modules.map((item) => (
-              <Down key={item.title} />
-            ))}
           </div>
         </div>
         <div className="lg:hidden">

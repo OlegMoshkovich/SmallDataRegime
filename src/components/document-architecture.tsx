@@ -289,7 +289,38 @@ export function DocumentArchitecture() {
           {toggle(examples, "Example", setExamples)}
         </div>
       </div>
-      <div className="mt-3 max-w-full min-w-0 overflow-x-auto">
+      <div className="mt-3 lg:hidden">
+        <svg viewBox="0 0 368 680" className="block h-auto w-full" role="img" aria-label={caption}>
+          <defs>
+            <marker id="doc-arch-arrow-m" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+              <path d="M0 0 L10 5 L0 10 Z" fill="context-stroke" />
+            </marker>
+          </defs>
+          <rect x="12" y="12" width="344" height="656" fill="#f4f3f2" stroke="#d6d3d2" />
+          <g fill="none" strokeWidth="1.6" markerEnd="url(#doc-arch-arrow-m)">
+            <path stroke="#c8c4c2" strokeDasharray="5 4" d="M114,56 H254" />
+            <path stroke="#c8c4c2" strokeDasharray="5 4" d="M288,61 H340 V134 H96 V166" />
+            <path stroke="#c8c4c2" strokeDasharray="5 4" d="M114,184 H254" />
+            <path stroke="#c8c4c2" strokeDasharray="5 4" d="M288,189 H340 V424 H288" />
+            <path stroke="#c8c4c2" strokeDasharray="5 4" d="M114,312 H254" />
+            <path stroke="#c8c4c2" strokeDasharray="5 4" d="M256,440 H114" />
+            <path stroke="#c8c4c2" strokeDasharray="5 4" d="M80,328 H24 V552 H80" />
+            <path stroke="#FF5C00" d="M288,320 H348 V564 H300" />
+            <path stroke="#FF5C00" d="M300,564 H348 V320 H288" />
+          </g>
+          <g {...hit("apps")}><rect x="36" y="28" width="120" height="96" fill="transparent" /><Window x={96} y={56} /><Label x={96} y={56} id="apps" /></g>
+          <g {...hit("connectors")}><rect x="212" y="28" width="120" height="96" fill="transparent" /><Cube x={272} y={61} /><Label x={272} y={56} id="connectors" /></g>
+          <g {...hit("graph")}><rect x="36" y="156" width="120" height="96" fill="transparent" /><Graph x={96} y={184} /><Label x={96} y={184} id="graph" /></g>
+          <g {...hit("stores")}><rect x="212" y="156" width="120" height="96" fill="transparent" /><Database x={272} y={184} /><Label x={272} y={184} id="stores" /></g>
+          <g {...hit("employee")}><rect x="36" y="284" width="120" height="96" fill="transparent" /><Person x={96} y={312} /><Label x={96} y={312} id="employee" /></g>
+          <g {...hit("assistant")}><rect x="212" y="284" width="120" height="96" fill="transparent" /><Cube x={272} y={317} accent /><Label x={272} y={312} id="assistant" accent /></g>
+          <g {...hit("index")}><rect x="36" y="412" width="120" height="96" fill="transparent" /><Stack x={96} y={440} /><Label x={96} y={440} id="index" /></g>
+          <g {...hit("dataflow")}><rect x="212" y="412" width="120" height="96" fill="transparent" /><Cube x={272} y={445} /><Label x={272} y={440} id="dataflow" /></g>
+          <g {...hit("answer")}><rect x="36" y="540" width="120" height="96" fill="transparent" /><Sheet x={96} y={568} /><Label x={96} y={568} id="answer" /></g>
+          <g {...hit("model")}><rect x="212" y="540" width="120" height="96" fill="transparent" /><Cloud x={272} y={560} /><Label x={272} y={568} id="model" accent /></g>
+        </svg>
+      </div>
+      <div className="mt-3 hidden max-w-full min-w-0 overflow-x-auto lg:block">
         <svg viewBox="0 36 880 460" className="block h-auto w-full min-w-[40rem]" role="img" aria-label={caption}>
           <defs>
             <marker id="doc-arch-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">

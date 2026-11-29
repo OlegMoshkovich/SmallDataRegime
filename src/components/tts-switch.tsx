@@ -246,13 +246,13 @@ function DatabasesView() {
                 {item.label}
               </p>
               <p className="mt-2 text-sm leading-snug text-faint">{item.body}</p>
-            </div>
-          ))}
         </div>
+          ))}
+      </div>
       </Section>
 
       <Section eyebrow="From a write to a read">
-        <p className="mt-5 max-w-xl text-base leading-snug text-faint">
+            <p className="mt-5 max-w-xl text-base leading-snug text-faint">
           Storage is the layout that makes one kind of read cheap; retrieval is the path from a
           question back to those bytes. A point read follows an index to a single record. A scan
           sweeps a column or a set of files and adds them up.
@@ -291,17 +291,17 @@ function DatabasesView() {
             },
           ].map((step) => (
             <div key={step.n} className="border border-line bg-surface px-4 py-5">
-              <p className="font-mono text-[0.65rem] tracking-[-0.01em] text-muted uppercase">
+                  <p className="font-mono text-[0.65rem] tracking-[-0.01em] text-muted uppercase">
                 {step.n} {step.label}
-              </p>
+                  </p>
               <p className="mt-2 text-sm leading-snug text-faint">{step.body}</p>
+                </div>
+              ))}
             </div>
-          ))}
-        </div>
-      </Section>
+          </Section>
 
       <Section eyebrow="How each one is stored and queried">
-        <p className="mt-5 max-w-xl text-base leading-snug text-faint">
+            <p className="mt-5 max-w-xl text-base leading-snug text-faint">
           A one-line query first, then the layout and the job it's good for. The products named here
           are the ones large organizations really run today.
         </p>
@@ -317,24 +317,24 @@ function DatabasesView() {
               <p className="mt-2 text-sm leading-snug text-faint">{family.body}</p>
             </div>
           ))}
-        </div>
-      </Section>
+            </div>
+          </Section>
 
       <Section eyebrow="Words that organize the model">
-        <p className="mt-5 max-w-xl text-base leading-snug text-faint">
+            <p className="mt-5 max-w-xl text-base leading-snug text-faint">
           These words describe layout, freshness, and who owns the bytes. They show up across every
           family.
-        </p>
-        <div className="mt-8 overflow-x-auto">
+            </p>
+            <div className="mt-8 overflow-x-auto">
           <table className="w-full min-w-[40rem] text-left text-sm">
-            <thead className="bg-[#f4f3f2] font-mono text-[0.75rem] tracking-[-0.015rem] uppercase">
-              <tr>
+                <thead className="bg-[#f4f3f2] font-mono text-[0.75rem] tracking-[-0.015rem] uppercase">
+                  <tr>
                 <th className="px-4 py-3 font-normal text-muted">Word</th>
                 <th className="px-4 py-3 font-normal text-muted">Means</th>
-              </tr>
-            </thead>
-            <tbody>
-              {[
+                  </tr>
+                </thead>
+                <tbody>
+                  {[
                 ["OLTP", "Many small reads and writes, one business action at a time. The operational database."],
                 ["OLAP", "Fewer, larger reads: sums, cohorts, and extracts over history. The warehouse and the lakehouse."],
                 ["Row store", "Fields of one record sit together. A single-account update touches one place."],
@@ -353,19 +353,19 @@ function DatabasesView() {
                 ["CDC", "Change data capture. A feed of inserts, updates, and deletes from a source, used to keep another store current."],
               ].map(([word, means]) => (
                 <tr key={word} className="border-t border-line">
-                  <td className="px-4 py-3 font-mono text-[0.75rem] tracking-[-0.015rem] text-foreground uppercase whitespace-nowrap">
+                      <td className="px-4 py-3 font-mono text-[0.75rem] tracking-[-0.015rem] text-foreground uppercase whitespace-nowrap">
                     {word}
-                  </td>
+                      </td>
                   <td className="px-4 py-3 text-sm text-faint">{means}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </Section>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </Section>
 
       <Section eyebrow="Freshness">
-        <p className="mt-5 max-w-xl text-base leading-snug text-faint">
+            <p className="mt-5 max-w-xl text-base leading-snug text-faint">
           Once a write commits, who gets to see it and how soon. The product decides which of
           these contracts a screen is allowed to lean on.
         </p>
@@ -382,16 +382,16 @@ function DatabasesView() {
             {
               label: "Lagging copy",
               body: "A replica, cache, search index, or vector index catches up after the commit. The lag is the pipeline. Read the source when a stale answer is unacceptable.",
-            },
-          ].map((item) => (
+                },
+              ].map((item) => (
             <div key={item.label} className="border border-line bg-surface px-4 py-5">
-              <p className="font-mono text-[0.65rem] tracking-[-0.01em] text-muted uppercase">
+                  <p className="font-mono text-[0.65rem] tracking-[-0.01em] text-muted uppercase">
                 {item.label}
-              </p>
-              <p className="mt-2 text-sm leading-snug text-faint">{item.body}</p>
+                  </p>
+                  <p className="mt-2 text-sm leading-snug text-faint">{item.body}</p>
+                </div>
+              ))}
             </div>
-          ))}
-        </div>
       </Section>
 
       <Section eyebrow="One fact, many stores">
@@ -430,54 +430,54 @@ function DatabasesView() {
             </tbody>
           </table>
         </div>
-      </Section>
+          </Section>
 
       <Section eyebrow="Stores that sit beside databases">
-        <p className="mt-5 max-w-xl text-base leading-snug text-faint">
+            <p className="mt-5 max-w-xl text-base leading-snug text-faint">
           Enterprise data also lives in the shared infrastructure that sits around the databases.
           Pipelines are what move the bytes between them.
-        </p>
-        <div className="mt-8 grid gap-4 sm:grid-cols-3">
-          {[
-            {
+            </p>
+            <div className="mt-8 grid gap-4 sm:grid-cols-3">
+              {[
+                {
               label: "Object and file storage",
               body: "S3, ADLS, GCS, and file shares hold bytes by path: extracts, images, statements, model files, Parquet. A database or a table format on top is what makes a path queryable as a table. Overnight batch files are still how many institutions exchange data.",
-            },
-            {
+                },
+                {
               label: "Event log",
               body: "Kafka, Pulsar, and Kinesis keep an ordered, append-only log. Consumers read forward from an offset. A correction is a new event. The log connects systems of record to lakes, search, and caches. Stream SQL can read it; the stored form is the log itself.",
-            },
-            {
+                },
+                {
               label: "Federation",
               body: "A query engine sends SQL to the database that already holds the data and returns rows, with no copy. Useful for discovery and for a report that can tolerate the source's load. Heavy or repeated use is a reason to copy the data into an analytical store.",
-            },
-          ].map((item) => (
-            <div key={item.label} className="border border-line bg-surface px-4 py-5">
-              <p className="font-mono text-[0.65rem] tracking-[-0.01em] text-muted uppercase">
-                {item.label}
-              </p>
-              <p className="mt-2 text-sm leading-snug text-faint">{item.body}</p>
+                },
+              ].map((item) => (
+                <div key={item.label} className="border border-line bg-surface px-4 py-5">
+                  <p className="font-mono text-[0.65rem] tracking-[-0.01em] text-muted uppercase">
+                    {item.label}
+                  </p>
+                  <p className="mt-2 text-sm leading-snug text-faint">{item.body}</p>
+                </div>
+              ))}
             </div>
-          ))}
-        </div>
-      </Section>
+          </Section>
 
       <Section eyebrow="Choosing">
-        <p className="mt-5 max-w-xl text-base leading-snug text-faint">
+            <p className="mt-5 max-w-xl text-base leading-snug text-faint">
           Match the store to the question, the freshness you need, and the write rate. Most estates
           end up using several rows of this table at once.
-        </p>
-        <div className="mt-8 overflow-x-auto">
+            </p>
+            <div className="mt-8 overflow-x-auto">
           <table className="w-full min-w-[44rem] text-left text-sm">
-            <thead className="bg-[#f4f3f2] font-mono text-[0.75rem] tracking-[-0.015rem] uppercase">
-              <tr>
+                <thead className="bg-[#f4f3f2] font-mono text-[0.75rem] tracking-[-0.015rem] uppercase">
+                  <tr>
                 <th className="px-4 py-3 font-normal text-muted">The job</th>
                 <th className="px-4 py-3 font-normal text-muted">Start with</th>
                 <th className="px-4 py-3 font-normal text-muted">Because</th>
-              </tr>
-            </thead>
-            <tbody>
-              {[
+                  </tr>
+                </thead>
+                <tbody>
+                  {[
                 ["Read and write one record correctly", "Relational OLTP", "Transactions, keys, and constraints"],
                 ["The same SQL, across regions or huge write volume", "Distributed SQL", "Shards plus consensus, still SQL"],
                 ["Scan and aggregate years of history", "Warehouse or lakehouse", "Columnar files and cheap retention"],
@@ -494,16 +494,16 @@ function DatabasesView() {
               ].map(([job, start, because]) => (
                 <tr key={job} className="border-t border-line">
                   <td className="px-4 py-3 text-sm text-faint">{job}</td>
-                  <td className="px-4 py-3 font-mono text-[0.75rem] tracking-[-0.015rem] text-foreground uppercase whitespace-nowrap">
+                      <td className="px-4 py-3 font-mono text-[0.75rem] tracking-[-0.015rem] text-foreground uppercase whitespace-nowrap">
                     {start}
-                  </td>
+                      </td>
                   <td className="px-4 py-3 text-sm text-faint">{because}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </Section>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </Section>
     </div>
   );
 }
@@ -575,7 +575,7 @@ function ExampleView() {
   return (
     <div className="grid min-w-0 gap-6 *:min-w-0">
       <Section eyebrow="Data representation">
-        <p className="mt-5 max-w-xl text-base leading-snug text-faint">
+            <p className="mt-5 max-w-xl text-base leading-snug text-faint">
           A customer is one row. The name, balance, payments, documents, and score each have a home, and the platform keeps a shared copy wherever more than one system reads the same fact.
         </p>
         <div className="mt-8 overflow-x-auto">
@@ -651,8 +651,8 @@ function ExampleView() {
                 ))}
               </tbody>
             </table>
-          </div>
-        </Section>
+            </div>
+          </Section>
       ))}
       {tip ? (
         <div
@@ -669,7 +669,7 @@ function ExampleView() {
 
 function GenieView() {
   return (
-    <div className="grid min-w-0 gap-6 *:min-w-0">
+        <div className="grid min-w-0 gap-6 *:min-w-0">
       <Section eyebrow="Text_to_SQL">
         <p className="mt-5 max-w-2xl text-base leading-snug text-faint">
           The agent is the place an analyst asks a question in plain language and gets an answer from the tables the company already trusts. It does not look through files and it does not invent a number. It writes SQL, a warehouse runs that SQL, and the rows that come back are the answer.
@@ -685,51 +685,51 @@ function GenieView() {
       <Section eyebrow="How a space is designed">
         <p className="mt-5 max-w-2xl text-base leading-snug text-faint">
           An author, usually an analyst who knows the model, builds a space before anyone asks a question. The space is the boundary. The model only knows the tables, the words, and the examples the author put in it. A wide-open warehouse makes a poor space. A space for regulatory reporting, with the certified tables and the certified definitions, makes a good one.
-        </p>
-        <CardGrid
-          items={[
-            {
+            </p>
+            <CardGrid
+              items={[
+                {
               title: "Tables",
               body: "The author picks catalog tables and views. Comments and column descriptions travel with them. A column named bal_amt with no comment is a guess. A column described as “current ledger balance, in major units, one row per account” is an instruction.",
-            },
-            {
+                },
+                {
               title: "Instructions",
               body: "Plain text the model must follow. The fiscal year starts in April. Revenue excludes internal transfers. Never join customers to payments on name. If the question asks for a person who is not in the space, say so instead of scanning another schema.",
-            },
-            {
+                },
+                {
               title: "Example SQL",
               body: "A handful of real questions paired with the SQL the business already trusts. These are the patterns the model imitates: which table is the fact, how a date filter is written, how a ratio is rounded. Five careful examples beat a paragraph of advice.",
-            },
-            {
+                },
+                {
               title: "Metric views",
               body: "A named measure with one formula. NPS, exposure, past-due balance. The agent is told to use the metric instead of rebuilding it from raw columns. The dashboard uses the same view, so the chat and the report cannot drift apart.",
-            },
-            {
+                },
+                {
               title: "Trusted questions",
               body: "Some questions are too important to regenerate. The author saves the SQL, sometimes with a parameter such as region or month. When a new question matches, the agent runs that SQL. The model does not get a chance to rewrite a number the board already signed.",
-            },
-            {
+                },
+                {
               title: "Benchmarks",
               body: "A list of questions with the SQL, or the result, that should come back. After any change to instructions or examples, the author runs the list again. A change that makes one answer nicer and breaks ten others is rejected. This is how the space is maintained.",
-            },
-          ]}
-        />
-      </Section>
+                },
+              ]}
+            />
+          </Section>
 
       <Section eyebrow="The harness">
         <p className="mt-5 max-w-2xl text-base leading-snug text-faint">
           The model does not hold a connection to the warehouse. A harness wraps it. The harness is the code that prepares the question, calls the model, checks what the model wrote, runs it, and either repairs it or returns it. The model proposes. The harness disposes. Take the harness away and the agent is a chatbot guessing at columns.
-        </p>
-        <div className="mt-8 overflow-x-auto">
+            </p>
+            <div className="mt-8 overflow-x-auto">
           <table className="w-full min-w-[42rem] text-left text-sm">
-            <thead className="bg-[#f4f3f2] font-mono text-[0.75rem] tracking-[-0.015rem] uppercase">
-              <tr>
+                <thead className="bg-[#f4f3f2] font-mono text-[0.75rem] tracking-[-0.015rem] uppercase">
+                  <tr>
                 <th className="px-4 py-3 font-normal text-muted">Step</th>
                 <th className="px-4 py-3 font-normal text-muted">What the harness does</th>
-              </tr>
-            </thead>
-            <tbody>
-              {[
+                  </tr>
+                </thead>
+                <tbody>
+                  {[
                 ["1. Assemble", "Packs the new question, the earlier questions in the thread, the prior SQL, the schemas, the instructions, the example SQL, and the metric definitions into one prompt. The model never sees the rest of the catalog."],
                 ["2. Choose a path", "Asks the model whether this is a new question, a follow-up that should edit the previous statement, or a match for a trusted question. A match skips generation and runs the saved SQL."],
                 ["3. Write SQL", "The model returns one SELECT. The harness accepts a read. It does not hand the model a tool that inserts, updates, deletes, or creates a table."],
@@ -777,12 +777,12 @@ function GenieView() {
                 <tr key={piece} className="border-t border-line">
                   <td className="px-4 py-3 font-mono text-[0.75rem] tracking-[-0.015rem] text-foreground uppercase whitespace-nowrap">{piece}</td>
                   <td className="px-4 py-3 text-sm text-faint">{spec}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </Section>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </Section>
 
       <Section eyebrow="One question, end to end">
         <p className="mt-5 max-w-2xl text-base leading-snug text-faint">
@@ -794,36 +794,36 @@ function GenieView() {
       </Section>
 
       <Section eyebrow="What the harness refuses">
-        <CardGrid
-          items={[
-            {
+            <CardGrid
+              items={[
+                {
               title: "No writes",
               body: "The only statement that runs is a read. Building or correcting a table is a pipeline job, authored and reviewed as code, not a side effect of a question.",
-            },
-            {
+                },
+                {
               title: "No other schemas",
               body: "Tables outside the space are not in the prompt. A clever question cannot talk the model into a catalog the author did not select.",
-            },
-            {
+                },
+                {
               title: "No borrowed identity",
               body: "The warehouse uses the signed-in user. An author who can see salaries does not grant that view to everyone who can open the space.",
-            },
-            {
+                },
+                {
               title: "No invented measure",
               body: "Where a metric view exists, the harness points the model at it. The formula for NPS lives in one place. The model does not re-derive it from raw survey rows.",
-            },
-            {
+                },
+                {
               title: "No endless retry",
               body: "A broken statement is repaired a few times. After that the harness stops. It does not keep sampling the warehouse until a number appears.",
-            },
-            {
+                },
+                {
               title: "No silent change",
               body: "Instructions and examples are edited by the author. The benchmark runs before that edit is trusted. A live user does not retune the space by chatting.",
-            },
-          ]}
-        />
-      </Section>
-    </div>
+                },
+              ]}
+            />
+          </Section>
+        </div>
   );
 }
 
@@ -1344,7 +1344,7 @@ export function TtsSwitch() {
                   ))}
                 </tbody>
               </table>
-            </div>
+              </div>
           </Section>
 
           <Section eyebrow="Three kinds of storage">
@@ -1410,16 +1410,16 @@ export function TtsSwitch() {
                 },
               ].map((item) => (
                 <div key={item.label} className="border border-line bg-surface px-4 py-5">
-                  <p className="font-mono text-[0.65rem] tracking-[-0.01em] text-muted uppercase">
+                    <p className="font-mono text-[0.65rem] tracking-[-0.01em] text-muted uppercase">
                     {item.label}
-                  </p>
-                  <p className="mt-1 font-mono text-[0.75rem] tracking-[-0.015rem] text-foreground uppercase">
+                    </p>
+                    <p className="mt-1 font-mono text-[0.75rem] tracking-[-0.015rem] text-foreground uppercase">
                     {item.product}
                   </p>
                   <p className="mt-2 text-sm leading-snug text-faint">{item.body}</p>
-                </div>
-              ))}
-            </div>
+                  </div>
+                ))}
+              </div>
             <p className="mt-10 font-mono text-[0.75rem] tracking-[-0.015rem] text-foreground uppercase">
               What you do with each system
             </p>

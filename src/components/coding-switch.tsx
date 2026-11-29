@@ -98,26 +98,59 @@ const runEdgeEnds: Record<string, string[]> = {
   "loop-index": ["loop", "index"],
   "sync-index": ["sync", "index"],
   "server-model": ["server", "model"],
+  "ide-trace": ["ide", "trace"],
 };
+
+function linksFor(story: "cursor" | "glean" | "databricks") {
+  if (story === "cursor") return runLinks;
+  return {
+    ...runLinks,
+    ide: ["server", "trace"],
+    chat: ["server"],
+    trace: ["ide"],
+    server: ["chat", "ide", "cache", "loop", "index", "model"],
+  };
+}
+
+function flowOf(story: "cursor" | "glean" | "databricks", id: string): [string, string] {
+  if ((story === "glean" || story === "databricks") && id === "ide-server") return ["server", "ide"];
+  const upstream: Record<string, string> = {
+    "ide-chat": "ide",
+    "chat-server": "chat",
+    "ide-server": "ide",
+    "server-trace": "server",
+    "ide-trace": "ide",
+    "server-cache": "server",
+    "server-loop": "server",
+    "server-index": "server",
+    "loop-tools": "loop",
+    "loop-index": "loop",
+    "sync-index": "sync",
+    "server-model": "server",
+  };
+  const from = upstream[id];
+  const to = (runEdgeEnds[id] ?? []).find((end) => end !== from) ?? "";
+  return [from, to];
+}
 
 type RunPick = { kind: "node"; id: string } | { kind: "edge"; id: string } | null;
 
-function runActive(id: string) {
-  return new Set([id, ...(runLinks[id] ?? [])]);
+function runActive(id: string, links: Record<string, string[]> = runLinks) {
+  return new Set([id, ...(links[id] ?? [])]);
 }
 
-function runMark(picked: RunPick, id: string): "idle" | "on" | "off" {
+function runMark(picked: RunPick, id: string, links: Record<string, string[]> = runLinks): "idle" | "on" | "off" {
   if (!picked) return "idle";
   if (picked.kind === "edge") return (runEdgeEnds[picked.id] ?? []).includes(id) ? "on" : "off";
-  return runActive(picked.id).has(id) ? "on" : "off";
+  return runActive(picked.id, links).has(id) ? "on" : "off";
 }
 
-function runEdgeOn(picked: RunPick, edgeId: string) {
+function runEdgeOn(picked: RunPick, edgeId: string, links: Record<string, string[]> = runLinks) {
   if (!picked) return false;
   if (picked.kind === "edge") return picked.id === edgeId;
   const ends = runEdgeEnds[edgeId] ?? [];
   if (!ends.includes(picked.id)) return false;
-  const active = runActive(picked.id);
+  const active = runActive(picked.id, links);
   return ends.every((end) => active.has(end));
 }
 
@@ -128,11 +161,11 @@ function runStroke(picked: RunPick, on: boolean, idle: string, width: number) {
 }
 
 function RunLink({
-  id, d, picked, onPick, idle, width, dashed = false,
+  id, d, picked, onPick, idle, width, dashed = false, links = runLinks, marker = "run-arrow",
 }: {
-  id: string; d: string; picked: RunPick; onPick: (id: string) => void; idle: string; width: number; dashed?: boolean;
+  id: string; d: string; picked: RunPick; onPick: (id: string) => void; idle: string; width: number; dashed?: boolean; links?: Record<string, string[]>; marker?: string;
 }) {
-  const paint = runStroke(picked, runEdgeOn(picked, id), idle, width);
+  const paint = runStroke(picked, runEdgeOn(picked, id, links), idle, width);
   return (
     <g
       className="cursor-pointer"
@@ -142,7 +175,7 @@ function RunLink({
       }}
     >
       <path d={d} fill="none" stroke="transparent" strokeWidth={14} pointerEvents="stroke" />
-      <path d={d} fill="none" pointerEvents="none" strokeDasharray={dashed ? "5 4" : undefined} {...paint} />
+      <path d={d} fill="none" pointerEvents="none" markerEnd={`url(#${marker})`} strokeDasharray={dashed ? "5 4" : undefined} {...paint} />
     </g>
   );
 }
@@ -152,7 +185,7 @@ const gleanNodes: Record<string, { label: string; detail: string; more: string; 
     label: "SOURCES",
     detail: "the apps",
     more: "files stay there",
-    info: "Drive, SharePoint, Slack, and the rest stay the system of record. Glean reads them. It does not become the place a policy is published.",
+    info: "Drive, SharePoint, Slack, and the rest stay the system of record. Search reads them. It does not become the place a policy is published.",
     example: "The travel policy stays in SharePoint. The employee opens the cited page there.",
   },
   chat: {
@@ -163,10 +196,10 @@ const gleanNodes: Record<string, { label: string; detail: string; more: string; 
     example: "An employee asks what the travel policy allows. The next turn still knows which page was cited.",
   },
   server: {
-    label: "GLEAN",
+    label: "SEARCH",
     detail: "every question",
     more: "permissions first",
-    info: "Every question goes through Glean. It checks the signed-in person, retrieves only passages they can open, and then calls the model.",
+    info: "Every question goes through search. It checks the signed-in person, retrieves only passages they can open, and then calls the model.",
     example: "The travel question is checked against that person’s SharePoint grants before a passage is retrieved.",
   },
   trace: {
@@ -201,7 +234,7 @@ const gleanNodes: Record<string, { label: string; detail: string; more: string; 
     label: "GRAPH",
     detail: "content, people",
     more: "and activity",
-    info: "The knowledge graph links documents, people, and activity across every connected source. Glean ranks and retrieves with it, so an answer reflects who is asking and what their team works on, not just keyword overlap. Permissions are still checked for the signed-in person.",
+    info: "The knowledge graph links documents, people, and activity across every connected source. Search ranks and retrieves with it, so an answer reflects who is asking and what their team works on, not just keyword overlap. Permissions are still checked for the signed-in person.",
     example: "A question about the launch surfaces the doc this person’s own team last edited, ranked by the graph, ahead of an older copy elsewhere.",
   },
   index: {
@@ -232,7 +265,7 @@ const databricksNodes: Record<string, { label: string; detail: string; more: str
     label: "SQL",
     detail: "the warehouse",
     more: "reads Delta",
-    info: "The SQL warehouse runs the query. It reads the Delta tables Spark wrote, applies the Catalog grant, and returns rows.",
+    info: "The SQL warehouse runs the query after Catalog allows it. It reads the Delta tables Spark wrote and returns rows.",
     example: "The dashboard sends SELECT nps FROM gold.customer_metrics. The warehouse returns one number.",
   },
   server: {
@@ -322,10 +355,11 @@ function RunMobile({
   const R = 244;
   const ys = [72, 188, 304, 420, 536];
   const swapped = story === "databricks";
+  const glean = story === "glean";
   const at: Record<string, { x: number; y: number }> = {
-    ide: { x: L, y: ys[0] },
-    chat: { x: R, y: ys[0] },
-    server: { x: L, y: ys[1] },
+    ide: { x: L, y: glean ? ys[1] : ys[0] },
+    chat: glean ? { x: L, y: ys[0] } : swapped ? { x: L, y: ys[1] } : { x: R, y: ys[0] },
+    server: glean || swapped ? { x: R, y: ys[0] } : { x: L, y: ys[1] },
     trace: { x: R, y: ys[1] },
     sync: { x: L, y: ys[2] },
     tools: swapped ? { x: L, y: ys[3] } : { x: R, y: ys[2] },
@@ -348,51 +382,55 @@ function RunMobile({
   ] as const;
 
   function connector(id: string, curve = false) {
-    const [aId, bId] = runEdgeEnds[id];
-    const a = at[aId];
-    const b = at[bId];
+    const [fromId, toId] = flowOf(story, id);
+    const from = at[fromId];
+    const to = at[toId];
     if (curve) {
-      const from = a.y < b.y ? a : b;
-      const to = a.y < b.y ? b : a;
       return `M${from.x + 16},${from.y + 6} C 318,${from.y + 36} 318,${to.y - 48} ${to.x + 14},${to.y - 20}`;
     }
-    const sameRow = Math.abs(a.y - b.y) < 8;
-    const sameCol = Math.abs(a.x - b.x) < 8;
+    const sameRow = Math.abs(from.y - to.y) < 8;
+    const sameCol = Math.abs(from.x - to.x) < 8;
     if (sameRow) {
-      const left = a.x < b.x ? a : b;
-      const right = a.x < b.x ? b : a;
-      return `M${left.x + 14},${left.y - 16} H${right.x - 14}`;
+      const dir = to.x >= from.x ? 1 : -1;
+      return `M${from.x + dir * 16},${from.y - 18} H${to.x - dir * 14}`;
     }
-    if (sameCol && Math.abs(a.y - b.y) < 140) {
-      const top = a.y < b.y ? a : b;
-      const bottom = a.y < b.y ? b : a;
-      return `M${top.x},${top.y + 62} V${bottom.y - 24}`;
+    if (sameCol && Math.abs(from.y - to.y) < 140) {
+      const dir = to.y >= from.y ? 1 : -1;
+      return `M${from.x},${from.y + dir * 70} V${to.y - dir * 22}`;
     }
-    if (sameCol) {
-      const top = a.y < b.y ? a : b;
-      const bottom = a.y < b.y ? b : a;
-      return `M${top.x - 18},${top.y + 8} H28 V${bottom.y - 10} H${bottom.x - 16}`;
-    }
-    const top = a.y < b.y ? a : b;
-    const bottom = a.y < b.y ? b : a;
-    const midY = (top.y + bottom.y) / 2;
-    return `M${top.x},${top.y + 62} V${midY} H${bottom.x} V${bottom.y - 24}`;
+    const lane = [150, 266, 382, 498];
+    const downward = to.y >= from.y;
+    const band = [...lane].reverse().find((y) => y < to.y - 16 && (downward ? y > from.y + 36 : true)) ?? lane[0];
+    const gutter = from.x > 170 ? 310 : 28;
+    const out = from.x > 170 ? 16 : -18;
+    return `M${from.x + out},${from.y + 8} H${gutter} V${band} H${to.x} V${to.y - 20}`;
   }
 
   return (
     <svg onClick={onClear} viewBox="0 0 340 640" className="block h-auto w-full" role="img" aria-label={caption}>
+      <defs>
+        <marker id="run-arrow-mobile" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+          <path d="M0 0 L10 5 L0 10 Z" fill="context-stroke" />
+        </marker>
+      </defs>
       <rect x="12" y="16" width="316" height="600" fill="#f4f3f2" stroke="#d6d3d2" />
-      <RunLink id="ide-chat" picked={picked} onPick={onEdge} idle="#c8c4c2" width={1.25} dashed d={connector("ide-chat")} />
-      <RunLink id="chat-server" picked={picked} onPick={onEdge} idle="#c8c4c2" width={1.25} dashed d={connector("chat-server")} />
-      <RunLink id="ide-server" picked={picked} onPick={onEdge} idle="#c8c4c2" width={1.25} dashed d={connector("ide-server")} />
-      <RunLink id="server-trace" picked={picked} onPick={onEdge} idle="#c8c4c2" width={1.25} dashed d={connector("server-trace")} />
-      <RunLink id="server-cache" picked={picked} onPick={onEdge} idle="#c8c4c2" width={1.25} dashed d={connector("server-cache")} />
-      <RunLink id="server-loop" picked={picked} onPick={onEdge} idle="#c8c4c2" width={1.25} dashed d={connector("server-loop")} />
-      <RunLink id="server-index" picked={picked} onPick={onEdge} idle="#c8c4c2" width={1.25} dashed d={connector("server-index")} />
-      <RunLink id="loop-tools" picked={picked} onPick={onEdge} idle="#c8c4c2" width={1.25} dashed d={connector("loop-tools")} />
-      <RunLink id="loop-index" picked={picked} onPick={onEdge} idle="#c8c4c2" width={1.25} dashed d={connector("loop-index")} />
-      <RunLink id="sync-index" picked={picked} onPick={onEdge} idle="#c8c4c2" width={1.25} dashed d={connector("sync-index")} />
-      <RunLink id="server-model" picked={picked} onPick={onEdge} idle="#FF5C00" width={1.6} d={connector("server-model", true)} />
+      {story === "databricks" || story === "glean" ? null : (
+        <RunLink id="ide-chat" picked={picked} onPick={onEdge} idle="#c8c4c2" width={1.25} dashed d={connector("ide-chat")} links={linksFor(story)} marker="run-arrow-mobile" />
+      )}
+      <RunLink id="chat-server" picked={picked} onPick={onEdge} idle="#c8c4c2" width={1.25} dashed d={connector("chat-server")} links={linksFor(story)} marker="run-arrow-mobile" />
+      <RunLink id="ide-server" picked={picked} onPick={onEdge} idle="#c8c4c2" width={1.25} dashed d={connector("ide-server")} links={linksFor(story)} marker="run-arrow-mobile" />
+      {story === "glean" ? (
+        <RunLink id="ide-trace" picked={picked} onPick={onEdge} idle="#c8c4c2" width={1.25} dashed d={connector("ide-trace")} links={linksFor(story)} marker="run-arrow-mobile" />
+      ) : (
+        <RunLink id="server-trace" picked={picked} onPick={onEdge} idle="#c8c4c2" width={1.25} dashed d={connector("server-trace")} links={linksFor(story)} marker="run-arrow-mobile" />
+      )}
+      <RunLink id="server-cache" picked={picked} onPick={onEdge} idle="#c8c4c2" width={1.25} dashed d={connector("server-cache")} links={linksFor(story)} marker="run-arrow-mobile" />
+      <RunLink id="server-loop" picked={picked} onPick={onEdge} idle="#c8c4c2" width={1.25} dashed d={connector("server-loop")} links={linksFor(story)} marker="run-arrow-mobile" />
+      <RunLink id="server-index" picked={picked} onPick={onEdge} idle="#c8c4c2" width={1.25} dashed d={connector("server-index")} links={linksFor(story)} marker="run-arrow-mobile" />
+      <RunLink id="loop-tools" picked={picked} onPick={onEdge} idle="#c8c4c2" width={1.25} dashed d={connector("loop-tools")} links={linksFor(story)} marker="run-arrow-mobile" />
+      <RunLink id="loop-index" picked={picked} onPick={onEdge} idle="#c8c4c2" width={1.25} dashed d={connector("loop-index")} links={linksFor(story)} marker="run-arrow-mobile" />
+      <RunLink id="sync-index" picked={picked} onPick={onEdge} idle="#c8c4c2" width={1.25} dashed d={connector("sync-index")} links={linksFor(story)} marker="run-arrow-mobile" />
+      <RunLink id="server-model" picked={picked} onPick={onEdge} idle="#FF5C00" width={1.6} d={connector("server-model", true)} links={linksFor(story)} marker="run-arrow-mobile" />
       {cubes.map(([id, accent, fallback]) => {
         const copy = told(id, fallback);
         const point = at[id];
@@ -407,16 +445,21 @@ function RunMobile({
 
 export function CursorRunDiagram({ story = "cursor" }: { story?: "cursor" | "glean" | "databricks" }) {
   const col = [170, 360, 554, 744];
-  const ide = { x: col[0], y: 118 };
-  const chat = { x: col[1], y: 118 };
-  const server = { x: col[2], y: 118 };
+  const databricks = story === "databricks";
+  const glean = story === "glean";
+  const storyLinks = linksFor(story);
+  const ide = { x: glean ? col[2] : col[0], y: 118 };
+  const chat = { x: databricks ? col[2] : glean ? col[0] : col[1], y: 118 };
+  const server = { x: databricks || glean ? col[1] : col[2], y: 118 };
   const trace = { x: col[3], y: 118 };
-  const sync = { x: col[0], y: 212 };
-  const tools = { x: story === "databricks" ? col[2] : col[1], y: 212 };
-  const loop = { x: story === "databricks" ? col[1] : col[2], y: 212 };
-  const cache = { x: col[3], y: 212 };
-  const index = { x: (col[0] + col[1]) / 2, y: 306 };
-  const model = { x: col[2], y: 306 };
+  const midY = 246;
+  const lowY = 372;
+  const sync = { x: col[0], y: midY };
+  const tools = { x: story === "databricks" ? col[2] : col[1], y: midY };
+  const loop = { x: story === "databricks" ? col[1] : col[2], y: midY };
+  const cache = { x: col[3], y: midY };
+  const index = { x: (col[0] + col[1]) / 2, y: lowY };
+  const model = { x: col[2], y: lowY };
   const sectionRef = useRef<HTMLElement>(null);
   const [tip, setTip] = useState<{ title: string; info: string; example: string; x: number; y: number } | null>(null);
   const [tips, setTips] = useState(false);
@@ -432,7 +475,7 @@ export function CursorRunDiagram({ story = "cursor" }: { story?: "cursor" | "gle
   }
 
   function mark(id: string) {
-    return runMark(picked, id);
+    return runMark(picked, id, storyLinks);
   }
 
   function coarsePointer() {
@@ -479,10 +522,46 @@ export function CursorRunDiagram({ story = "cursor" }: { story?: "cursor" | "gle
   const told = (id: string, fallback: { label: string; detail: string; more: string; info: string; example: string }) =>
     story === "glean" ? gleanNodes[id] : story === "databricks" ? databricksNodes[id] : fallback;
   const caption = story === "glean"
-    ? "How the document platform runs. Connectors crawl the sources. The index keeps passages and the permission snapshot. The knowledge graph links documents, people, and activity, and ranks what is retrieved. Every question checks the signed-in person, then the model answers from those passages. The file stays in the source."
+    ? "How the document platform runs. A person asks in the assistant. The question goes to search, which checks permissions and reaches the source apps. Connectors crawl those sources. The index keeps passages and the permission snapshot. The knowledge graph ranks what is retrieved, then the model answers from those passages. The file stays in the source."
     : story === "databricks"
-      ? "How the data platform runs. Genie turns a question into SQL. The warehouse reads Delta. Unity Catalog checks the grant on every query. Spark writes the tables. Vector Search retrieves embeddings synced from Delta, and agents call model serving through the gateway."
+      ? "How the data platform runs. Genie turns a question into SQL. Unity Catalog checks the grant, then the warehouse reads Delta. Spark writes the tables. Vector Search retrieves embeddings synced from Delta, and agents call model serving through the gateway."
       : "How the coding platform runs. The IDE and the chat stay on this machine. Every request goes to Cursor’s server, which builds the prompt. The agent loop calls tools locally. The index keeps the path and the lines. The chat log is the trace of the run. The model call leaves through that server.";
+
+  function rail(from: { x: number; y: number }, to: { x: number; y: number }) {
+    const lane = from.y - 26;
+    const dir = to.x >= from.x ? 1 : -1;
+    return `M${from.x},${from.y - 20} V${lane} H${to.x - dir * 12}`;
+  }
+
+  function wire(id: string) {
+    if (id === "ide-chat") return rail(ide, chat);
+    if (id === "chat-server") return rail(chat, server);
+    if (id === "ide-server") {
+      if (story === "cursor") return `M${ide.x + 12},${ide.y - 4} H300 V204 H480 V${server.y - 8} H${server.x - 12}`;
+      return rail(server, ide);
+    }
+    if (id === "server-trace") return rail(server, trace);
+    if (id === "ide-trace") return rail(ide, trace);
+    if (id === "server-cache") {
+      const via = server.x < 500 ? 440 : 650;
+      return `M${server.x + 12},${server.y + 2} H${via} V204 H${cache.x} V${cache.y - 20}`;
+    }
+    if (id === "server-loop") {
+      const via = server.x < 500 ? 440 : 650;
+      return `M${server.x + 12},${server.y + 2} H${via} V204 H${loop.x} V${loop.y - 20}`;
+    }
+    if (id === "server-index") {
+      const via = server.x < 500 ? 250 : 440;
+      return `M${server.x - 12},${server.y - 4} H${via} V330 H${index.x} V${index.y - 20}`;
+    }
+    if (id === "loop-tools") return rail(loop, tools);
+    if (id === "loop-index") {
+      const via = loop.x > 450 ? 500 : 300;
+      return `M${loop.x - 12},${loop.y - 4} H${via} V330 H${index.x + 11} V${index.y - 12}`;
+    }
+    if (id === "sync-index") return `M${sync.x + 12},${sync.y - 4} H232 V330 H${index.x} V${index.y - 20}`;
+    return `M${server.x},${server.y - 20} V62 H808 V${model.y - 6} H${model.x + 12}`;
+  }
 
   function toggle(on: boolean, label: string, set: (value: boolean) => void) {
     return (
@@ -543,24 +622,35 @@ export function CursorRunDiagram({ story = "cursor" }: { story?: "cursor" | "gle
             if (coarsePointer()) setTip(null);
             setPicked(null);
           }}
-          viewBox="0 32 860 372"
+          viewBox="0 32 860 440"
           className="block h-auto w-full min-w-[40rem]"
           role="img"
           aria-label={caption}
         >
-          <rect x="76" y="32" width="760" height="358" fill="#f4f3f2" stroke="#d6d3d2" />
+          <defs>
+            <marker id="run-arrow-desktop" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+              <path d="M0 0 L10 5 L0 10 Z" fill="context-stroke" />
+            </marker>
+          </defs>
+          <rect x="76" y="32" width="760" height="424" fill="#f4f3f2" stroke="#d6d3d2" />
 
-          <RunLink id="ide-chat" picked={picked} onPick={pickEdge} idle="#c8c4c2" width={1.25} dashed d={`M${ide.x + 12},${ide.y - 14} L${chat.x - 12},${chat.y - 14}`} />
-          <RunLink id="chat-server" picked={picked} onPick={pickEdge} idle="#c8c4c2" width={1.25} dashed d={`M${chat.x + 12},${chat.y - 14} L${server.x - 12},${server.y - 14}`} />
-          <RunLink id="ide-server" picked={picked} onPick={pickEdge} idle="#c8c4c2" width={1.25} dashed d={`M${ide.x},${ide.y - 22} C ${chat.x},${ide.y - 64} ${chat.x},${server.y - 64} ${server.x},${server.y - 22}`} />
-          <RunLink id="server-trace" picked={picked} onPick={pickEdge} idle="#c8c4c2" width={1.25} dashed d={`M${server.x + 12},${server.y - 14} L${trace.x - 12},${trace.y - 14}`} />
-          <RunLink id="server-cache" picked={picked} onPick={pickEdge} idle="#c8c4c2" width={1.25} dashed d={`M${server.x + 8},${server.y + 2} L${cache.x - 8},${cache.y - 18}`} />
-          <RunLink id="server-loop" picked={picked} onPick={pickEdge} idle="#c8c4c2" width={1.25} dashed d={`M${server.x},${server.y + 4} L${loop.x},${loop.y - 20}`} />
-          <RunLink id="server-index" picked={picked} onPick={pickEdge} idle="#c8c4c2" width={1.25} dashed d={`M${server.x - 10},${server.y + 2} L${index.x + 8},${index.y - 20}`} />
-          <RunLink id="loop-tools" picked={picked} onPick={pickEdge} idle="#c8c4c2" width={1.25} dashed d={`M${loop.x - 12},${loop.y - 10} L${tools.x + 12},${tools.y - 10}`} />
-          <RunLink id="loop-index" picked={picked} onPick={pickEdge} idle="#c8c4c2" width={1.25} dashed d={`M${loop.x - 8},${loop.y + 2} L${index.x + 10},${index.y - 18}`} />
-          <RunLink id="sync-index" picked={picked} onPick={pickEdge} idle="#c8c4c2" width={1.25} dashed d={`M${sync.x + 6},${sync.y + 4} L${index.x - 8},${index.y - 18}`} />
-          <RunLink id="server-model" picked={picked} onPick={pickEdge} idle="#FF5C00" width={1.6} d={`M${server.x + 14},${server.y - 8} C ${server.x + 150},${server.y + 24} ${model.x + 150},${model.y - 80} ${model.x + 12},${model.y - 18}`} />
+          {story === "cursor" ? (
+            <RunLink id="ide-chat" picked={picked} onPick={pickEdge} idle="#c8c4c2" width={1.25} dashed d={wire("ide-chat")} links={storyLinks} marker="run-arrow-desktop" />
+          ) : null}
+          <RunLink id="chat-server" picked={picked} onPick={pickEdge} idle="#c8c4c2" width={1.25} dashed d={wire("chat-server")} links={storyLinks} marker="run-arrow-desktop" />
+          <RunLink id="ide-server" picked={picked} onPick={pickEdge} idle="#c8c4c2" width={1.25} dashed d={wire("ide-server")} links={storyLinks} marker="run-arrow-desktop" />
+          {story === "cursor" ? (
+            <RunLink id="server-trace" picked={picked} onPick={pickEdge} idle="#c8c4c2" width={1.25} dashed d={wire("server-trace")} links={storyLinks} marker="run-arrow-desktop" />
+          ) : (
+            <RunLink id="ide-trace" picked={picked} onPick={pickEdge} idle="#c8c4c2" width={1.25} dashed d={wire("ide-trace")} links={storyLinks} marker="run-arrow-desktop" />
+          )}
+          <RunLink id="server-cache" picked={picked} onPick={pickEdge} idle="#c8c4c2" width={1.25} dashed d={wire("server-cache")} links={storyLinks} marker="run-arrow-desktop" />
+          <RunLink id="server-loop" picked={picked} onPick={pickEdge} idle="#c8c4c2" width={1.25} dashed d={wire("server-loop")} links={storyLinks} marker="run-arrow-desktop" />
+          <RunLink id="server-index" picked={picked} onPick={pickEdge} idle="#c8c4c2" width={1.25} dashed d={wire("server-index")} links={storyLinks} marker="run-arrow-desktop" />
+          <RunLink id="loop-tools" picked={picked} onPick={pickEdge} idle="#c8c4c2" width={1.25} dashed d={wire("loop-tools")} links={storyLinks} marker="run-arrow-desktop" />
+          <RunLink id="loop-index" picked={picked} onPick={pickEdge} idle="#c8c4c2" width={1.25} dashed d={wire("loop-index")} links={storyLinks} marker="run-arrow-desktop" />
+          <RunLink id="sync-index" picked={picked} onPick={pickEdge} idle="#c8c4c2" width={1.25} dashed d={wire("sync-index")} links={storyLinks} marker="run-arrow-desktop" />
+          <RunLink id="server-model" picked={picked} onPick={pickEdge} idle="#FF5C00" width={1.6} d={wire("server-model")} links={storyLinks} marker="run-arrow-desktop" />
 
           {([
             ["ide", ide, false, { label: "IDE", detail: "this machine", more: "read, edit, shell", info: "You type the task here. Read, edit, search, and the terminal run in the IDE, on your machine.", example: "A developer types the order status task in the IDE. Search, read, and edit of the schema, the API handler, and the page all run in that window, on this machine, in the folder already open." }],

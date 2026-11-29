@@ -1021,7 +1021,7 @@ export const knowledgeKinds: Record<
     description: "Practical wisdom in particulars.",
     definition:
       "Aristotle’s phronesis practical wisdom about what to do here, now, given everything at stake. A constitutional judge, a senior diplomat, a great teacher running a classroom. Weighing values and competing goods with no algorithm.",
-    color: "#8C6A9E",
+    color: "#FF5C00",
     aiCapture: {
       level: "resists",
       note: "Phronesis forms through consequential judgment under real stakes the hard frontier for text-trained models.",

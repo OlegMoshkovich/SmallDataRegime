@@ -31,6 +31,7 @@ export const nav = [
       { href: "/documents?view=setup", label: "Documents" },
       { href: "/coder?view=setup", label: "Coding" },
       { href: "/inference?view=setup", label: "Inference" },
+      { href: "/system?view=setup", label: "System" },
     ],
   },
 ] as const;

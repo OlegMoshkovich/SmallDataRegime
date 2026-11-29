@@ -4,6 +4,8 @@ import { useRef, useState, type MouseEvent as ReactMouseEvent } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { ArrowRight } from "@/components/button";
 import { CodingAgent } from "@/components/coding-agent";
+import { CodingArchitecture } from "@/components/coding-architecture";
+import { CodingLimit } from "@/components/coding-limit";
 
 const views = [
   { id: "summary", label: "Summary" },
@@ -12,6 +14,7 @@ const views = [
   { id: "agent", label: "Agent" },
   { id: "review", label: "Review" },
   { id: "implementation", label: "Implementation" },
+  { id: "cases", label: "Use Cases" },
   { id: "demo", label: "Demo" },
   { id: "setup", label: "Architecture" },
 ] as const;
@@ -99,10 +102,30 @@ const runEdgeEnds: Record<string, string[]> = {
   "sync-index": ["sync", "index"],
   "server-model": ["server", "model"],
   "ide-trace": ["ide", "trace"],
+  "g-stores-flow": ["trace", "cache"],
+  "g-flow-index": ["cache", "loop"],
+  "g-person-ask": ["sync", "tools"],
+  "g-ask-index": ["tools", "loop"],
+  "g-ask-answer": ["tools", "index"],
+  "g-ask-model": ["tools", "model"],
+};
+
+const gleanLinks: Record<string, string[]> = {
+  chat: ["server"],
+  server: ["chat", "ide"],
+  ide: ["server", "trace"],
+  trace: ["ide", "cache"],
+  cache: ["trace", "loop"],
+  loop: ["cache", "tools"],
+  sync: ["tools"],
+  tools: ["sync", "loop", "index", "model"],
+  index: ["tools"],
+  model: ["tools"],
 };
 
 function linksFor(story: "cursor" | "glean" | "databricks") {
   if (story === "cursor") return runLinks;
+  if (story === "glean") return gleanLinks;
   return {
     ...runLinks,
     ide: ["server", "trace"],
@@ -113,6 +136,10 @@ function linksFor(story: "cursor" | "glean" | "databricks") {
 }
 
 function flowOf(story: "cursor" | "glean" | "databricks", id: string): [string, string] {
+  if (story === "glean") {
+    const gleanEdge = runEdgeEnds[id];
+    if (id.startsWith("g-") && gleanEdge?.[0] && gleanEdge[1]) return [gleanEdge[0], gleanEdge[1]];
+  }
   if ((story === "glean" || story === "databricks") && id === "ide-server") return ["server", "ide"];
   const upstream: Record<string, string> = {
     "ide-chat": "ide",
@@ -181,75 +208,75 @@ function RunLink({
 }
 
 const gleanNodes: Record<string, { label: string; detail: string; more: string; info: string; example: string }> = {
-  ide: {
-    label: "SOURCES",
-    detail: "the apps",
-    more: "files stay there",
-    info: "Drive, SharePoint, Slack, and the rest stay the system of record. Search reads them. It does not become the place a policy is published.",
-    example: "The travel policy stays in SharePoint. The employee opens the cited page there.",
-  },
   chat: {
-    label: "ASSISTANT",
-    detail: "the question",
-    more: "this person",
-    info: "A person asks in plain language. The thread holds the question and the cited answer.",
-    example: "An employee asks what the travel policy allows. The next turn still knows which page was cited.",
+    label: "APPS",
+    detail: "Slack, Drive",
+    more: "Jira, email",
+    info: "Slack, Drive, Jira, and email stay the company apps. Connectors read them. The file stays where it lives.",
+    example: "The travel policy stays in Drive. A citation opens that file, and Drive checks access again.",
   },
   server: {
-    label: "SEARCH",
-    detail: "every question",
-    more: "permissions first",
-    info: "Every question goes through search. It checks the signed-in person, retrieves only passages they can open, and then calls the model.",
-    example: "The travel question is checked against that person’s SharePoint grants before a passage is retrieved.",
+    label: "CONNECTORS",
+    detail: "crawl content",
+    more: "and permissions",
+    info: "Connectors crawl each app for documents, parsed text, and the permission map. A later crawl or a webhook picks up what changed.",
+    example: "An edit to the policy in Drive is crawled. The file is not moved out of Drive.",
   },
-  trace: {
-    label: "CITATIONS",
-    detail: "the sources",
-    more: "in the answer",
-    info: "The answer names the documents it used. Each citation opens the file in the source.",
-    example: "The travel answer cites the policy page. That page is the citation, not a second copy.",
-  },
-  sync: {
-    label: "CRAWL",
-    detail: "connectors",
-    more: "what changed",
-    info: "One connector per application crawls documents, the permission map, people, and activity. A webhook or the next crawl picks up what changed.",
-    example: "An admin connects SharePoint. A later edit to the policy arrives by webhook. The crawl does not start over.",
-  },
-  tools: {
-    label: "ACTIONS",
-    detail: "live tools",
-    more: "not the index",
-    info: "A tool talks to a system at request time: a ticket, a status, a warehouse question. Those records are not copied into the document index.",
-    example: "The agent looks up the open travel ticket. The ticket stays in Jira.",
-  },
-  loop: {
-    label: "AGENT",
-    detail: "one procedure",
-    more: "as that person",
-    info: "An agent runs a repeatable job as the person who started it, with that person’s permissions. It reads, then acts, then waits.",
-    example: "A diligence agent collects the security pack, the last review, and the open ticket. You stop it after the pack is gathered. The ticket is not updated.",
-  },
-  cache: {
+  ide: {
     label: "GRAPH",
     detail: "content, people",
     more: "and activity",
-    info: "The knowledge graph links documents, people, and activity across every connected source. Search ranks and retrieves with it, so an answer reflects who is asking and what their team works on, not just keyword overlap. Permissions are still checked for the signed-in person.",
-    example: "A question about the launch surfaces the doc this person’s own team last edited, ranked by the graph, ahead of an older copy elsewhere.",
+    info: "The knowledge graph has three pillars. Content is documents, tickets, and messages. People is who, roles, and teams. Activity is views, edits, and shares.",
+    example: "The policy page, the person who edited it, and that edit are three pillars of the same graph.",
+  },
+  trace: {
+    label: "STORES",
+    detail: "Cloud SQL",
+    more: "and the events",
+    info: "Content is kept in Cloud SQL and object storage, as crawled items and parsed text. People, identities, and groups are kept in Cloud SQL. Activity events are kept in a store that is not public.",
+    example: "The crawled policy text sits in Cloud SQL and storage. The groups that may read it sit in Cloud SQL. The view and edit events stay in the activity store.",
+  },
+  cache: {
+    label: "DATAFLOW",
+    detail: "join the three",
+    more: "into signals",
+    info: "Dataflow joins content, people, and activity into signals the index can serve.",
+    example: "The policy page, the editor, and the last edit become one signal the index can rank.",
+  },
+  loop: {
+    label: "INDEX",
+    detail: "keywords, vectors",
+    more: "permissions, signals",
+    info: "The served search index is what the assistant searches. It holds keywords, vectors, the permission snapshot, and graph signals.",
+    example: "The travel question is searched here. A passage this person cannot open is not returned.",
+  },
+  sync: {
+    label: "EMPLOYEE",
+    detail: "the person",
+    more: "who asks",
+    info: "The employee asks in plain language. The assistant runs as that person, so the permission check uses their access.",
+    example: "You ask for the total addressable market numbers. The search uses your access.",
+  },
+  tools: {
+    label: "ASSISTANT",
+    detail: "seven steps",
+    more: "code runs them",
+    info: "Code runs the steps. The assistant understands the question, plans the searches, searches the index, checks permissions, ranks with graph signals, checks the results, and writes the cited answer.",
+    example: "You ask about the travel policy. The assistant searches the index, drops a passage you cannot open, and writes the answer from the pages that remain.",
   },
   index: {
-    label: "INDEX",
-    detail: "passages",
-    more: "and permissions",
-    info: "The index keeps terms, embeddings, metadata, and the permission snapshot. The source file remains the record.",
-    example: "Search finds the travel policy from the index. The file itself stays in SharePoint.",
+    label: "ANSWER",
+    detail: "cited sentences",
+    more: "back to the source",
+    info: "The cited answer names the documents it used. Opening a citation returns to the app, which checks access again.",
+    example: "The travel answer cites the policy page. The click opens that page in Drive.",
   },
   model: {
     label: "MODEL",
-    detail: "the answer",
-    more: "from passages",
-    info: "The model answers from the passages this person can open. A document the permission check removed is not in the prompt.",
-    example: "The model writes the travel answer from the cited policy page.",
+    detail: "via model hub",
+    more: "reasons the steps",
+    info: "The language model is called through the model hub. It reasons when the assistant understands the question, plans the searches, checks the results, and writes the cited answer.",
+    example: "The model writes the cited answer from the passages the permission check kept.",
   },
 };
 
@@ -356,18 +383,31 @@ function RunMobile({
   const ys = [72, 188, 304, 420, 536];
   const swapped = story === "databricks";
   const glean = story === "glean";
-  const at: Record<string, { x: number; y: number }> = {
-    ide: { x: L, y: glean ? ys[1] : ys[0] },
-    chat: glean ? { x: L, y: ys[0] } : swapped ? { x: L, y: ys[1] } : { x: R, y: ys[0] },
-    server: glean || swapped ? { x: R, y: ys[0] } : { x: L, y: ys[1] },
-    trace: { x: R, y: ys[1] },
-    sync: { x: L, y: ys[2] },
-    tools: swapped ? { x: L, y: ys[3] } : { x: R, y: ys[2] },
-    loop: swapped ? { x: R, y: ys[2] } : { x: L, y: ys[3] },
-    cache: { x: R, y: ys[3] },
-    index: { x: L, y: ys[4] },
-    model: { x: R, y: ys[4] },
-  };
+  const at: Record<string, { x: number; y: number }> = glean
+    ? {
+        chat: { x: L, y: ys[0] },
+        server: { x: R, y: ys[0] },
+        ide: { x: L, y: ys[1] },
+        trace: { x: R, y: ys[1] },
+        cache: { x: R, y: ys[2] },
+        loop: { x: L, y: ys[2] },
+        sync: { x: L, y: ys[3] },
+        tools: { x: R, y: ys[3] },
+        index: { x: L, y: ys[4] },
+        model: { x: R, y: ys[4] },
+      }
+    : {
+        ide: { x: L, y: ys[0] },
+        chat: swapped ? { x: L, y: ys[1] } : { x: R, y: ys[0] },
+        server: swapped ? { x: R, y: ys[0] } : { x: L, y: ys[1] },
+        trace: { x: R, y: ys[1] },
+        sync: { x: L, y: ys[2] },
+        tools: swapped ? { x: L, y: ys[3] } : { x: R, y: ys[2] },
+        loop: swapped ? { x: R, y: ys[2] } : { x: L, y: ys[3] },
+        cache: { x: R, y: ys[3] },
+        index: { x: L, y: ys[4] },
+        model: { x: R, y: ys[4] },
+      };
   const cubes = [
     ["ide", false, { label: "IDE", detail: "this machine", more: "read, edit, shell", info: "You type the task here. Read, edit, search, and the terminal run in the IDE, on your machine.", example: "A developer types the order status task in the IDE. Search, read, and edit of the schema, the API handler, and the page all run in that window, on this machine, in the folder already open." }],
     ["chat", false, { label: "CHAT", detail: "this thread", more: "previous turns", info: "This thread holds the previous turns. The next request sends that thread with the task.", example: "The thread already holds the schema read and the migration edit. The next turn sends that thread, so the API step starts from the order status work already done." }],
@@ -414,28 +454,40 @@ function RunMobile({
         </marker>
       </defs>
       <rect x="12" y="16" width="316" height="600" fill="#f4f3f2" stroke="#d6d3d2" />
-      {story === "databricks" || story === "glean" ? null : (
-        <RunLink id="ide-chat" picked={picked} onPick={onEdge} idle="#c8c4c2" width={1.25} dashed d={connector("ide-chat")} links={linksFor(story)} marker="run-arrow-mobile" />
-      )}
-      <RunLink id="chat-server" picked={picked} onPick={onEdge} idle="#c8c4c2" width={1.25} dashed d={connector("chat-server")} links={linksFor(story)} marker="run-arrow-mobile" />
-      <RunLink id="ide-server" picked={picked} onPick={onEdge} idle="#c8c4c2" width={1.25} dashed d={connector("ide-server")} links={linksFor(story)} marker="run-arrow-mobile" />
       {story === "glean" ? (
-        <RunLink id="ide-trace" picked={picked} onPick={onEdge} idle="#c8c4c2" width={1.25} dashed d={connector("ide-trace")} links={linksFor(story)} marker="run-arrow-mobile" />
+        <>
+          <RunLink id="chat-server" picked={picked} onPick={onEdge} idle="#c8c4c2" width={1.25} dashed d={connector("chat-server")} links={linksFor(story)} marker="run-arrow-mobile" />
+          <RunLink id="ide-server" picked={picked} onPick={onEdge} idle="#c8c4c2" width={1.25} dashed d={connector("ide-server")} links={linksFor(story)} marker="run-arrow-mobile" />
+          <RunLink id="ide-trace" picked={picked} onPick={onEdge} idle="#c8c4c2" width={1.25} dashed d={connector("ide-trace")} links={linksFor(story)} marker="run-arrow-mobile" />
+          <RunLink id="g-stores-flow" picked={picked} onPick={onEdge} idle="#c8c4c2" width={1.25} dashed d={connector("g-stores-flow")} links={linksFor(story)} marker="run-arrow-mobile" />
+          <RunLink id="g-flow-index" picked={picked} onPick={onEdge} idle="#c8c4c2" width={1.25} dashed d={connector("g-flow-index")} links={linksFor(story)} marker="run-arrow-mobile" />
+          <RunLink id="g-person-ask" picked={picked} onPick={onEdge} idle="#c8c4c2" width={1.25} dashed d={connector("g-person-ask")} links={linksFor(story)} marker="run-arrow-mobile" />
+          <RunLink id="g-ask-index" picked={picked} onPick={onEdge} idle="#c8c4c2" width={1.25} dashed d={connector("g-ask-index")} links={linksFor(story)} marker="run-arrow-mobile" />
+          <RunLink id="g-ask-answer" picked={picked} onPick={onEdge} idle="#c8c4c2" width={1.25} dashed d={connector("g-ask-answer")} links={linksFor(story)} marker="run-arrow-mobile" />
+          <RunLink id="g-ask-model" picked={picked} onPick={onEdge} idle="#FF5C00" width={1.6} d={connector("g-ask-model")} links={linksFor(story)} marker="run-arrow-mobile" />
+        </>
       ) : (
-        <RunLink id="server-trace" picked={picked} onPick={onEdge} idle="#c8c4c2" width={1.25} dashed d={connector("server-trace")} links={linksFor(story)} marker="run-arrow-mobile" />
+        <>
+          {story === "databricks" ? null : (
+            <RunLink id="ide-chat" picked={picked} onPick={onEdge} idle="#c8c4c2" width={1.25} dashed d={connector("ide-chat")} links={linksFor(story)} marker="run-arrow-mobile" />
+          )}
+          <RunLink id="chat-server" picked={picked} onPick={onEdge} idle="#c8c4c2" width={1.25} dashed d={connector("chat-server")} links={linksFor(story)} marker="run-arrow-mobile" />
+          <RunLink id="ide-server" picked={picked} onPick={onEdge} idle="#c8c4c2" width={1.25} dashed d={connector("ide-server")} links={linksFor(story)} marker="run-arrow-mobile" />
+          <RunLink id="server-trace" picked={picked} onPick={onEdge} idle="#c8c4c2" width={1.25} dashed d={connector("server-trace")} links={linksFor(story)} marker="run-arrow-mobile" />
+          <RunLink id="server-cache" picked={picked} onPick={onEdge} idle="#c8c4c2" width={1.25} dashed d={connector("server-cache")} links={linksFor(story)} marker="run-arrow-mobile" />
+          <RunLink id="server-loop" picked={picked} onPick={onEdge} idle="#c8c4c2" width={1.25} dashed d={connector("server-loop")} links={linksFor(story)} marker="run-arrow-mobile" />
+          <RunLink id="server-index" picked={picked} onPick={onEdge} idle="#c8c4c2" width={1.25} dashed d={connector("server-index")} links={linksFor(story)} marker="run-arrow-mobile" />
+          <RunLink id="loop-tools" picked={picked} onPick={onEdge} idle="#c8c4c2" width={1.25} dashed d={connector("loop-tools")} links={linksFor(story)} marker="run-arrow-mobile" />
+          <RunLink id="loop-index" picked={picked} onPick={onEdge} idle="#c8c4c2" width={1.25} dashed d={connector("loop-index")} links={linksFor(story)} marker="run-arrow-mobile" />
+          <RunLink id="sync-index" picked={picked} onPick={onEdge} idle="#c8c4c2" width={1.25} dashed d={connector("sync-index")} links={linksFor(story)} marker="run-arrow-mobile" />
+          <RunLink id="server-model" picked={picked} onPick={onEdge} idle="#FF5C00" width={1.6} d={connector("server-model", true)} links={linksFor(story)} marker="run-arrow-mobile" />
+        </>
       )}
-      <RunLink id="server-cache" picked={picked} onPick={onEdge} idle="#c8c4c2" width={1.25} dashed d={connector("server-cache")} links={linksFor(story)} marker="run-arrow-mobile" />
-      <RunLink id="server-loop" picked={picked} onPick={onEdge} idle="#c8c4c2" width={1.25} dashed d={connector("server-loop")} links={linksFor(story)} marker="run-arrow-mobile" />
-      <RunLink id="server-index" picked={picked} onPick={onEdge} idle="#c8c4c2" width={1.25} dashed d={connector("server-index")} links={linksFor(story)} marker="run-arrow-mobile" />
-      <RunLink id="loop-tools" picked={picked} onPick={onEdge} idle="#c8c4c2" width={1.25} dashed d={connector("loop-tools")} links={linksFor(story)} marker="run-arrow-mobile" />
-      <RunLink id="loop-index" picked={picked} onPick={onEdge} idle="#c8c4c2" width={1.25} dashed d={connector("loop-index")} links={linksFor(story)} marker="run-arrow-mobile" />
-      <RunLink id="sync-index" picked={picked} onPick={onEdge} idle="#c8c4c2" width={1.25} dashed d={connector("sync-index")} links={linksFor(story)} marker="run-arrow-mobile" />
-      <RunLink id="server-model" picked={picked} onPick={onEdge} idle="#FF5C00" width={1.6} d={connector("server-model", true)} links={linksFor(story)} marker="run-arrow-mobile" />
       {cubes.map(([id, accent, fallback]) => {
         const copy = told(id, fallback);
         const point = at[id];
         return (
-          <CodeNode key={id} x={point.x} y={point.y} mark={mark(id)} accent={accent} label={copy.label} detail={copy.detail} more={copy.more}
+          <CodeNode key={id} x={point.x} y={point.y} mark={mark(id)} accent={glean ? id === "tools" || id === "model" : accent} label={copy.label} detail={copy.detail} more={copy.more}
             info={copy.info} example={copy.example} onSelect={() => onPick(id)} {...node} />
         );
       })}
@@ -522,7 +574,7 @@ export function CursorRunDiagram({ story = "cursor" }: { story?: "cursor" | "gle
   const told = (id: string, fallback: { label: string; detail: string; more: string; info: string; example: string }) =>
     story === "glean" ? gleanNodes[id] : story === "databricks" ? databricksNodes[id] : fallback;
   const caption = story === "glean"
-    ? "How the document platform runs. A person asks in the assistant. The question goes to search, which checks permissions and reaches the source apps. Connectors crawl those sources. The index keeps passages and the permission snapshot. The knowledge graph ranks what is retrieved, then the model answers from those passages. The file stays in the source."
+    ? "How the document platform runs. Connectors crawl the company apps into the knowledge graph. Each pillar is backed by a store. Dataflow joins content, people, and activity into the served index. An employee asks in the assistant. The assistant searches that index and calls the model. The cited answer points back to the source."
     : story === "databricks"
       ? "How the data platform runs. Genie turns a question into SQL. Unity Catalog checks the grant, then the warehouse reads Delta. Spark writes the tables. Vector Search retrieves embeddings synced from Delta, and agents call model serving through the gateway."
       : "How the coding platform runs. The IDE and the chat stay on this machine. Every request goes to Cursor’s server, which builds the prompt. The agent loop calls tools locally. The index keeps the path and the lines. The chat log is the trace of the run. The model call leaves through that server.";
@@ -560,6 +612,12 @@ export function CursorRunDiagram({ story = "cursor" }: { story?: "cursor" | "gle
       return `M${loop.x - 12},${loop.y - 4} H${via} V330 H${index.x + 11} V${index.y - 12}`;
     }
     if (id === "sync-index") return `M${sync.x + 12},${sync.y - 4} H232 V330 H${index.x} V${index.y - 20}`;
+    if (id === "g-stores-flow") return `M${trace.x + 12},${trace.y - 2} H808 V${cache.y} H${cache.x + 12}`;
+    if (id === "g-flow-index") return rail(cache, loop);
+    if (id === "g-person-ask") return rail(sync, tools);
+    if (id === "g-ask-index") return rail(tools, loop);
+    if (id === "g-ask-answer") return `M${tools.x - 12},${tools.y} H${index.x} V${index.y - 20}`;
+    if (id === "g-ask-model") return `M${tools.x + 12},${tools.y} H470 V${model.y} H${model.x - 12}`;
     return `M${server.x},${server.y - 20} V62 H808 V${model.y - 6} H${model.x + 12}`;
   }
 
@@ -644,13 +702,26 @@ export function CursorRunDiagram({ story = "cursor" }: { story?: "cursor" | "gle
           ) : (
             <RunLink id="ide-trace" picked={picked} onPick={pickEdge} idle="#c8c4c2" width={1.25} dashed d={wire("ide-trace")} links={storyLinks} marker="run-arrow-desktop" />
           )}
-          <RunLink id="server-cache" picked={picked} onPick={pickEdge} idle="#c8c4c2" width={1.25} dashed d={wire("server-cache")} links={storyLinks} marker="run-arrow-desktop" />
-          <RunLink id="server-loop" picked={picked} onPick={pickEdge} idle="#c8c4c2" width={1.25} dashed d={wire("server-loop")} links={storyLinks} marker="run-arrow-desktop" />
-          <RunLink id="server-index" picked={picked} onPick={pickEdge} idle="#c8c4c2" width={1.25} dashed d={wire("server-index")} links={storyLinks} marker="run-arrow-desktop" />
-          <RunLink id="loop-tools" picked={picked} onPick={pickEdge} idle="#c8c4c2" width={1.25} dashed d={wire("loop-tools")} links={storyLinks} marker="run-arrow-desktop" />
-          <RunLink id="loop-index" picked={picked} onPick={pickEdge} idle="#c8c4c2" width={1.25} dashed d={wire("loop-index")} links={storyLinks} marker="run-arrow-desktop" />
-          <RunLink id="sync-index" picked={picked} onPick={pickEdge} idle="#c8c4c2" width={1.25} dashed d={wire("sync-index")} links={storyLinks} marker="run-arrow-desktop" />
-          <RunLink id="server-model" picked={picked} onPick={pickEdge} idle="#FF5C00" width={1.6} d={wire("server-model")} links={storyLinks} marker="run-arrow-desktop" />
+          {story === "glean" ? (
+            <>
+              <RunLink id="g-stores-flow" picked={picked} onPick={pickEdge} idle="#c8c4c2" width={1.25} dashed d={wire("g-stores-flow")} links={storyLinks} marker="run-arrow-desktop" />
+              <RunLink id="g-flow-index" picked={picked} onPick={pickEdge} idle="#c8c4c2" width={1.25} dashed d={wire("g-flow-index")} links={storyLinks} marker="run-arrow-desktop" />
+              <RunLink id="g-person-ask" picked={picked} onPick={pickEdge} idle="#c8c4c2" width={1.25} dashed d={wire("g-person-ask")} links={storyLinks} marker="run-arrow-desktop" />
+              <RunLink id="g-ask-index" picked={picked} onPick={pickEdge} idle="#c8c4c2" width={1.25} dashed d={wire("g-ask-index")} links={storyLinks} marker="run-arrow-desktop" />
+              <RunLink id="g-ask-answer" picked={picked} onPick={pickEdge} idle="#c8c4c2" width={1.25} dashed d={wire("g-ask-answer")} links={storyLinks} marker="run-arrow-desktop" />
+              <RunLink id="g-ask-model" picked={picked} onPick={pickEdge} idle="#FF5C00" width={1.6} d={wire("g-ask-model")} links={storyLinks} marker="run-arrow-desktop" />
+            </>
+          ) : (
+            <>
+              <RunLink id="server-cache" picked={picked} onPick={pickEdge} idle="#c8c4c2" width={1.25} dashed d={wire("server-cache")} links={storyLinks} marker="run-arrow-desktop" />
+              <RunLink id="server-loop" picked={picked} onPick={pickEdge} idle="#c8c4c2" width={1.25} dashed d={wire("server-loop")} links={storyLinks} marker="run-arrow-desktop" />
+              <RunLink id="server-index" picked={picked} onPick={pickEdge} idle="#c8c4c2" width={1.25} dashed d={wire("server-index")} links={storyLinks} marker="run-arrow-desktop" />
+              <RunLink id="loop-tools" picked={picked} onPick={pickEdge} idle="#c8c4c2" width={1.25} dashed d={wire("loop-tools")} links={storyLinks} marker="run-arrow-desktop" />
+              <RunLink id="loop-index" picked={picked} onPick={pickEdge} idle="#c8c4c2" width={1.25} dashed d={wire("loop-index")} links={storyLinks} marker="run-arrow-desktop" />
+              <RunLink id="sync-index" picked={picked} onPick={pickEdge} idle="#c8c4c2" width={1.25} dashed d={wire("sync-index")} links={storyLinks} marker="run-arrow-desktop" />
+              <RunLink id="server-model" picked={picked} onPick={pickEdge} idle="#FF5C00" width={1.6} d={wire("server-model")} links={storyLinks} marker="run-arrow-desktop" />
+            </>
+          )}
 
           {([
             ["ide", ide, false, { label: "IDE", detail: "this machine", more: "read, edit, shell", info: "You type the task here. Read, edit, search, and the terminal run in the IDE, on your machine.", example: "A developer types the order status task in the IDE. Search, read, and edit of the schema, the API handler, and the page all run in that window, on this machine, in the folder already open." }],
@@ -666,7 +737,7 @@ export function CursorRunDiagram({ story = "cursor" }: { story?: "cursor" | "gle
           ] as const).map(([id, at, accent, fallback]) => {
             const copy = told(id, fallback);
             return (
-              <CodeNode key={id} x={at.x} y={at.y} mark={mark(id)} accent={accent} label={copy.label} detail={copy.detail} more={copy.more}
+              <CodeNode key={id} x={at.x} y={at.y} mark={mark(id)} accent={glean ? id === "tools" || id === "model" : accent} label={copy.label} detail={copy.detail} more={copy.more}
                 info={copy.info} example={copy.example} onSelect={() => pick(id)} {...node} />
             );
           })}
@@ -683,349 +754,6 @@ export function CursorRunDiagram({ story = "cursor" }: { story?: "cursor" | "gle
           {tip.example ? (
             <>
               {tip.info ? <p className="mt-3 font-mono text-[0.65rem] tracking-[-0.01em] text-muted uppercase">Example</p> : null}
-              <p className="mt-1 text-sm leading-snug text-faint">{tip.example}</p>
-            </>
-          ) : null}
-        </div>
-      ) : null}
-    </section>
-  );
-}
-
-function CodeConnectDiagram() {
-  const gateX = 148;
-  const c = [300, 448, 596, 744];
-  const cY = 202;
-  const pY = 374;
-  const sY = 540;
-
-  const sectionRef = useRef<HTMLElement>(null);
-  const [tip, setTip] = useState<{ title: string; info: string; example: string; x: number; y: number } | null>(null);
-  const [route, setRoute] = useState<string | null>(null);
-  const [tips, setTips] = useState(false);
-  const [examples, setExamples] = useState(false);
-
-  function choose(id: string) {
-    setRoute((current) => (current === id ? null : id));
-  }
-
-  function pick(owners: string[]) {
-    const on = route !== null && owners.includes(route);
-    return { stroke: on ? "#FF5C00" : "#b5b2b0", strokeWidth: on ? 1.8 : 1.2 };
-  }
-
-  function coarsePointer() {
-    return window.matchMedia("(hover: none)").matches;
-  }
-
-  function placeTip(event: { clientX: number; clientY: number }, title: string, info: string, example: string) {
-    const bounds = sectionRef.current?.getBoundingClientRect();
-    if (!bounds) return null;
-    const width = 288;
-    const height = 320;
-    let x = event.clientX - bounds.left + 14;
-    let y = event.clientY - bounds.top + 18;
-    if (x + width > bounds.width - 8) x = event.clientX - bounds.left - width - 10;
-    if (y + height > bounds.height - 8) y = event.clientY - bounds.top - height - 10;
-    return {
-      title,
-      info: tips ? info : "",
-      example: examples ? example : "",
-      x: Math.max(8, x),
-      y: Math.max(8, y),
-    };
-  }
-
-  function showTip(event: { clientX: number; clientY: number }, title: string, info: string, example: string) {
-    if (coarsePointer() || (!tips && !examples)) return;
-    const next = placeTip(event, title, info, example);
-    if (next && (next.info || next.example)) setTip(next);
-  }
-
-  function pressTip(event: ReactMouseEvent<SVGElement>, title: string, info: string, example: string) {
-    event.stopPropagation();
-    if (!coarsePointer() || (!tips && !examples)) return;
-    const next = placeTip(event, title, info, example);
-    if (!next || (!next.info && !next.example)) return;
-    setTip((current) => (current?.title === title ? null : next));
-  }
-
-  function hideTip() {
-    if (coarsePointer()) return;
-    setTip(null);
-  }
-
-  const node = { onShow: showTip, onHide: hideTip, onPress: pressTip };
-
-  return (
-    <section ref={sectionRef} className="relative border border-line bg-surface px-4 py-8 lg:px-8 lg:py-10">
-      <p className="flex items-center gap-2 font-mono text-[0.75rem] tracking-[-0.015rem] text-accent uppercase">
-        <span className="size-1.5 bg-accent" aria-hidden />
-        How it connects
-      </p>
-      <div className="mt-6 max-w-full min-w-0 overflow-x-auto">
-        <svg
-          viewBox="0 0 1120 640"
-          className="block h-auto w-full min-w-[48rem]"
-          role="img"
-          aria-label="How Cursor is organized. Tools run in the IDE. Each request goes to Cursor’s server, which builds the prompt and calls the model. The repo index keeps embeddings, paths, and line numbers. Previous requests stay in the chat on this machine."
-        >
-          <rect x="90" y="152" width="722" height="136" fill="#f4f3f2" stroke="#d6d3d2" />
-          <rect x="90" y="324" width="722" height="132" fill="#f4f3f2" stroke="#d6d3d2" />
-          <rect x="90" y="492" width="722" height="124" fill="#f4f3f2" stroke="#d6d3d2" />
-
-          <text x="5" y="66" className="fill-foreground font-mono text-[11px] uppercase">ACCESS</text>
-          <text x="5" y="81" className="fill-muted font-mono text-[10px]">You, the IDE</text>
-          <line x1="5" y1="96" x2="82" y2="96" stroke="#d6d3d2" strokeWidth="0.8" />
-
-          <text x="5" y="187" className="fill-foreground font-mono text-[11px] uppercase">CONTROL</text>
-          <text x="5" y="202" className="fill-muted font-mono text-[10px]">The request</text>
-          <text x="5" y="215" className="fill-muted font-mono text-[10px]">and the tools</text>
-          <line x1="5" y1="276" x2="82" y2="276" stroke="#d6d3d2" strokeWidth="0.8" />
-
-          <text x="5" y="359" className="fill-foreground font-mono text-[11px] uppercase">COMPUTE</text>
-          <text x="5" y="374" className="fill-muted font-mono text-[10px]">Search and</text>
-          <text x="5" y="387" className="fill-muted font-mono text-[10px]">the model</text>
-          <line x1="5" y1="444" x2="82" y2="444" stroke="#d6d3d2" strokeWidth="0.8" />
-
-          <text x="5" y="526" className="fill-foreground font-mono text-[11px] uppercase">STORAGE</text>
-          <text x="5" y="541" className="fill-muted font-mono text-[10px]">What is</text>
-          <text x="5" y="554" className="fill-muted font-mono text-[10px]">kept</text>
-          <line x1="5" y1="604" x2="82" y2="604" stroke="#d6d3d2" strokeWidth="0.8" />
-
-          {c.map((cx, i) => (
-            <g key={cx}>
-              <circle cx={cx} cy="128" r="9" fill="#101010" />
-              <text x={cx} y="132" textAnchor="middle" fill="white" fontSize="11" className="font-mono">{i + 1}</text>
-            </g>
-          ))}
-
-          {[c[0]].map((cx) => (
-            <g key={cx} fill="none" stroke="#101010" strokeWidth="1.2" transform={`translate(${cx} 44)`}>
-              <circle cx="0" cy="0" r="6" />
-              <path d="M-9 18c1.5-6 4.5-9 9-9s7.5 3 9 9" />
-            </g>
-          ))}
-          {[c[1], c[2], c[3]].map((cx) => (
-            <g key={cx} fill="none" stroke="#101010" strokeWidth="1.2" transform={`translate(${cx} 44)`}>
-              <rect x="-10" y="-8" width="20" height="14" />
-              <path d="M0 6v5M-6 11h12" />
-            </g>
-          ))}
-
-          {([
-            [c[0], "USER", "REQUEST"],
-            [c[1], "AGENT", "LOOP"],
-            [c[2], "INDEX", "REPO"],
-            [c[3], "CHAT", "HISTORY"],
-          ] as [number, string, string][]).map(([cx, l1, l2]) => (
-            <g key={cx}>
-              <text x={cx} y="84" textAnchor="middle" fill="#101010" fontSize="11" className="font-mono uppercase">{l1}</text>
-              <text x={cx} y="98" textAnchor="middle" fill="#101010" fontSize="11" className="font-mono uppercase">{l2}</text>
-            </g>
-          ))}
-          {([
-            {
-              id: "ide",
-              title: "User request",
-              info: "You type the task in Cursor. Read, edit, search, and the terminal run in that IDE, on your machine.",
-              example: "You ask it to change a function. The file it opens is the file in the folder you already have open.",
-            },
-            {
-              id: "plan",
-              title: "The agent loop",
-              info: "The agent takes one step, asks for a tool, waits for the result, then asks the model again. You can stop it before a file changes.",
-              example: "It reads the function, then asks to edit it. You stop the run. The file stays as it was.",
-            },
-            {
-              id: "edit",
-              title: "The repo index",
-              info: "Cursor chunks the repo and embeds the chunks. The index keeps the path and the line range. The source text is not stored in the index.",
-              example: "A later question finds the same function from the index, without reading every file again.",
-            },
-            {
-              id: "diff",
-              title: "Chat history",
-              info: "Previous requests in this project stay on this machine. The next turn sends that thread, so the model can see what already happened.",
-              example: "You ask a follow-up. The earlier read and the earlier edit are already in the thread.",
-            },
-          ] as const).map((item, i) => (
-            <rect
-              key={item.id}
-              x={c[i] - 62}
-              y={24}
-              width={124}
-              height={114}
-              fill="transparent"
-              className="cursor-pointer"
-              onMouseEnter={(e) => showTip(e, item.title, item.info, item.example)}
-              onMouseMove={(e) => showTip(e, item.title, item.info, item.example)}
-              onMouseLeave={hideTip}
-              onClick={(e) => {
-                pressTip(e, item.title, item.info, item.example);
-                choose(item.id);
-              }}
-            />
-          ))}
-
-          <g fill="none" strokeDasharray="4 3">
-            <line x1={c[0]} y1="138" x2={c[0]} y2={cY - 22} {...pick(["ide", "task", "read", "gateway"])} />
-            <line x1={c[1]} y1="138" x2={c[1]} y2={cY - 22} {...pick(["plan", "steps", "model", "gateway"])} />
-            <line x1={c[2]} y1="138" x2={c[2]} y2={cY - 22} {...pick(["edit", "apply", "check", "gateway"])} />
-            <line x1={c[3]} y1="138" x2={c[3]} y2={cY - 22} {...pick(["diff", "accept", "files", "gateway"])} />
-            <line x1={c[0]} y1="278" x2={c[0]} y2={pY - 22} {...pick(["ide", "task", "read", "workspace", "gateway"])} />
-            <line x1={c[0]} y1="448" x2={c[0]} y2={sY - 22} {...pick(["ide", "task", "read", "workspace", "gateway"])} />
-            <line x1={c[1]} y1="278" x2={c[1]} y2={pY - 22} {...pick(["plan", "steps", "model", "workspace", "gateway"])} />
-            <line x1={c[1]} y1="448" x2={c[1]} y2="478" {...pick(["plan", "steps", "model", "workspace", "gateway"])} />
-            <line x1={c[2]} y1="278" x2={c[2]} y2={pY - 22} {...pick(["edit", "apply", "check", "log", "workspace", "gateway"])} />
-            <line x1={c[2]} y1="448" x2={c[2]} y2={sY - 22} {...pick(["edit", "apply", "check", "log", "gateway"])} />
-            <line x1={c[3]} y1="278" x2={c[3]} y2={sY - 22} {...pick(["diff", "accept", "files", "workspace", "gateway"])} />
-            <line x1={c[3]} y1="478" x2={c[2]} y2="478" {...pick(["diff", "accept", "files", "workspace", "gateway"])} />
-            <line x1={c[2]} y1="478" x2={c[1]} y2="478" {...pick(["edit", "apply", "check", "diff", "accept", "files", "workspace", "gateway"])} />
-            <line x1={c[1]} y1="478" x2={c[0]} y2="478" {...pick(["plan", "steps", "model", "edit", "apply", "check", "diff", "accept", "files", "workspace", "gateway"])} />
-          </g>
-
-          <CodeNode x={gateX} y={cY} accent label="SERVER" label2="BUILD"
-            detail="prompt and model"
-            more="every request"
-            info={"Every request goes to Cursor’s server over HTTPS, including a request that uses your own key. The server builds the prompt and calls the model.\n\nFile text can be cached encrypted for that request. The cache key lasts only as long as the request. With privacy mode on, the request is not used for training."}
-            example="You ask for a change. The IDE sends the task and the tool results. The model reply streams back into the same window."
-            onSelect={() => choose("gateway")}
-            {...node} />
-          <CodeNode x={c[0]} y={cY} label="IDE" label2="CLIENT"
-            detail="tools run here"
-            more="read, edit, shell"
-            info={"Cursor is the editor. Read, search, edit, and the terminal run on your machine, in the folder you opened.\n\nThe model does not open those files itself. It asks, and the IDE runs the tool."}
-            example="The agent asks to read a file. The IDE reads it locally and sends the passage back."
-            onSelect={() => choose("task")}
-            {...node} />
-          <CodeNode x={c[1]} y={cY} label="AGENT" label2="LOOP"
-            detail="one step, then wait"
-            more="you can stop it"
-            info={"The loop is the organization. One step, one tool, then the result goes back to the model.\n\nRules in the repo, such as AGENTS.md, are read into the prompt with the task."}
-            example="It searches, reads one file, then edits. You stop it after the read. The edit does not happen."
-            onSelect={() => choose("steps")}
-            {...node} />
-          <CodeNode x={c[2]} y={cY} label="INDEX" label2="SYNC"
-            detail="only what changed"
-            more="a hash per file"
-            info={"Cursor hashes the file tree. A changed file is chunked and sent to be embedded. An unchanged chunk reuses the embedding already stored.\n\nThe sync does not rewrite the files on your machine."}
-            example="You edit one file. Only that file’s chunks are embedded again."
-            onSelect={() => choose("apply")}
-            {...node} />
-          <CodeNode x={c[3]} y={cY} label="CHAT" label2="THREAD"
-            detail="this conversation"
-            more="sent with the turn"
-            info={"The thread is the memory of previous requests in this chat: the task, each tool result, and each reply.\n\nThe next turn sends that thread to the server. It is not a second copy of the repo."}
-            example="You say “do the same for the other function.” The thread already holds the first edit."
-            onSelect={() => choose("accept")}
-            {...node} />
-
-          <CodeNode x={c[0]} y={pY} label="READ" label2="FILES"
-            detail="a passage, locally"
-            more="then sent back"
-            info={"A read runs in the IDE. The model sees the passage the tool returned.\n\nA file outside the workspace is not opened."}
-            example="It reads the function you named, and the test next to it."
-            onSelect={() => choose("read")}
-            {...node} />
-          <CodeNode x={c[1]} y={pY} label="MODEL" label2="CALL"
-            detail="from the server"
-            more="this turn only"
-            info={"The model call leaves the IDE only through Cursor’s server. The editor does not open a port on the GPU.\n\nThe reply streams back. The weights are not copied into the project."}
-            example="The model names the edit. The IDE applies it in the open file."
-            onSelect={() => choose("model")}
-            {...node} />
-          <CodeNode x={c[2]} y={pY} label="SEARCH" label2="INDEX"
-            detail="path and lines"
-            more="not the source"
-            info={"Semantic search uses the index. A hit is a path and a line range.\n\nThe source text is not kept in the index. The IDE still reads the file when the agent needs the text."}
-            example="Search returns the file and the lines. The read tool then opens that file locally."
-            onSelect={() => choose("check")}
-            {...node} />
-
-          <CodeNode x={c[0]} y={sY} label="REPO" label2="FOLDER"
-            sublabel="the working copy"
-            detail="stays on disk"
-            more="the files you open"
-            info={"The folder you opened is the working copy. Reads and edits point here.\n\nThe index and the chat point back at these files. They do not replace them."}
-            example="Closing the chat leaves the folder where it was."
-            onSelect={() => choose("workspace")}
-            {...node} />
-          <CodeNode x={c[2]} y={sY} label="CODE" label2="INDEX"
-            detail="embeddings"
-            more="path and lines"
-            info={"The index stores embeddings with the relative path and the start and end lines. The source text is not stored there.\n\nA teammate’s index can be reused when the file trees match. A result is returned only for a file you already have."}
-            example="The next session finds the function from the index, then reads it from the repo."
-            onSelect={() => choose("log")}
-            {...node} />
-          <CodeNode x={c[3]} y={sY} label="CHAT" label2="LOG"
-            sublabel="previous requests"
-            detail="on this machine"
-            more="scoped to the project"
-            info={"The trace of a run is the chat: the task, each tool call, and each model turn. It is stored on this machine, for this workspace.\n\nA later chat in the same project can be reopened from that log. During a live turn, the thread is sent to the server for the model. With privacy mode on, it is not kept for training."}
-            example="You reopen yesterday’s chat and the earlier reads are still in it."
-            onSelect={() => choose("files")}
-            {...node} />
-
-          <text x="845" y="166" className="fill-muted font-mono text-[11px] uppercase">HOW TO READ IT</text>
-          {([
-            { y: 192, lines: ["You type in Cursor.", "Read, edit, and search", "run in the IDE."] },
-            { y: 260, lines: ["Each step goes to", "Cursor’s server. It builds", "the prompt and calls", "the model."] },
-            { y: 328, lines: ["The repo is chunked.", "The index keeps the path", "and the lines, not the", "source text."] },
-            { y: 410, lines: ["Past requests stay", "on this machine. The next", "turn sends that thread."] },
-          ] as { y: number; lines: string[] }[]).map((item, i) => (
-            <g key={item.y}>
-              <circle cx="855" cy={item.y} r="9" fill="#101010" />
-              <text x="855" y={item.y + 4} textAnchor="middle" fill="white" className="font-mono text-[11px]">{i + 1}</text>
-              {item.lines.map((line, j) => (
-                <text key={j} x="870" y={item.y + (j * 14) + 4} className="fill-faint font-mono text-[11px]">{line}</text>
-              ))}
-            </g>
-          ))}
-          <g
-            role="switch"
-            aria-checked={tips}
-            aria-label="Show hover details"
-            className="cursor-pointer"
-            onClick={() => {
-              setTips((open) => !open);
-              setTip(null);
-            }}
-          >
-            <rect x="845" y="500" width="34" height="16" rx="8" fill={tips ? "#101010" : "#f4f3f2"} stroke="#101010" />
-            <circle cx={tips ? 870 : 854} cy="508" r="5" fill={tips ? "#ffffff" : "#101010"} />
-            <text x="889" y="512" className="fill-muted font-mono text-[11px] uppercase">Info</text>
-          </g>
-          <g
-            role="switch"
-            aria-checked={examples}
-            aria-label="Show hover examples"
-            className="cursor-pointer"
-            onClick={() => {
-              setExamples((open) => !open);
-              setTip(null);
-            }}
-          >
-            <rect x="960" y="500" width="34" height="16" rx="8" fill={examples ? "#101010" : "#f4f3f2"} stroke="#101010" />
-            <circle cx={examples ? 985 : 969} cy="508" r="5" fill={examples ? "#ffffff" : "#101010"} />
-            <text x="1004" y="512" className="fill-muted font-mono text-[11px] uppercase">Example</text>
-          </g>
-        </svg>
-      </div>
-      {tip ? (
-        <div
-          className="pointer-events-none absolute z-10 w-72 border border-line bg-surface px-4 py-3 shadow-sm"
-          style={{ left: tip.x, top: tip.y }}
-        >
-          <p className="font-mono text-[0.65rem] tracking-[-0.01em] text-accent uppercase">{tip.title}</p>
-          {tip.info.split("\n\n").filter(Boolean).map((para) => (
-            <p key={para} className="mt-2 text-sm leading-snug text-faint first:mt-1">{para}</p>
-          ))}
-          {tip.example ? (
-            <>
-              {tip.info ? (
-                <p className="mt-3 font-mono text-[0.65rem] tracking-[-0.01em] text-muted uppercase">Example</p>
-              ) : null}
               <p className="mt-1 text-sm leading-snug text-faint">{tip.example}</p>
             </>
           ) : null}
@@ -1114,31 +842,51 @@ export function CodingSwitch({
     <div className="min-w-0">
       <div className="mb-4 flex flex-wrap items-center gap-4">
         <div className="flex w-full max-w-full flex-wrap items-center gap-2 lg:contents">
-          <button
-            type="button"
-            aria-pressed={view === "demo"}
-            onClick={() => select("demo")}
-            className={`group relative order-last inline-flex h-[31px] items-center justify-center overflow-hidden border px-3.5 font-mono text-[0.8125rem] leading-none tracking-[-0.0175rem] capitalize lg:order-none ${
-              view === "demo"
-                ? "border-transparent bg-ink text-paper [--stripe:rgba(255,255,255,0.18)]"
-                : "border-line-strong bg-background text-foreground [--stripe:rgba(0,0,0,0.14)]"
-            }`}
-          >
-            <span className="relative z-10 flex items-center gap-2">
-              Demo <ArrowRight />
-            </span>
-            <span
-              aria-hidden
-              className="stripe-hover pointer-events-none absolute inset-0 opacity-0 group-hover:opacity-100"
-            />
-          </button>
+          <div className="order-last flex flex-wrap items-center gap-2 lg:order-none">
+            <button
+              type="button"
+              aria-pressed={view === "cases"}
+              onClick={() => select("cases")}
+              className={`group relative inline-flex h-[31px] items-center justify-center overflow-hidden border px-3.5 font-mono text-[0.8125rem] leading-none tracking-[-0.0175rem] capitalize ${
+                view === "cases"
+                  ? "border-transparent bg-ink text-paper [--stripe:rgba(255,255,255,0.18)]"
+                  : "border-line-strong bg-background text-foreground [--stripe:rgba(0,0,0,0.14)]"
+              }`}
+            >
+              <span className="relative z-10 flex items-center gap-2">
+                Use Cases <ArrowRight />
+              </span>
+              <span
+                aria-hidden
+                className="stripe-hover pointer-events-none absolute inset-0 opacity-0 group-hover:opacity-100"
+              />
+            </button>
+            <button
+              type="button"
+              aria-pressed={view === "demo"}
+              onClick={() => select("demo")}
+              className={`group relative inline-flex h-[31px] items-center justify-center overflow-hidden border px-3.5 font-mono text-[0.8125rem] leading-none tracking-[-0.0175rem] capitalize ${
+                view === "demo"
+                  ? "border-transparent bg-ink text-paper [--stripe:rgba(255,255,255,0.18)]"
+                  : "border-line-strong bg-background text-foreground [--stripe:rgba(0,0,0,0.14)]"
+              }`}
+            >
+              <span className="relative z-10 flex items-center gap-2">
+                Demo <ArrowRight />
+              </span>
+              <span
+                aria-hidden
+                className="stripe-hover pointer-events-none absolute inset-0 opacity-0 group-hover:opacity-100"
+              />
+            </button>
+          </div>
           <div
             className="contents lg:ml-auto lg:flex lg:w-fit lg:max-w-full lg:flex-wrap lg:justify-end lg:gap-0 lg:border lg:border-line"
             role="group"
             aria-label="View"
           >
             {views
-              .filter((item) => item.id !== "demo")
+              .filter((item) => item.id !== "demo" && item.id !== "cases")
               .map((item, index) => {
                 const selected = view === item.id;
                 return (
@@ -1298,6 +1046,8 @@ export function CodingSwitch({
         </Section>
       ) : null}
 
+      {view === "cases" ? <CodingLimit /> : null}
+
       {view === "demo" ? (
         enabled ? (
           <CodingAgent enabled initialReady={initialReady} />
@@ -1310,8 +1060,7 @@ export function CodingSwitch({
 
       {view === "setup" ? (
         <div className="grid min-w-0 gap-6 *:min-w-0">
-          <CursorRunDiagram />
-          <CodeConnectDiagram />
+          <CodingArchitecture />
           <Section eyebrow="What moves, and what stays">
             <div className="mt-8 grid gap-4 lg:grid-cols-2">
               <article className="border border-line bg-surface p-5">

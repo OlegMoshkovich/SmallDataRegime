@@ -9,15 +9,21 @@ import { applyFontSize, FONT_DEFAULT, FONT_MAX, FONT_MIN, readFontSize } from "@
 import { nav } from "@/lib/site";
 
 type Item = (typeof nav)[number];
+type NavLink = { readonly href: string; readonly label: string };
 
 function itemsOf(item: Item) {
   return "items" in item ? item.items : null;
 }
 
-function linksIn(item: Item) {
+function linksIn(item: Item): NavLink[] {
   const items = itemsOf(item);
   if (!items) return [];
-  return items.flatMap((child) => ("items" in child ? child.items : [child]));
+  const links: NavLink[] = [];
+  for (const child of items) {
+    if ("items" in child) links.push(...child.items);
+    else links.push(child);
+  }
+  return links;
 }
 
 function quiet(item: object) {

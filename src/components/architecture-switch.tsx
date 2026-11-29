@@ -262,7 +262,7 @@ function HostingMobile({
   const R = 250;
   const mid = 168;
   const frameX = 10;
-  const frameW = 304;
+  const frameW = 332;
   const dash = "5 4";
   const r0 = 248;
   const r1 = 348;
@@ -302,7 +302,7 @@ function HostingMobile({
   return (
     <svg
       onClick={onClear}
-      viewBox="0 0 340 1160"
+      viewBox="0 0 368 1200"
       className="block h-auto w-full"
       role="img"
       aria-label="On premise hosting. The proxy serves the chat and the gateway. The gateway calls Redis, Postgres, the agent workers, and the model proxy. The model proxy is the only path to the GPU ports and to the egress proxy."
@@ -395,8 +395,8 @@ function HostingMobile({
         ))}
       </HostLink>
 
-      <rect x={frameX} y="184" width={frameW} height="500" fill="#f4f3f2" stroke="#d6d3d2" />
-      <rect x={frameX} y="760" width={frameW} height="214" fill="#f4f3f2" stroke="#d6d3d2" />
+      <rect x={frameX} y="184" width={frameW} height="522" fill="#f4f3f2" stroke="#d6d3d2" />
+      <rect x={frameX} y="782" width={frameW} height="226" fill="#f4f3f2" stroke="#d6d3d2" />
 
       <HostLink {...link("proxy-chat", "#c8c4c2", 1.25, true)}>
         <path d={`M${L + 14},${r0 - 14} H${R - 14}`} />
@@ -423,15 +423,15 @@ function HostingMobile({
         <path d={`M${L + 14},${r1 - 8} H176 V${r4 - 22} H${R}`} />
       </HostLink>
       <HostLink {...link("model-egress", "#FF5C00", 1.5, true)}>
-        <path d={`M${R + 14},${r4 - 2} H328 V996 H${frameX + frameW}`} />
+        <path d={`M${R + 14},${r4 - 2} H${frameX + frameW + 16} V1030 H${frameX + frameW}`} />
       </HostLink>
       <HostLink {...link("model-ports", "#FF5C00", 1.35, false, hostingGpus)}>
-        <path d={`M${R},${r4 + 34} V708`} />
+        <path d={`M${R},${r4 + 34} V730`} />
         <path d={`M${R - 3.5},${r4 + 40} l3.5,-6 l3.5,6`} />
-        <path d={`M${R - 3.5},702 l3.5,6 l3.5,-6`} />
-        <path d={`M${mid},748 V776`} />
-        <path d={`M${mid - 3.5},754 l3.5,-6 l3.5,6`} />
-        <path d={`M${mid - 3.5},770 l3.5,6 l3.5,-6`} />
+        <path d={`M${R - 3.5},724 l3.5,6 l3.5,-6`} />
+        <path d={`M${mid},770 V798`} />
+        <path d={`M${mid - 3.5},776 l3.5,-6 l3.5,6`} />
+        <path d={`M${mid - 3.5},792 l3.5,6 l3.5,-6`} />
       </HostLink>
 
       <g
@@ -462,8 +462,8 @@ function HostingMobile({
           );
         }}
       >
-        <rect x={frameX} y="708" width={frameW} height="36" fill="#ffffff" stroke={boxStroke("ports", "#FF5C00")} />
-        <text x={mid} y="730" textAnchor="middle" className="fill-foreground font-mono text-[12px] uppercase">
+        <rect x={frameX} y="730" width={frameW} height="36" fill="#ffffff" stroke={boxStroke("ports", "#FF5C00")} />
+        <text x={mid} y="752" textAnchor="middle" className="fill-foreground font-mono text-[12px] uppercase">
           Ports 8001–8004 only
         </text>
       </g>
@@ -573,7 +573,7 @@ function HostingMobile({
 
       <PlaneNode
         x={L}
-        y={812}
+        y={834}
         label="vLLM Qwen"
         detail="GPU 0 · 8001"
         subdetail="chat and routing"
@@ -584,7 +584,7 @@ function HostingMobile({
       />
       <PlaneNode
         x={R}
-        y={812}
+        y={834}
         label="vLLM DeepSeek"
         detail="GPU 1 · 8002"
         subdetail="compliance reasoning"
@@ -595,7 +595,7 @@ function HostingMobile({
       />
       <PlaneNode
         x={L}
-        y={916}
+        y={938}
         label="Embeddings"
         detail="BGE-M3 · 8003"
         subdetail="document vectorization"
@@ -606,7 +606,7 @@ function HostingMobile({
       />
       <PlaneNode
         x={R}
-        y={916}
+        y={938}
         label="Reranker"
         detail="8004"
         subdetail="search result scoring"
@@ -644,14 +644,14 @@ function HostingMobile({
           );
         }}
       >
-        <rect x={frameX} y="996" width={frameW} height="52" fill="#ffffff" stroke={boxStroke("egress", "#101010")} />
-        <text x={mid} y="1026" textAnchor="middle" className="fill-foreground font-mono text-[12px] uppercase">
+        <rect x={frameX} y="1030" width={frameW} height="52" fill="#ffffff" stroke={boxStroke("egress", "#101010")} />
+        <text x={mid} y="1060" textAnchor="middle" className="fill-foreground font-mono text-[12px] uppercase">
           Egress proxy
         </text>
       </g>
       <HostLink {...link("egress-external", "#101010", 1.25)}>
-        <path d={`M${mid},1048 v16`} />
-        <path d={`M${mid - 3.5},1058 l3.5,6 l3.5,-6`} />
+        <path d={`M${mid},1082 v16`} />
+        <path d={`M${mid - 3.5},1092 l3.5,6 l3.5,-6`} />
       </HostLink>
       <g
         opacity={fade("external")}
@@ -681,11 +681,11 @@ function HostingMobile({
           );
         }}
       >
-        <rect x={frameX} y="1072" width={frameW} height="56" fill="#ffffff" stroke={boxStroke("external", "#101010")} strokeDasharray={dash} />
-        <text x={mid} y="1094" textAnchor="middle" className="fill-foreground font-mono text-[12px] uppercase">
+        <rect x={frameX} y="1106" width={frameW} height="56" fill="#ffffff" stroke={boxStroke("external", "#101010")} strokeDasharray={dash} />
+        <text x={mid} y="1128" textAnchor="middle" className="fill-foreground font-mono text-[12px] uppercase">
           External API
         </text>
-        <text x={mid} y="1112" textAnchor="middle" className="fill-faint font-mono text-[11px]">
+        <text x={mid} y="1146" textAnchor="middle" className="fill-faint font-mono text-[11px]">
           if allowed
         </text>
       </g>

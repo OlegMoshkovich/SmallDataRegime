@@ -6,14 +6,15 @@ export const nav = [
       { href: "/research?group=sdr", label: "Small-data regime" },
       { href: "/research?group=hrm", label: "Hierarchical reasoning" },
       { href: "/research/market", label: "Market cases" },
+      { href: "/research/knowledge", label: "Knowledge" },
     ],
   },
   {
     href: "/architecture",
     label: "Modules",
     items: [
-      { href: "/architecture?view=agents", label: "Agents" },
       { href: "/architecture?view=gateway", label: "Gateway" },
+      { href: "/architecture?view=agents", label: "Agents" },
       { href: "/architecture?view=models", label: "Models" },
     ],
   },

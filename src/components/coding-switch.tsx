@@ -293,6 +293,118 @@ const databricksNodes: Record<string, { label: string; detail: string; more: str
   },
 };
 
+function RunMobile({
+  story,
+  picked,
+  onPick,
+  onEdge,
+  onClear,
+  mark,
+  told,
+  node,
+  caption,
+}: {
+  story: "cursor" | "glean" | "databricks";
+  picked: RunPick;
+  onPick: (id: string) => void;
+  onEdge: (id: string) => void;
+  onClear: () => void;
+  mark: (id: string) => "idle" | "on" | "off";
+  told: (id: string, fallback: { label: string; detail: string; more: string; info: string; example: string }) => { label: string; detail: string; more: string; info: string; example: string };
+  node: {
+    onShow: (event: { clientX: number; clientY: number }, title: string, info: string, example: string) => void;
+    onHide: () => void;
+    onPress: (event: ReactMouseEvent<SVGGElement>, title: string, info: string, example: string) => void;
+  };
+  caption: string;
+}) {
+  const L = 96;
+  const R = 244;
+  const ys = [72, 188, 304, 420, 536];
+  const swapped = story === "databricks";
+  const at: Record<string, { x: number; y: number }> = {
+    ide: { x: L, y: ys[0] },
+    chat: { x: R, y: ys[0] },
+    server: { x: L, y: ys[1] },
+    trace: { x: R, y: ys[1] },
+    sync: { x: L, y: ys[2] },
+    tools: swapped ? { x: L, y: ys[3] } : { x: R, y: ys[2] },
+    loop: swapped ? { x: R, y: ys[2] } : { x: L, y: ys[3] },
+    cache: { x: R, y: ys[3] },
+    index: { x: L, y: ys[4] },
+    model: { x: R, y: ys[4] },
+  };
+  const cubes = [
+    ["ide", false, { label: "IDE", detail: "this machine", more: "read, edit, shell", info: "You type the task here. Read, edit, search, and the terminal run in the IDE, on your machine.", example: "A developer types the order status task in the IDE. Search, read, and edit of the schema, the API handler, and the page all run in that window, on this machine, in the folder already open." }],
+    ["chat", false, { label: "CHAT", detail: "this thread", more: "previous turns", info: "This thread holds the previous turns. The next request sends that thread with the task.", example: "The thread already holds the schema read and the migration edit. The next turn sends that thread, so the API step starts from the order status work already done." }],
+    ["server", true, { label: "SERVER", detail: "every request", more: "builds the prompt", info: "Every request goes to Cursor’s server over HTTPS, including one that uses your own key. The server builds the prompt and calls the model.", example: "Each step of the order status task goes to Cursor’s server. The server builds the prompt from the task, the thread, and the tool results for the schema, the API, and the page, then calls the model." }],
+    ["trace", false, { label: "TRACE", detail: "the chat log", more: "on this machine", info: "The chat log on this machine is the trace of the run: the task, each tool call, and each model turn.", example: "The chat log on this machine keeps the trace: the order status task, the search of the schema, the edit of the migration, the edit of the API, the edit of the page, and each model turn." }],
+    ["sync", false, { label: "SYNC", detail: "changed files", more: "a hash per file", info: "Cursor hashes the file tree. A changed file is chunked and embedded again. An unchanged chunk keeps the embedding it already has.", example: "After the order status edits, sync hashes the tree again. The migration, the API handler, and the page are chunked and embedded. Every other file keeps the embedding it already has." }],
+    ["tools", false, { label: "TOOLS", detail: "run in the IDE", more: "read, edit, search", info: "The agent asks for a tool, and the IDE runs it. Read, edit, and search stay on your machine.", example: "A developer asks for an order status stored in the database, returned by the API, and shown on the page. The loop calls search, then read, on the schema. The IDE returns the table. It then calls edit on the migration, the API handler, and the page. Each edit runs in the open folder, and the result is sent back before the next call." }],
+    ["loop", false, { label: "LOOP", detail: "one step", more: "then the result", info: "The loop takes one step, waits for the tool result, then asks the model again. You can stop the run before a file changes.", example: "A developer asks to add an order status that is stored in the database, returned by the API, and shown in the front end. The loop searches for the schema, reads it, and waits. The next step edits the migration. The step after that reads the API handler and edits the response. The last step edits the page that renders the status. You stop it after the API edit, and the front end file stays as it was." }],
+    ["cache", false, { label: "CACHE", detail: "this request", more: "encrypted", info: "File text can be cached encrypted for that request. The cache lasts only as long as the request.", example: "While the order status request is open, the text of the schema, the API handler, and the page can be cached encrypted for that request. The cache ends when the request ends." }],
+    ["index", false, { label: "INDEX", detail: "embeddings", more: "path and lines", info: "The index stores embeddings with the path and the line range. The source text stays in the repo. A later search returns the path and the lines, and the IDE reads the file when the text is needed.", example: "A developer asks for an order status in the database, the API, and the front end. The index finds the schema, the API handler, and the page from their embeddings. Each hit is a path and a line range. The source text stays in the repo. The IDE then reads those three files at the lines the index named." }],
+    ["model", true, { label: "MODEL", detail: "the only call", more: "out of the IDE", info: "The model call leaves the IDE only through Cursor’s server. The reply streams back into the same window.", example: "The model call leaves the IDE only through Cursor’s server. It names the migration edit, then the API edit, then the page edit. Each reply streams back into the same window." }],
+  ] as const;
+
+  function connector(id: string, curve = false) {
+    const [aId, bId] = runEdgeEnds[id];
+    const a = at[aId];
+    const b = at[bId];
+    if (curve) {
+      const from = a.y < b.y ? a : b;
+      const to = a.y < b.y ? b : a;
+      return `M${from.x + 16},${from.y + 6} C 318,${from.y + 36} 318,${to.y - 48} ${to.x + 14},${to.y - 20}`;
+    }
+    const sameRow = Math.abs(a.y - b.y) < 8;
+    const sameCol = Math.abs(a.x - b.x) < 8;
+    if (sameRow) {
+      const left = a.x < b.x ? a : b;
+      const right = a.x < b.x ? b : a;
+      return `M${left.x + 14},${left.y - 16} H${right.x - 14}`;
+    }
+    if (sameCol && Math.abs(a.y - b.y) < 140) {
+      const top = a.y < b.y ? a : b;
+      const bottom = a.y < b.y ? b : a;
+      return `M${top.x},${top.y + 62} V${bottom.y - 24}`;
+    }
+    if (sameCol) {
+      const top = a.y < b.y ? a : b;
+      const bottom = a.y < b.y ? b : a;
+      return `M${top.x - 18},${top.y + 8} H28 V${bottom.y - 10} H${bottom.x - 16}`;
+    }
+    const top = a.y < b.y ? a : b;
+    const bottom = a.y < b.y ? b : a;
+    const midY = (top.y + bottom.y) / 2;
+    return `M${top.x},${top.y + 62} V${midY} H${bottom.x} V${bottom.y - 24}`;
+  }
+
+  return (
+    <svg onClick={onClear} viewBox="0 0 340 640" className="block h-auto w-full" role="img" aria-label={caption}>
+      <rect x="12" y="16" width="316" height="600" fill="#f4f3f2" stroke="#d6d3d2" />
+      <RunLink id="ide-chat" picked={picked} onPick={onEdge} idle="#c8c4c2" width={1.25} dashed d={connector("ide-chat")} />
+      <RunLink id="chat-server" picked={picked} onPick={onEdge} idle="#c8c4c2" width={1.25} dashed d={connector("chat-server")} />
+      <RunLink id="ide-server" picked={picked} onPick={onEdge} idle="#c8c4c2" width={1.25} dashed d={connector("ide-server")} />
+      <RunLink id="server-trace" picked={picked} onPick={onEdge} idle="#c8c4c2" width={1.25} dashed d={connector("server-trace")} />
+      <RunLink id="server-cache" picked={picked} onPick={onEdge} idle="#c8c4c2" width={1.25} dashed d={connector("server-cache")} />
+      <RunLink id="server-loop" picked={picked} onPick={onEdge} idle="#c8c4c2" width={1.25} dashed d={connector("server-loop")} />
+      <RunLink id="server-index" picked={picked} onPick={onEdge} idle="#c8c4c2" width={1.25} dashed d={connector("server-index")} />
+      <RunLink id="loop-tools" picked={picked} onPick={onEdge} idle="#c8c4c2" width={1.25} dashed d={connector("loop-tools")} />
+      <RunLink id="loop-index" picked={picked} onPick={onEdge} idle="#c8c4c2" width={1.25} dashed d={connector("loop-index")} />
+      <RunLink id="sync-index" picked={picked} onPick={onEdge} idle="#c8c4c2" width={1.25} dashed d={connector("sync-index")} />
+      <RunLink id="server-model" picked={picked} onPick={onEdge} idle="#FF5C00" width={1.6} d={connector("server-model", true)} />
+      {cubes.map(([id, accent, fallback]) => {
+        const copy = told(id, fallback);
+        const point = at[id];
+        return (
+          <CodeNode key={id} x={point.x} y={point.y} mark={mark(id)} accent={accent} label={copy.label} detail={copy.detail} more={copy.more}
+            info={copy.info} example={copy.example} onSelect={() => onPick(id)} {...node} />
+        );
+      })}
+    </svg>
+  );
+}
+
 export function CursorRunDiagram({ story = "cursor" }: { story?: "cursor" | "glean" | "databricks" }) {
   const col = [170, 360, 554, 744];
   const ide = { x: col[0], y: 118 };
@@ -366,29 +478,77 @@ export function CursorRunDiagram({ story = "cursor" }: { story?: "cursor" | "gle
   const node = { onShow: showTip, onHide: hideTip, onPress: pressTip };
   const told = (id: string, fallback: { label: string; detail: string; more: string; info: string; example: string }) =>
     story === "glean" ? gleanNodes[id] : story === "databricks" ? databricksNodes[id] : fallback;
+  const caption = story === "glean"
+    ? "How the document platform runs. Connectors crawl the sources. The index keeps passages and the permission snapshot. The knowledge graph links documents, people, and activity, and ranks what is retrieved. Every question checks the signed-in person, then the model answers from those passages. The file stays in the source."
+    : story === "databricks"
+      ? "How the data platform runs. Genie turns a question into SQL. The warehouse reads Delta. Unity Catalog checks the grant on every query. Spark writes the tables. Vector Search retrieves embeddings synced from Delta, and agents call model serving through the gateway."
+      : "How the coding platform runs. The IDE and the chat stay on this machine. Every request goes to Cursor’s server, which builds the prompt. The agent loop calls tools locally. The index keeps the path and the lines. The chat log is the trace of the run. The model call leaves through that server.";
+
+  function toggle(on: boolean, label: string, set: (value: boolean) => void) {
+    return (
+      <button
+        type="button"
+        role="switch"
+        aria-checked={on}
+        aria-label={label === "Info" ? "Show hover details" : "Show hover examples"}
+        onClick={() => {
+          set(!on);
+          setTip(null);
+        }}
+        className="flex items-center gap-2"
+      >
+        <span className={`relative h-4 w-[34px] rounded-full border border-foreground ${on ? "bg-foreground" : "bg-[#f4f3f2]"}`}>
+          <span className={`absolute top-1/2 size-2.5 -translate-y-1/2 rounded-full ${on ? "right-[3px] bg-white" : "left-[3px] bg-foreground"}`} />
+        </span>
+        <span className="font-mono text-[11px] tracking-[-0.015rem] text-muted uppercase">{label}</span>
+      </button>
+    );
+  }
 
   return (
     <section ref={sectionRef} className="relative border border-line bg-surface px-4 py-8 lg:px-8 lg:py-10">
-      <p className="flex items-center gap-2 font-mono text-[0.75rem] tracking-[-0.015rem] text-accent uppercase">
-        <span className="size-1.5 bg-accent" aria-hidden />
-        {story === "glean" ? "How Glean runs" : story === "databricks" ? "How Databricks runs" : "How Cursor runs"}
-      </p>
-      <div className="mt-6 max-w-full min-w-0 overflow-x-auto">
+      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+        <p className="flex items-center gap-2 font-mono text-[0.75rem] tracking-[-0.015rem] text-accent uppercase">
+          <span className="size-1.5 bg-accent" aria-hidden />
+          {story === "glean"
+            ? "How the document platform runs"
+            : story === "databricks"
+              ? "How the data platform runs"
+              : "How the coding platform runs"}
+        </p>
+        <div className="flex items-center gap-5">
+          {toggle(tips, "Info", setTips)}
+          {toggle(examples, "Example", setExamples)}
+        </div>
+      </div>
+      <div className="mt-3 lg:hidden">
+        <RunMobile
+          story={story}
+          picked={picked}
+          onPick={pick}
+          onEdge={pickEdge}
+          onClear={() => {
+            if (coarsePointer()) setTip(null);
+            setPicked(null);
+          }}
+          mark={mark}
+          told={told}
+          node={node}
+          caption={caption}
+        />
+      </div>
+      <div className="mt-3 hidden max-w-full min-w-0 overflow-x-auto lg:block">
         <svg
           onClick={() => {
             if (coarsePointer()) setTip(null);
             setPicked(null);
           }}
-          viewBox="0 0 860 448"
+          viewBox="0 32 860 372"
           className="block h-auto w-full min-w-[40rem]"
           role="img"
-          aria-label={story === "glean"
-            ? "How Glean runs. Connectors crawl the sources. The index keeps passages and the permission snapshot. The knowledge graph links documents, people, and activity, and ranks what is retrieved. Every question checks the signed-in person, then the model answers from those passages. The file stays in the source."
-            : story === "databricks"
-              ? "How Databricks runs. Genie turns a question into SQL. The warehouse reads Delta. Unity Catalog checks the grant on every query. Spark writes the tables. Vector Search retrieves embeddings synced from Delta, and agents call model serving through the gateway."
-              : "How Cursor runs. The IDE and the chat stay on this machine. Every request goes to Cursor’s server, which builds the prompt. The agent loop calls tools locally. The index keeps the path and the lines. The chat log is the trace of the run. The model call leaves through that server."}
+          aria-label={caption}
         >
-          <rect x="76" y="64" width="760" height="326" fill="#f4f3f2" stroke="#d6d3d2" />
+          <rect x="76" y="32" width="760" height="358" fill="#f4f3f2" stroke="#d6d3d2" />
 
           <RunLink id="ide-chat" picked={picked} onPick={pickEdge} idle="#c8c4c2" width={1.25} dashed d={`M${ide.x + 12},${ide.y - 14} L${chat.x - 12},${chat.y - 14}`} />
           <RunLink id="chat-server" picked={picked} onPick={pickEdge} idle="#c8c4c2" width={1.25} dashed d={`M${chat.x + 12},${chat.y - 14} L${server.x - 12},${server.y - 14}`} />
@@ -420,37 +580,6 @@ export function CursorRunDiagram({ story = "cursor" }: { story?: "cursor" | "gle
                 info={copy.info} example={copy.example} onSelect={() => pick(id)} {...node} />
             );
           })}
-
-          <g
-            role="switch"
-            aria-checked={tips}
-            aria-label="Show hover details"
-            className="cursor-pointer"
-            onClick={(event) => {
-              event.stopPropagation();
-              setTips((open) => !open);
-              setTip(null);
-            }}
-          >
-            <rect x="76" y="416" width="34" height="16" rx="8" fill={tips ? "#101010" : "#f4f3f2"} stroke="#101010" />
-            <circle cx={tips ? 101 : 85} cy="424" r="5" fill={tips ? "#ffffff" : "#101010"} />
-            <text x="118" y="428" className="fill-muted font-mono text-[11px] uppercase">Info</text>
-          </g>
-          <g
-            role="switch"
-            aria-checked={examples}
-            aria-label="Show hover examples"
-            className="cursor-pointer"
-            onClick={(event) => {
-              event.stopPropagation();
-              setExamples((open) => !open);
-              setTip(null);
-            }}
-          >
-            <rect x="178" y="416" width="34" height="16" rx="8" fill={examples ? "#101010" : "#f4f3f2"} stroke="#101010" />
-            <circle cx={examples ? 203 : 187} cy="424" r="5" fill={examples ? "#ffffff" : "#101010"} />
-            <text x="220" y="428" className="fill-muted font-mono text-[11px] uppercase">Example</text>
-          </g>
         </svg>
       </div>
       {tip ? (
@@ -595,7 +724,7 @@ function CodeConnectDiagram() {
           ))}
 
           {([
-            [c[0], "YOU", "IN CURSOR"],
+            [c[0], "USER", "REQUEST"],
             [c[1], "AGENT", "LOOP"],
             [c[2], "INDEX", "REPO"],
             [c[3], "CHAT", "HISTORY"],
@@ -608,7 +737,7 @@ function CodeConnectDiagram() {
           {([
             {
               id: "ide",
-              title: "You in Cursor",
+              title: "User request",
               info: "You type the task in Cursor. Read, edit, search, and the terminal run in that IDE, on your machine.",
               example: "You ask it to change a function. The file it opens is the file in the folder you already have open.",
             },

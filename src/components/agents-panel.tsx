@@ -18,12 +18,9 @@ export function AgentsPanel() {
 
       <div className="mt-8 grid min-w-0 items-start gap-10 *:min-w-0 lg:grid-cols-2 lg:gap-16">
         <div className="grid gap-8">
-          <div>
-            <p className="font-mono text-[0.75rem] tracking-[-0.015rem] uppercase">The agent</p>
-            <p className="mt-2 max-w-xl text-base leading-relaxed text-faint">
-              We use the word agent narrowly. An agent is a versioned, bounded program for one task. Code fixes the steps. A model reasons inside each step, within limits, with the caller’s permissions. It returns a typed result that a person can check.
-            </p>
-          </div>
+          <p className="max-w-xl text-base leading-relaxed text-faint">
+            We use the word agent narrowly. An agent is a versioned, bounded program for one task. Code fixes the steps. A model reasons inside each step, within limits, with the caller’s permissions. It returns a typed result that a person can check.
+          </p>
           <div className="border border-line-strong px-4 py-4">
             <p className="font-mono text-[0.75rem] tracking-[-0.015rem] uppercase">Two rules</p>
             <p className="mt-3 text-base leading-relaxed">

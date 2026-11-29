@@ -409,14 +409,16 @@ export function KnowledgeSwitch() {
   return (
     <div className="grid min-w-0 gap-6">
       <section className="border border-line bg-surface px-4 py-8 lg:px-8 lg:py-10">
-        <p className="flex items-center gap-2 font-mono text-[0.75rem] tracking-[-0.015rem] text-accent uppercase">
-          <span className="size-1.5 bg-accent" aria-hidden />
-          Knowledge ontology
-        </p>
-        <p className="mt-5 max-w-3xl text-base leading-relaxed text-faint">
-          {counts.domain} domains, {counts.field} fields, and {counts.specialty} specialties. A text-trained model picks up the written part. The rest of the expertise stays with the person who practices it.
-        </p>
-        <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
+        <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
+          <p className="flex items-center gap-2 font-mono text-[0.75rem] tracking-[-0.015rem] text-accent uppercase">
+            <span className="size-1.5 bg-accent" aria-hidden />
+            Knowledge ontology
+          </p>
+          <p className="font-mono text-[0.75rem] tracking-[-0.015rem] text-faint">
+            {counts.domain} domains, {counts.field} fields, and {counts.specialty} specialties
+          </p>
+        </div>
+        <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center">
           <input
             type="search"
             value={query}

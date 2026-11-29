@@ -113,7 +113,13 @@ export function GatewayPanel() {
     <div className="grid min-w-0 gap-6 *:min-w-0">
       <section className="border border-line bg-surface px-4 py-8 lg:px-8 lg:py-10">
         <Eyebrow>Gateway</Eyebrow>
-        <ol className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <p className="mt-8 max-w-3xl text-base leading-relaxed text-faint">
+          The gateway is the door for every model call, agent run, and document lookup. Applications
+          call the gateway. The gateway calls the model. It checks who is asking, what the use case
+          allows, and how sensitive the request is, then picks a route, reserves the budget, and
+          logs the call.
+        </p>
+        <ol className="mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {[
             ["01", "Authenticate", "Validates the sign-in token or client credentials.", "auth · 401", ["Auth + policy"]],
             ["02", "Resolve identity", "Human, team, groups, and use case. Cached for five minutes.", "identity · 403", ["Auth + policy"]],

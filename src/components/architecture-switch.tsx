@@ -16,7 +16,6 @@ const views = [
   { id: "models", label: "Models" },
   { id: "gateway", label: "Gateway" },
   { id: "premise", label: "Machines" },
-  { id: "trajectory", label: "Flow" },
   { id: "demo", label: "Demo" },
   { id: "setup", label: "Architecture" },
 ] as const;
@@ -814,7 +813,7 @@ function SummaryHosting() {
           role="img"
           aria-label="On premise hosting. The proxy serves the chat and the gateway. The gateway calls Redis, Postgres, the agent workers, and the model proxy. The model proxy is the only path to the GPU ports and to the egress proxy."
         >
-          <rect x={frameX} y="176" width={frameW} height="292" fill="#f4f3f2" stroke="#d6d3d2" />
+          <rect x={frameX} y="156" width={frameW} height="312" fill="#f4f3f2" stroke="#d6d3d2" />
           <rect x={frameX} y="584" width={frameW} height="140" fill="#f4f3f2" stroke="#d6d3d2" />
 
           <HostLink {...link("proxy-chat", "#c8c4c2", 1.25, true)}>
@@ -1484,6 +1483,9 @@ export function ArchitectureSwitch() {
                 ))}
               </ol>
             </div>
+            <div className="mt-12">
+              <SystemPath />
+            </div>
           </section>
           <section className="border-t border-line pt-8">
             <p className="font-mono text-[0.75rem] tracking-[-0.015rem] text-muted uppercase">
@@ -1514,7 +1516,6 @@ export function ArchitectureSwitch() {
           </section>
         </div>
       ) : null}
-      {view === "trajectory" ? <SystemPath /> : null}
       {view === "agents" ? <AgentsPanel /> : null}
       {view === "premise" ? <PremisePanel /> : null}
       {view === "models" ? <ModelsPanel /> : null}

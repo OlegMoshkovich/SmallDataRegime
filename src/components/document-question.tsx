@@ -147,10 +147,19 @@ export function DocumentQuestion() {
           </button>
         </div>
       </div>
-      <h2 className="mt-6 text-lg tracking-[-0.03em]">{step.title}</h2>
-      <p className="mt-3 max-w-3xl text-base leading-relaxed text-faint" aria-live="polite">
-        {step.body}
-      </p>
+      <div className="mt-6 grid">
+        {steps.map((item, itemIndex) => {
+          const current = itemIndex === index;
+          return (
+            <div key={item.title} className={current ? "col-start-1 row-start-1" : "invisible col-start-1 row-start-1"} aria-hidden={current ? undefined : true}>
+              <h2 className="text-lg tracking-[-0.03em]">{item.title}</h2>
+              <p className="mt-3 max-w-3xl text-base leading-relaxed text-faint" aria-live={current ? "polite" : undefined}>
+                {item.body}
+              </p>
+            </div>
+          );
+        })}
+      </div>
       <ol className="mt-6 flex flex-wrap gap-2">
         {steps.map((item, itemIndex) => (
           <li key={item.title}>

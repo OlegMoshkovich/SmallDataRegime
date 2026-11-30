@@ -73,7 +73,7 @@ export function Mark({
 export function Wordmark({ className = "" }: { className?: string }) {
   return (
     <span className={`text-[0.95rem] font-medium tracking-[-0.045em] whitespace-nowrap text-foreground ${className}`}>
-      MI_research_lab
+      MI_RL
     </span>
   );
 }

@@ -53,7 +53,7 @@ export function AirLogo({ className = "w-full max-w-[5.118rem] md:max-w-[6.806re
                 isOn ? "border-white bg-white text-black" : "border-black bg-black text-white"
               }`}
             >
-              <span className="font-sans text-[0.7rem] font-medium tracking-[-0.045em] md:text-[0.95rem]">
+              <span className="font-[family-name:var(--font-archivo)] text-[0.7rem] font-light tracking-widest md:text-[0.95rem]">
                 {letter}
               </span>
             </button>

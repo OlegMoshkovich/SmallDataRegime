@@ -93,100 +93,48 @@ function Cube({ x, y, accent = false }: { x: number; y: number; accent?: boolean
   );
 }
 
-function Window({ x, y }: { x: number; y: number }) {
-  return (
-    <g stroke="#101010" strokeWidth="1.1" fill="none">
-      <rect x={x - 14} y={y - 12} width="28" height="22" fill="#f7f6f5" />
-      <path d={`M${x - 14},${y - 6} H${x + 14}`} />
-      <circle cx={x - 9} cy={y - 9} r="1.2" fill="#101010" stroke="none" />
-    </g>
-  );
-}
-
-function Graph({ x, y }: { x: number; y: number }) {
-  return (
-    <g stroke="#101010" strokeWidth="1.1" fill="#ffffff">
-      <path d={`M${x},${y - 8} L${x - 11},${y + 6} L${x + 11},${y + 6} Z`} fill="none" />
-      <circle cx={x} cy={y - 8} r="3.2" />
-      <circle cx={x - 11} cy={y + 6} r="3.2" />
-      <circle cx={x + 11} cy={y + 6} r="3.2" />
-    </g>
-  );
-}
-
-function Database({ x, y }: { x: number; y: number }) {
-  return (
-    <g stroke="#101010" strokeWidth="1.1" fill="none">
-      <ellipse cx={x} cy={y - 10} rx="13" ry="4.5" fill="#ffffff" />
-      <path d={`M${x - 13},${y - 10} V${y + 8}`} />
-      <path d={`M${x + 13},${y - 10} V${y + 8}`} />
-      <ellipse cx={x} cy={y + 8} rx="13" ry="4.5" fill="#e7e4e2" />
-    </g>
-  );
-}
-
-function Stack({ x, y }: { x: number; y: number }) {
-  return (
-    <g stroke="#101010" strokeWidth="1.1" fill="none">
-      <ellipse cx={x} cy={y - 10} rx="14" ry="4" fill="#ffffff" />
-      <path d={`M${x - 14},${y - 10} V${y - 4}`} />
-      <path d={`M${x + 14},${y - 10} V${y - 4}`} />
-      <ellipse cx={x} cy={y - 4} rx="14" ry="4" fill="#f7f6f5" />
-      <path d={`M${x - 14},${y - 4} V${y + 2}`} />
-      <path d={`M${x + 14},${y - 4} V${y + 2}`} />
-      <ellipse cx={x} cy={y + 2} rx="14" ry="4" fill="#e7e4e2" />
-      <path d={`M${x - 14},${y + 2} V${y + 8}`} />
-      <path d={`M${x + 14},${y + 2} V${y + 8}`} />
-      <ellipse cx={x} cy={y + 8} rx="14" ry="4" fill="#d9d6d4" />
-    </g>
-  );
-}
-
-function Person({ x, y }: { x: number; y: number }) {
-  return (
-    <g stroke="#101010" strokeWidth="1.1" fill="none">
-      <circle cx={x} cy={y - 8} r="5" />
-      <path d={`M${x - 11},${y + 12} C${x - 11},${y - 1} ${x + 11},${y - 1} ${x + 11},${y + 12}`} />
-    </g>
-  );
-}
-
-function Sheet({ x, y }: { x: number; y: number }) {
-  return (
-    <g stroke="#101010" strokeWidth="1.1" fill="#f7f6f5">
-      <path d={`M${x - 11},${y - 14} H${x + 4} L${x + 11},${y - 7} V${y + 12} H${x - 11} Z`} />
-      <path d={`M${x + 4},${y - 14} V${y - 7} H${x + 11}`} fill="none" />
-      <path d={`M${x - 5},${y + 6} V${y - 1} M${x - 1},${y + 6} V${y - 6} M${x + 3},${y + 6} V${y + 1}`} fill="none" />
-    </g>
-  );
-}
-
-function Cloud({ x, y }: { x: number; y: number }) {
-  return (
-    <path
-      d={`M${x - 16},${y + 2} C${x - 18},${y - 8} ${x - 8},${y - 12} ${x - 2},${y - 8} C${x + 2},${y - 16} ${x + 16},${y - 12} ${x + 16},${y - 2} C${x + 24},${y} ${x + 20},${y + 10} ${x + 8},${y + 8} C${x + 4},${y + 14} ${x - 12},${y + 14} ${x - 16},${y + 2} Z`}
-      fill="#FF5C00"
-      stroke="#e97858"
-      strokeWidth="1.1"
-    />
-  );
-}
-
 function Label({ x, y, id, accent = false }: { x: number; y: number; id: NodeId; accent?: boolean }) {
   const copy = nodes[id];
   return (
     <g>
-      <text x={x} y={y + 28} textAnchor="middle" className={`font-mono text-[11px] tracking-tight uppercase ${accent ? "fill-accent" : "fill-foreground"}`}>
+      <text
+        x={x}
+        y={y + 22}
+        textAnchor="middle"
+        className={`font-mono text-[13px] tracking-[-0.01em] uppercase ${accent ? "fill-accent" : "fill-foreground"}`}
+      >
         {copy.label}
       </text>
-      <text x={x} y={y + 46} textAnchor="middle" className="fill-faint font-mono text-[10px]">
+      <text x={x} y={y + 38} textAnchor="middle" className="fill-faint font-mono text-[12px] tracking-[-0.01em] uppercase">
         {copy.detail}
       </text>
       {copy.more ? (
-        <text x={x} y={y + 58} textAnchor="middle" className="fill-faint font-mono text-[10px]">
+        <text x={x} y={y + 54} textAnchor="middle" className="fill-faint font-mono text-[12px] tracking-[-0.01em] uppercase">
           {copy.more}
         </text>
       ) : null}
+    </g>
+  );
+}
+
+function Node({
+  x,
+  y,
+  id,
+  accent = false,
+  hit,
+}: {
+  x: number;
+  y: number;
+  id: NodeId;
+  accent?: boolean;
+  hit: (id: NodeId) => Record<string, unknown>;
+}) {
+  return (
+    <g {...hit(id)}>
+      <rect x={x - 78} y={y - 28} width="156" height="96" fill="transparent" />
+      <Cube x={x} y={y} accent={accent} />
+      <Label x={x} y={y} id={id} accent={accent} />
     </g>
   );
 }
@@ -197,18 +145,18 @@ export function DocumentArchitecture() {
   const [tips, setTips] = useState(false);
   const [examples, setExamples] = useState(false);
 
-  const apps = { x: 120, y: 108 };
-  const connectors = { x: 310, y: 108 };
-  const graph = { x: 510, y: 108 };
-  const stores = { x: 760, y: 108 };
-  const employee = { x: 120, y: 276 };
-  const assistant = { x: 310, y: 276 };
-  const index = { x: 510, y: 276 };
-  const dataflow = { x: 760, y: 276 };
-  const answer = { x: 200, y: 412 };
-  const model = { x: 430, y: 412 };
-  const top = apps.y - 5;
-  const mid = employee.y - 5;
+  const apps = { x: 170, y: 118 };
+  const connectors = { x: 360, y: 118 };
+  const graph = { x: 554, y: 118 };
+  const stores = { x: 744, y: 118 };
+  const employee = { x: 170, y: 276 };
+  const assistant = { x: 360, y: 276 };
+  const index = { x: 554, y: 276 };
+  const dataflow = { x: 744, y: 276 };
+  const answer = { x: 265, y: 430 };
+  const model = { x: 554, y: 430 };
+  const top = apps.y - 14;
+  const mid = employee.y - 14;
 
   function coarsePointer() {
     return window.matchMedia("(hover: none)").matches;
@@ -290,106 +238,54 @@ export function DocumentArchitecture() {
         </div>
       </div>
       <div className="mt-3 lg:hidden">
-        <svg viewBox="0 0 368 680" className="block h-auto w-full" role="img" aria-label={caption}>
-          <defs>
-            <marker id="doc-arch-arrow-m" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
-              <path d="M0 0 L10 5 L0 10 Z" fill="context-stroke" />
-            </marker>
-          </defs>
-          <rect x="12" y="12" width="344" height="656" fill="#f4f3f2" stroke="#d6d3d2" />
-          <g fill="none" strokeWidth="1.6" markerEnd="url(#doc-arch-arrow-m)">
-            <path stroke="#c8c4c2" strokeDasharray="5 4" d="M114,56 H254" />
-            <path stroke="#c8c4c2" strokeDasharray="5 4" d="M288,61 H340 V134 H96 V166" />
-            <path stroke="#c8c4c2" strokeDasharray="5 4" d="M114,184 H254" />
-            <path stroke="#c8c4c2" strokeDasharray="5 4" d="M288,189 H340 V424 H288" />
-            <path stroke="#c8c4c2" strokeDasharray="5 4" d="M114,312 H254" />
-            <path stroke="#c8c4c2" strokeDasharray="5 4" d="M256,440 H114" />
-            <path stroke="#c8c4c2" strokeDasharray="5 4" d="M80,328 H24 V552 H80" />
-            <path stroke="#FF5C00" d="M288,320 H348 V564 H300" />
-            <path stroke="#FF5C00" d="M300,564 H348 V320 H288" />
+        <svg viewBox="0 0 368 720" className="block h-auto w-full" role="img" aria-label={caption}>
+          <rect x="12" y="12" width="344" height="696" fill="#f4f3f2" stroke="#d6d3d2" />
+          <g fill="none">
+            <path stroke="#c8c4c2" strokeWidth="1.25" strokeDasharray="5 4" d="M110,58 H230" />
+            <path stroke="#c8c4c2" strokeWidth="1.25" strokeDasharray="5 4" d="M258,64 H320 V150 H96 V178" />
+            <path stroke="#c8c4c2" strokeWidth="1.25" strokeDasharray="5 4" d="M110,206 H230" />
+            <path stroke="#c8c4c2" strokeWidth="1.25" strokeDasharray="5 4" d="M258,212 H320 V470 H258" />
+            <path stroke="#c8c4c2" strokeWidth="1.25" strokeDasharray="5 4" d="M110,348 H230" />
+            <path stroke="#c8c4c2" strokeWidth="1.25" strokeDasharray="5 4" d="M230,476 H110" />
+            <path stroke="#c8c4c2" strokeWidth="1.25" strokeDasharray="5 4" d="M96,356 H40 V600 H96" />
+            <path stroke="#FF5C00" strokeWidth="1.6" d="M258,360 C 318,396 318,560 258,596" />
           </g>
-          <g {...hit("apps")}><rect x="36" y="28" width="120" height="96" fill="transparent" /><Window x={96} y={56} /><Label x={96} y={56} id="apps" /></g>
-          <g {...hit("connectors")}><rect x="212" y="28" width="120" height="96" fill="transparent" /><Cube x={272} y={61} /><Label x={272} y={56} id="connectors" /></g>
-          <g {...hit("graph")}><rect x="36" y="156" width="120" height="96" fill="transparent" /><Graph x={96} y={184} /><Label x={96} y={184} id="graph" /></g>
-          <g {...hit("stores")}><rect x="212" y="156" width="120" height="96" fill="transparent" /><Database x={272} y={184} /><Label x={272} y={184} id="stores" /></g>
-          <g {...hit("employee")}><rect x="36" y="284" width="120" height="96" fill="transparent" /><Person x={96} y={312} /><Label x={96} y={312} id="employee" /></g>
-          <g {...hit("assistant")}><rect x="212" y="284" width="120" height="96" fill="transparent" /><Cube x={272} y={317} accent /><Label x={272} y={312} id="assistant" accent /></g>
-          <g {...hit("index")}><rect x="36" y="412" width="120" height="96" fill="transparent" /><Stack x={96} y={440} /><Label x={96} y={440} id="index" /></g>
-          <g {...hit("dataflow")}><rect x="212" y="412" width="120" height="96" fill="transparent" /><Cube x={272} y={445} /><Label x={272} y={440} id="dataflow" /></g>
-          <g {...hit("answer")}><rect x="36" y="540" width="120" height="96" fill="transparent" /><Sheet x={96} y={568} /><Label x={96} y={568} id="answer" /></g>
-          <g {...hit("model")}><rect x="212" y="540" width="120" height="96" fill="transparent" /><Cloud x={272} y={560} /><Label x={272} y={568} id="model" accent /></g>
+          <Node x={96} y={72} id="apps" hit={hit} />
+          <Node x={244} y={72} id="connectors" hit={hit} />
+          <Node x={96} y={220} id="graph" hit={hit} />
+          <Node x={244} y={220} id="stores" hit={hit} />
+          <Node x={96} y={362} id="employee" hit={hit} />
+          <Node x={244} y={362} id="assistant" accent hit={hit} />
+          <Node x={96} y={490} id="index" hit={hit} />
+          <Node x={244} y={490} id="dataflow" hit={hit} />
+          <Node x={96} y={620} id="answer" hit={hit} />
+          <Node x={244} y={620} id="model" accent hit={hit} />
         </svg>
       </div>
       <div className="mt-3 hidden max-w-full min-w-0 overflow-x-auto lg:block">
-        <svg viewBox="0 36 880 460" className="block h-auto w-full min-w-[40rem]" role="img" aria-label={caption}>
-          <defs>
-            <marker id="doc-arch-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
-              <path d="M0 0 L10 5 L0 10 Z" fill="context-stroke" />
-            </marker>
-          </defs>
-          <rect x="48" y="48" width="800" height="430" fill="#f4f3f2" stroke="#d6d3d2" />
-          <g fill="none" strokeWidth="1.6" markerEnd="url(#doc-arch-arrow)">
-            <path stroke="#c8c4c2" strokeDasharray="5 4" d={`M${apps.x + 18},${top} H${connectors.x - 16}`} />
-            <path stroke="#c8c4c2" strokeDasharray="5 4" d={`M${connectors.x + 16},${top} H${graph.x - 18}`} />
-            <path stroke="#c8c4c2" strokeDasharray="5 4" d={`M${graph.x + 18},${top} H${stores.x - 18}`} />
-            <path stroke="#c8c4c2" strokeDasharray="5 4" d={`M${stores.x + 18},${top} H832 V${mid} H${dataflow.x + 16}`} />
-            <path stroke="#c8c4c2" strokeDasharray="5 4" d={`M${dataflow.x - 16},${mid} H${index.x + 18}`} />
-            <path stroke="#c8c4c2" strokeDasharray="5 4" d={`M${employee.x + 16},${mid} H${assistant.x - 16}`} />
-            <path stroke="#c8c4c2" strokeDasharray="5 4" d={`M${assistant.x + 16},${mid} H${index.x - 18}`} />
-            <path stroke="#c8c4c2" strokeDasharray="5 4" d={`M${answer.x},${mid} V${answer.y - 18}`} />
-            <path stroke="#FF5C00" d={`M${model.x - 22},${model.y - 4} H368 V${assistant.y + 4} H${assistant.x + 16}`} />
-            <path stroke="#FF5C00" d={`M${assistant.x + 16},${assistant.y + 4} H368 V${model.y - 4} H${model.x - 22}`} />
+        <svg viewBox="0 36 920 500" className="block h-auto w-full min-w-[48rem]" role="img" aria-label={caption}>
+          <rect x="48" y="48" width="824" height="460" fill="#f4f3f2" stroke="#d6d3d2" />
+          <g fill="none">
+            <path stroke="#c8c4c2" strokeWidth="1.25" strokeDasharray="5 4" d={`M${apps.x + 12},${top} H${connectors.x - 12}`} />
+            <path stroke="#c8c4c2" strokeWidth="1.25" strokeDasharray="5 4" d={`M${connectors.x + 12},${top} H${graph.x - 12}`} />
+            <path stroke="#c8c4c2" strokeWidth="1.25" strokeDasharray="5 4" d={`M${graph.x + 12},${top} H${stores.x - 12}`} />
+            <path stroke="#c8c4c2" strokeWidth="1.25" strokeDasharray="5 4" d={`M${stores.x + 8},${stores.y + 2} C ${stores.x + 70},${stores.y + 40} ${dataflow.x + 70},${dataflow.y - 60} ${dataflow.x + 12},${mid}`} />
+            <path stroke="#c8c4c2" strokeWidth="1.25" strokeDasharray="5 4" d={`M${dataflow.x - 12},${mid} H${index.x + 12}`} />
+            <path stroke="#c8c4c2" strokeWidth="1.25" strokeDasharray="5 4" d={`M${employee.x + 12},${mid} H${assistant.x - 12}`} />
+            <path stroke="#c8c4c2" strokeWidth="1.25" strokeDasharray="5 4" d={`M${assistant.x + 12},${mid} H${index.x - 12}`} />
+            <path stroke="#c8c4c2" strokeWidth="1.25" strokeDasharray="5 4" d={`M${assistant.x - 8},${assistant.y + 2} C ${assistant.x - 40},${assistant.y + 50} ${answer.x + 40},${answer.y - 70} ${answer.x},${answer.y - 22}`} />
+            <path stroke="#FF5C00" strokeWidth="1.6" d={`M${assistant.x + 14},${assistant.y - 8} C ${assistant.x + 120},${assistant.y + 40} ${model.x + 120},${model.y - 80} ${model.x + 12},${model.y - 18}`} />
           </g>
-          <g {...hit("apps")}>
-            <rect x={apps.x - 70} y={apps.y - 28} width="140" height="96" fill="transparent" />
-            <Window x={apps.x} y={top} />
-            <Label x={apps.x} y={top} id="apps" />
-          </g>
-          <g {...hit("connectors")}>
-            <rect x={connectors.x - 70} y={connectors.y - 28} width="140" height="96" fill="transparent" />
-            <Cube x={connectors.x} y={connectors.y} />
-            <Label x={connectors.x} y={top} id="connectors" />
-          </g>
-          <g {...hit("graph")}>
-            <rect x={graph.x - 70} y={graph.y - 28} width="140" height="96" fill="transparent" />
-            <Graph x={graph.x} y={top} />
-            <Label x={graph.x} y={top} id="graph" />
-          </g>
-          <g {...hit("stores")}>
-            <rect x={stores.x - 70} y={stores.y - 28} width="140" height="96" fill="transparent" />
-            <Database x={stores.x} y={top} />
-            <Label x={stores.x} y={top} id="stores" />
-          </g>
-          <g {...hit("employee")}>
-            <rect x={employee.x - 70} y={employee.y - 28} width="140" height="96" fill="transparent" />
-            <Person x={employee.x} y={mid} />
-            <Label x={employee.x} y={mid} id="employee" />
-          </g>
-          <g {...hit("assistant")}>
-            <rect x={assistant.x - 70} y={assistant.y - 28} width="140" height="96" fill="transparent" />
-            <Cube x={assistant.x} y={assistant.y} accent />
-            <Label x={assistant.x} y={mid} id="assistant" accent />
-          </g>
-          <g {...hit("index")}>
-            <rect x={index.x - 78} y={index.y - 28} width="156" height="96" fill="transparent" />
-            <Stack x={index.x} y={mid} />
-            <Label x={index.x} y={mid} id="index" />
-          </g>
-          <g {...hit("dataflow")}>
-            <rect x={dataflow.x - 70} y={dataflow.y - 28} width="140" height="96" fill="transparent" />
-            <Cube x={dataflow.x} y={dataflow.y} />
-            <Label x={dataflow.x} y={mid} id="dataflow" />
-          </g>
-          <g {...hit("answer")}>
-            <rect x={answer.x - 70} y={answer.y - 28} width="140" height="96" fill="transparent" />
-            <Sheet x={answer.x} y={answer.y - 5} />
-            <Label x={answer.x} y={answer.y - 5} id="answer" />
-          </g>
-          <g {...hit("model")}>
-            <rect x={model.x - 70} y={model.y - 28} width="140" height="96" fill="transparent" />
-            <Cloud x={model.x} y={model.y - 8} />
-            <Label x={model.x} y={model.y - 5} id="model" accent />
-          </g>
+          <Node x={apps.x} y={apps.y} id="apps" hit={hit} />
+          <Node x={connectors.x} y={connectors.y} id="connectors" hit={hit} />
+          <Node x={graph.x} y={graph.y} id="graph" hit={hit} />
+          <Node x={stores.x} y={stores.y} id="stores" hit={hit} />
+          <Node x={employee.x} y={employee.y} id="employee" hit={hit} />
+          <Node x={assistant.x} y={assistant.y} id="assistant" accent hit={hit} />
+          <Node x={index.x} y={index.y} id="index" hit={hit} />
+          <Node x={dataflow.x} y={dataflow.y} id="dataflow" hit={hit} />
+          <Node x={answer.x} y={answer.y} id="answer" hit={hit} />
+          <Node x={model.x} y={model.y} id="model" accent hit={hit} />
         </svg>
       </div>
       {tip ? (

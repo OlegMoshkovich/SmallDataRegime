@@ -3,13 +3,8 @@ export const nav = [
     href: "/research",
     label: "Research",
     items: [
-      {
-        label: "Papers",
-        items: [
-          { href: "/research?group=sdr", label: "Small-data regime" },
-          { href: "/research?group=hrm", label: "Hierarchical reasoning" },
-        ],
-      },
+      { href: "/research?group=sdr", label: "Small-data regime" },
+      { href: "/research?group=hrm", label: "Hierarchical reasoning" },
       { href: "/research/market", label: "Market cases" },
       { href: "/research/knowledge", label: "Knowledge" },
     ],

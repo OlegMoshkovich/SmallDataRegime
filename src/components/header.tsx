@@ -17,13 +17,7 @@ function itemsOf(item: Item) {
 
 function linksIn(item: Item): NavLink[] {
   const items = itemsOf(item);
-  if (!items) return [];
-  const links: NavLink[] = [];
-  for (const child of items) {
-    if ("items" in child) links.push(...child.items);
-    else links.push(child);
-  }
-  return links;
+  return items ? [...items] : [];
 }
 
 function quiet(item: object) {
@@ -225,36 +219,6 @@ export function Header() {
                   <div className={`absolute top-full left-1/2 z-50 -translate-x-1/2 pt-3 ${menu === item.label ? "" : "hidden"}`}>
                     <ul className="w-max min-w-36 border border-line bg-surface py-1">
                       {items.map((child) => {
-                        if ("items" in child) {
-                          return (
-                            <li key={child.label}>
-                              <p className="px-3 pt-2 pb-1 font-mono text-[0.65rem] tracking-[-0.015rem] text-muted uppercase">
-                                {child.label}
-                              </p>
-                              <ul>
-                                {child.items.map((link) => {
-                                  const linkOn = current(link.href);
-                                  return (
-                                    <li key={link.href}>
-                                      <Link
-                                        href={link.href}
-                                        aria-current={linkOn ? "page" : undefined}
-                                        className={`block py-2 pr-3 pl-5 text-[0.75rem] leading-none whitespace-nowrap ${
-                                          linkOn
-                                            ? "text-foreground underline underline-offset-4"
-                                            : "text-faint hover:text-foreground"
-                                        }`}
-                                        onClick={() => setMenu(null)}
-                                      >
-                                        {link.label}
-                                      </Link>
-                                    </li>
-                                  );
-                                })}
-                              </ul>
-                            </li>
-                          );
-                        }
                         const childOn = current(child.href);
                         if (quiet(child)) {
                           return (
@@ -357,32 +321,6 @@ export function Header() {
                     <p className="pt-3 pb-1 text-lg text-foreground">{item.label}</p>
                     <ul>
                       {items.map((child) => {
-                        if ("items" in child) {
-                          return (
-                            <li key={child.label}>
-                              <p className="py-2 pl-4 font-mono text-[0.75rem] tracking-[-0.015rem] text-muted uppercase">
-                                {child.label}
-                              </p>
-                              <ul>
-                                {child.items.map((link) => {
-                                  const linkOn = current(link.href);
-                                  return (
-                                    <li key={link.href}>
-                                      <Link
-                                        href={link.href}
-                                        aria-current={linkOn ? "page" : undefined}
-                                        className={`block py-2 pl-8 text-lg ${linkOn ? "text-foreground underline underline-offset-4" : "text-faint"}`}
-                                        onClick={() => setOpen(false)}
-                                      >
-                                        {link.label}
-                                      </Link>
-                                    </li>
-                                  );
-                                })}
-                              </ul>
-                            </li>
-                          );
-                        }
                         const childOn = current(child.href);
                         if (quiet(child)) {
                           return (

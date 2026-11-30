@@ -191,8 +191,10 @@ export function SystemArchitecture() {
               ))}
               <div className="relative col-span-5 grid grid-cols-subgrid outline outline-1 outline-dashed outline-[#FF5C00]">
                 {modules.map((item, index) => (
-                  <div key={item.agent} className="border-x border-dashed border-line px-3 py-8" style={{ gridColumn: index * 2 + 1 }}>
+                  <div key={item.agent} className="border-x border-dashed border-line px-3" style={{ gridColumn: index * 2 + 1 }}>
+                    <div className="h-8" aria-hidden />
                     <Box title={item.agent} />
+                    <div className="h-8" aria-hidden />
                   </div>
                 ))}
                 <div className="absolute top-1/2 -right-8 -translate-y-1/2">

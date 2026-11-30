@@ -57,7 +57,7 @@ export function Footer() {
       </div>
       <div className="mx-auto flex max-w-[1440px] flex-col gap-3 border-t border-line px-4 py-5 text-xs text-muted sm:flex-row sm:items-center sm:justify-between lg:px-9">
         <p>
-          © MI_RL 2026.{" "}
+          © AIR 2026.{" "}
           <br className="sm:hidden" />
           RL post-training for the small-data regime.
         </p>

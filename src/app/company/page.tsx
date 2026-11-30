@@ -13,7 +13,7 @@ export default function CompanyPage() {
   return (
     <Interior
       eyebrow="Company"
-      lede="SmallDataRegime by MI_RL exists because the valuable update is usually the small one: a reward written carefully, a few hundred preferences that disagree with the base model, and an eval that can stop the run."
+      lede="SmallDataRegime by AIR exists because the valuable update is usually the small one: a reward written carefully, a few hundred preferences that disagree with the base model, and an eval that can stop the run."
     >
       <div className="grid max-w-3xl gap-8 text-base leading-relaxed text-faint">
         <p>

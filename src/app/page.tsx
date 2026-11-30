@@ -2,15 +2,17 @@ import { CommandBar } from "@/components/command-bar";
 import { ConsoleMock } from "@/components/console-mock";
 import { Evaluation } from "@/components/evaluation";
 import { Factory } from "@/components/factory";
+import { AirLogo } from "@/components/logo";
 import { ResearchRecord } from "@/components/research-record";
 import { pillars } from "@/lib/site";
 
 export default function HomePage() {
   return (
     <>
-      <section className="mx-auto flex w-full max-w-[1440px] flex-col items-center px-4 pt-24 pb-36 text-center lg:px-9 lg:pt-36 lg:pb-44">
+      <section className="mx-auto flex w-full max-w-[1440px] flex-col items-center px-4 pt-10 pb-28 text-center lg:px-9 lg:pt-14 lg:pb-36">
+        <AirLogo className="mb-8 w-full max-w-[5.118rem] md:mb-10 md:max-w-[6.806rem]" />
         <h1 className="max-w-5xl text-[clamp(2rem,4.2vw,4rem)] leading-none font-light tracking-[-0.04em]">
-          small_data_regime
+          small-data-regime
         </h1>
         <p className="mt-5 font-mono text-[clamp(0.75rem,1.15vw,1.15rem)] text-muted">
           Sample efficient. Model agnostic. Fully owned.

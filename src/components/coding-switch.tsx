@@ -3,7 +3,6 @@
 import { useRef, useState, type MouseEvent as ReactMouseEvent } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { ArrowRight } from "@/components/button";
-import { CodingAgent } from "@/components/coding-agent";
 import { CodingArchitecture } from "@/components/coding-architecture";
 import { CodingLimit } from "@/components/coding-limit";
 
@@ -15,7 +14,6 @@ const views = [
   { id: "review", label: "Review" },
   { id: "implementation", label: "Implementation" },
   { id: "cases", label: "Use Cases" },
-  { id: "demo", label: "Demo" },
   { id: "setup", label: "Architecture" },
 ] as const;
 
@@ -817,13 +815,7 @@ function Table({
   );
 }
 
-export function CodingSwitch({
-  enabled,
-  initialReady,
-}: {
-  enabled: boolean;
-  initialReady: boolean;
-}) {
+export function CodingSwitch() {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -842,51 +834,31 @@ export function CodingSwitch({
     <div className="min-w-0">
       <div className="mb-4 flex flex-wrap items-center gap-4">
         <div className="flex w-full max-w-full flex-wrap items-center gap-2 lg:contents">
-          <div className="order-last flex flex-wrap items-center gap-2 lg:order-none">
-            <button
-              type="button"
-              aria-pressed={view === "cases"}
-              onClick={() => select("cases")}
-              className={`group relative inline-flex h-[31px] items-center justify-center overflow-hidden border px-3.5 font-mono text-[0.8125rem] leading-none tracking-[-0.0175rem] capitalize ${
-                view === "cases"
-                  ? "border-transparent bg-ink text-paper [--stripe:rgba(255,255,255,0.18)]"
-                  : "border-line-strong bg-background text-foreground [--stripe:rgba(0,0,0,0.14)]"
-              }`}
-            >
-              <span className="relative z-10 flex items-center gap-2">
-                Use Cases <ArrowRight />
-              </span>
-              <span
-                aria-hidden
-                className="stripe-hover pointer-events-none absolute inset-0 opacity-0 group-hover:opacity-100"
-              />
-            </button>
-            <button
-              type="button"
-              aria-pressed={view === "demo"}
-              onClick={() => select("demo")}
-              className={`group relative inline-flex h-[31px] items-center justify-center overflow-hidden border px-3.5 font-mono text-[0.8125rem] leading-none tracking-[-0.0175rem] capitalize ${
-                view === "demo"
-                  ? "border-transparent bg-ink text-paper [--stripe:rgba(255,255,255,0.18)]"
-                  : "border-line-strong bg-background text-foreground [--stripe:rgba(0,0,0,0.14)]"
-              }`}
-            >
-              <span className="relative z-10 flex items-center gap-2">
-                Demo <ArrowRight />
-              </span>
-              <span
-                aria-hidden
-                className="stripe-hover pointer-events-none absolute inset-0 opacity-0 group-hover:opacity-100"
-              />
-            </button>
-          </div>
+          <button
+            type="button"
+            aria-pressed={view === "cases"}
+            onClick={() => select("cases")}
+            className={`group relative order-last inline-flex h-[31px] items-center justify-center overflow-hidden border px-3.5 font-mono text-[0.8125rem] leading-none tracking-[-0.0175rem] capitalize lg:order-none ${
+              view === "cases"
+                ? "border-transparent bg-ink text-paper [--stripe:rgba(255,255,255,0.18)]"
+                : "border-line-strong bg-background text-foreground [--stripe:rgba(0,0,0,0.14)]"
+            }`}
+          >
+            <span className="relative z-10 flex items-center gap-2">
+              Use Cases <ArrowRight />
+            </span>
+            <span
+              aria-hidden
+              className="stripe-hover pointer-events-none absolute inset-0 opacity-0 group-hover:opacity-100"
+            />
+          </button>
           <div
             className="contents lg:ml-auto lg:flex lg:w-fit lg:max-w-full lg:flex-wrap lg:justify-end lg:gap-0 lg:border lg:border-line"
             role="group"
             aria-label="View"
           >
             {views
-              .filter((item) => item.id !== "demo" && item.id !== "cases")
+              .filter((item) => item.id !== "cases")
               .map((item, index) => {
                 const selected = view === item.id;
                 return (
@@ -1047,16 +1019,6 @@ export function CodingSwitch({
       ) : null}
 
       {view === "cases" ? <CodingLimit /> : null}
-
-      {view === "demo" ? (
-        enabled ? (
-          <CodingAgent enabled initialReady={initialReady} />
-        ) : (
-          <p className="border border-line bg-surface p-4 text-sm">
-            The agent is off. Set <span className="font-mono text-[0.8125rem]">OPENCODE_AGENT=1</span> to turn it on outside development.
-          </p>
-        )
-      ) : null}
 
       {view === "setup" ? (
         <div className="grid min-w-0 gap-6 *:min-w-0">

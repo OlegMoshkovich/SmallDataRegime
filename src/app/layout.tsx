@@ -19,8 +19,8 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: {
-    default: "MI_RL",
-    template: "%s | MI_RL",
+    default: "AIR",
+    template: "%s | AIR",
   },
   description:
     "Post-train language and policy models from a small, curated set of preferences, traces, and reward specs. Sample efficient. Model agnostic. Fully owned.",

@@ -1389,36 +1389,19 @@ export function ArchitectureSwitch() {
                 </p>
               </div>
             </div>
-            <div className="mt-12 grid gap-10 lg:grid-cols-2">
-              <div>
-                <p className="font-mono text-[0.75rem] tracking-[-0.015rem] text-muted uppercase">
-                  Models
-                </p>
-                <p className="mt-3 text-base leading-relaxed text-faint">
-                  Qwen serves chat, retrieval answers, and the router. DeepSeek serves the
-                  compliance agent’s reasoning. A small embedding model and a reranker share a GPU
-                  or run on CPU. Each model is its own container on the GPU machine, and only the
-                  gateway calls those containers. Weights are mirrored into the enterprise’s
-                  artifact store and mounted read-only, so nothing downloads at runtime.
-                  Interactive requests go first. Batch work, nightly evaluations, and re-indexing
-                  wait for off-hours.
-                </p>
-              </div>
-              <div>
-                <p className="font-mono text-[0.75rem] tracking-[-0.015rem] text-muted uppercase">
-                  Machines
-                </p>
-                <p className="mt-3 text-base leading-relaxed text-faint">
-                  The application machine holds the chat, the gateway, the workers, the connectors,
-                  Postgres, and Redis. The GPU machine serves the models, and its firewall accepts
-                  traffic only from the application machine. The only route out of the enterprise
-                  leaves from the gateway, through the enterprise’s egress proxy, and only for a
-                  use case whose policy allows an external model. A human reaches one internal
-                  URL. The API sits on the same URL. People sign in with the enterprise’s single
-                  sign-on. Applications use client credentials. The same signed images move to the
-                  enterprise’s Kubernetes later, with no code change.
-                </p>
-              </div>
+            <div className="mt-12">
+              <p className="font-mono text-[0.75rem] tracking-[-0.015rem] text-muted uppercase">
+                Models
+              </p>
+              <p className="mt-3 max-w-3xl text-base leading-relaxed text-faint">
+                Qwen serves chat, retrieval answers, and the router. DeepSeek serves the
+                compliance agent’s reasoning. A small embedding model and a reranker share a GPU
+                or run on CPU. Each model is its own container on the GPU machine, and only the
+                gateway calls those containers. Weights are mirrored into the enterprise’s
+                artifact store and mounted read-only, so nothing downloads at runtime.
+                Interactive requests go first. Batch work, nightly evaluations, and re-indexing
+                wait for off-hours.
+              </p>
             </div>
             <div className="mt-12">
               <p className="font-mono text-[0.75rem] tracking-[-0.015rem] text-muted uppercase">

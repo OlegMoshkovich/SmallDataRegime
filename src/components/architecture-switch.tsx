@@ -8,6 +8,7 @@ import { TtsDemo } from "@/components/tts-demo";
 import { GatewayPanel } from "@/components/gateway-panel";
 import { ModelsPanel } from "@/components/models-panel";
 import { PremisePanel } from "@/components/premise-panel";
+import { SystemArchitecture } from "@/components/system-architecture";
 import { SystemPath } from "@/components/system-path";
 
 const views = [
@@ -18,13 +19,13 @@ const views = [
   { id: "premise", label: "Machines" },
   { id: "demo", label: "Demo" },
   { id: "setup", label: "Pilot setup" },
+  { id: "architecture", label: "Architecture" },
 ] as const;
 
 type View = (typeof views)[number]["id"];
 
 function viewFromParam(value: string | null): View {
-  const normalized = value === "architecture" ? "pilot setup" : value;
-  const match = views.find((item) => item.label.toLowerCase() === normalized);
+  const match = views.find((item) => item.label.toLowerCase() === value);
   return match?.id ?? "summary";
 }
 
@@ -1510,6 +1511,7 @@ export function ArchitectureSwitch() {
         </div>
       ) : null}
       {view === "setup" ? <SummaryHosting /> : null}
+      {view === "architecture" ? <SystemArchitecture /> : null}
     </div>
   );
 }

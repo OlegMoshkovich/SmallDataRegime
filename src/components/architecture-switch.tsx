@@ -825,7 +825,7 @@ function SummaryHosting() {
             <path d={`M${chat.x + 12},${chat.y - 14} L${gateway.x - 12},${gateway.y - 14}`} />
           </HostLink>
           <HostLink {...link("proxy-gateway", "#c8c4c2", 1.25, true)}>
-            <path d={`M${proxy.x},${proxy.y - 22} C ${chat.x},${proxy.y - 64} ${chat.x},${gateway.y - 64} ${gateway.x},${gateway.y - 22}`} />
+            <path d={`M${proxy.x},${proxy.y - 22} V${proxy.y - 52} H${gateway.x} V${gateway.y - 22}`} />
           </HostLink>
           <HostLink {...link("gateway-otel", "#c8c4c2", 1.25, true)}>
             <path d={`M${gateway.x + 12},${gateway.y - 14} L${otel.x - 12},${otel.y - 14}`} />
@@ -849,7 +849,7 @@ function SummaryHosting() {
             <path d={`M${ingestion.x + 6},${ingestion.y + 4} L${postgres.x - 8},${postgres.y - 18}`} />
           </HostLink>
           <HostLink {...link("gateway-model", "#FF5C00", 1.6)}>
-            <path d={`M${gateway.x + 14},${gateway.y - 8} C ${gateway.x + 150},${gateway.y + 24} ${model.x + 150},${model.y - 80} ${model.x + 12},${model.y - 18}`} />
+            <path d={`M${gateway.x + 14},${gateway.y - 8} H${otel.x + 40} V${model.y - 18} H${model.x + 12}`} />
           </HostLink>
           <HostLink {...link("model-egress", "#FF5C00", 1.5, true)}>
             <path d={`M${model.x + 18},${model.y - 2} H ${egressCenter} V 548`} />

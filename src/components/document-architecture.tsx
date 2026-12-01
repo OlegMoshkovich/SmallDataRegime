@@ -157,6 +157,7 @@ export function DocumentArchitecture() {
   const model = { x: 554, y: 430 };
   const top = apps.y - 14;
   const mid = employee.y - 14;
+  const modelLane = (assistant.x + index.x) / 2;
 
   function coarsePointer() {
     return window.matchMedia("(hover: none)").matches;
@@ -248,7 +249,9 @@ export function DocumentArchitecture() {
             <path stroke="#c8c4c2" strokeWidth="1.25" strokeDasharray="5 4" d="M110,348 H230" />
             <path stroke="#c8c4c2" strokeWidth="1.25" strokeDasharray="5 4" d="M230,476 H110" />
             <path stroke="#c8c4c2" strokeWidth="1.25" strokeDasharray="5 4" d="M96,356 H40 V600 H96" />
-            <path stroke="#FF5C00" strokeWidth="1.6" d="M258,360 C 318,396 318,560 258,596" />
+            <path stroke="#FF5C00" strokeWidth="1.6" d="M244,376 V598" />
+            <path stroke="#FF5C00" strokeWidth="1.6" fill="none" d="M240.5,388 l3.5,-6 l3.5,6" />
+            <path stroke="#FF5C00" strokeWidth="1.6" fill="none" d="M240.5,586 l3.5,6 l3.5,-6" />
           </g>
           <Node x={96} y={72} id="apps" hit={hit} />
           <Node x={244} y={72} id="connectors" hit={hit} />
@@ -269,12 +272,14 @@ export function DocumentArchitecture() {
             <path stroke="#c8c4c2" strokeWidth="1.25" strokeDasharray="5 4" d={`M${apps.x + 12},${top} H${connectors.x - 12}`} />
             <path stroke="#c8c4c2" strokeWidth="1.25" strokeDasharray="5 4" d={`M${connectors.x + 12},${top} H${graph.x - 12}`} />
             <path stroke="#c8c4c2" strokeWidth="1.25" strokeDasharray="5 4" d={`M${graph.x + 12},${top} H${stores.x - 12}`} />
-            <path stroke="#c8c4c2" strokeWidth="1.25" strokeDasharray="5 4" d={`M${stores.x + 8},${stores.y + 2} C ${stores.x + 70},${stores.y + 40} ${dataflow.x + 70},${dataflow.y - 60} ${dataflow.x + 12},${mid}`} />
+            <path stroke="#c8c4c2" strokeWidth="1.25" strokeDasharray="5 4" d={`M${stores.x + 12},${top} H832 V${mid} H${dataflow.x + 12}`} />
             <path stroke="#c8c4c2" strokeWidth="1.25" strokeDasharray="5 4" d={`M${dataflow.x - 12},${mid} H${index.x + 12}`} />
             <path stroke="#c8c4c2" strokeWidth="1.25" strokeDasharray="5 4" d={`M${employee.x + 12},${mid} H${assistant.x - 12}`} />
             <path stroke="#c8c4c2" strokeWidth="1.25" strokeDasharray="5 4" d={`M${assistant.x + 12},${mid} H${index.x - 12}`} />
-            <path stroke="#c8c4c2" strokeWidth="1.25" strokeDasharray="5 4" d={`M${assistant.x - 8},${assistant.y + 2} C ${assistant.x - 40},${assistant.y + 50} ${answer.x + 40},${answer.y - 70} ${answer.x},${answer.y - 22}`} />
-            <path stroke="#FF5C00" strokeWidth="1.6" d={`M${assistant.x + 14},${assistant.y - 8} C ${assistant.x + 120},${assistant.y + 40} ${model.x + 120},${model.y - 80} ${model.x + 12},${model.y - 18}`} />
+            <path stroke="#c8c4c2" strokeWidth="1.25" strokeDasharray="5 4" d={`M${assistant.x - 12},${assistant.y + 4} H${answer.x} V${answer.y - 22}`} />
+            <path stroke="#FF5C00" strokeWidth="1.6" d={`M${assistant.x + 14},${assistant.y + 4} H${modelLane} V${model.y - 22} H${model.x}`} />
+            <path stroke="#FF5C00" strokeWidth="1.6" fill="none" d={`M${assistant.x + 20},${assistant.y + 0.5} l-6,3.5 l6,3.5`} />
+            <path stroke="#FF5C00" strokeWidth="1.6" fill="none" d={`M${model.x - 3.5},${model.y - 28} l3.5,6 l3.5,-6`} />
           </g>
           <Node x={apps.x} y={apps.y} id="apps" hit={hit} />
           <Node x={connectors.x} y={connectors.y} id="connectors" hit={hit} />

@@ -157,6 +157,7 @@ export function Header() {
     };
   }, [open, menu]);
 
+  const bare = pathname === "/signin";
   const linkClass =
     "relative text-[0.75rem] leading-none after:absolute after:-bottom-1 after:left-0 after:h-px after:bg-current after:transition-all after:duration-300 hover:after:w-full";
 
@@ -171,6 +172,7 @@ export function Header() {
         <Link href="/" aria-label="AIR home" onClick={() => setOpen(false)}>
           <Wordmark />
         </Link>
+        {bare ? null : (
         <nav
           className="absolute left-1/2 hidden -translate-x-1/2 lg:block"
           aria-label="Main"
@@ -253,6 +255,8 @@ export function Header() {
             })}
           </ul>
         </nav>
+        )}
+        {bare ? null : (
         <div className="flex items-center gap-3">
           <div className="hidden items-center gap-3 md:flex">
             <div className="relative" ref={settingsRef}>
@@ -294,8 +298,9 @@ export function Header() {
             <span className="mt-1.5 block h-px w-6 bg-foreground" />
           </button>
         </div>
+        )}
       </div>
-      {open ? (
+      {!bare && open ? (
         <div className="fixed inset-0 z-40 bg-background lg:hidden">
           <div className="flex h-full flex-col px-4 pt-24 pb-6">
             <ul className="flex flex-1 flex-col gap-1 overflow-auto">

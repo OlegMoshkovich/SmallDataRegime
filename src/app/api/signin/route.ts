@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 
-const PASSWORD = "mi";
+const PASSWORD = "air";
 const COOKIE_NAME = "sdr-auth";
 const COOKIE_VALUE = "ok";
 

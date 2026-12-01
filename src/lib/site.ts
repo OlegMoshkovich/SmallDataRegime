@@ -16,6 +16,7 @@ export const nav = [
       { href: "/architecture?view=gateway", label: "Gateway" },
       { href: "/architecture?view=agents", label: "Agents" },
       { href: "/architecture?view=models", label: "Models" },
+      { href: "/architecture?view=pilot%20setup", label: "Setup" },
       { href: "/architecture?view=architecture", label: "Architecture" },
     ],
   },

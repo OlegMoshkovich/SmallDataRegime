@@ -6,6 +6,7 @@ import { ArrowRight } from "@/components/button";
 import { AgentsPanel } from "@/components/agents-panel";
 import { TtsDemo } from "@/components/tts-demo";
 import { GatewayPanel } from "@/components/gateway-panel";
+import { GovernancePanel } from "@/components/governance-panel";
 import { ModelsPanel } from "@/components/models-panel";
 import { PremisePanel } from "@/components/premise-panel";
 import { SystemArchitecture } from "@/components/system-architecture";
@@ -16,6 +17,7 @@ const views = [
   { id: "agents", label: "Agents" },
   { id: "models", label: "Models" },
   { id: "gateway", label: "Gateway" },
+  { id: "governance", label: "Governance" },
   { id: "premise", label: "Machines" },
   { id: "demo", label: "Demo" },
   { id: "setup", label: "Pilot setup" },
@@ -1505,6 +1507,7 @@ export function ArchitectureSwitch() {
       {view === "premise" ? <PremisePanel /> : null}
       {view === "models" ? <ModelsPanel /> : null}
       {view === "gateway" ? <GatewayPanel /> : null}
+      {view === "governance" ? <GovernancePanel /> : null}
       {view === "demo" ? (
         <div className="flex min-w-0 flex-col">
           <TtsDemo label="Demo" />

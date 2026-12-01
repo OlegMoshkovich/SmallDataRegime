@@ -10,7 +10,7 @@ const steps = [
   },
   {
     title: "1. The developer asks",
-    body: "\"Let customers set their own daily limit for outgoing transfers, up to the bank's maximum. Lowering it applies at once. Raising it needs an SMS code. Block any transfer that would go over the limit.\" The prompt also includes CLAUDE.md, which says amounts are stored as whole kuruş (never floats), days follow Istanbul time, and every limit change must be audited.",
+    body: "\"Let customers set their own daily limit for outgoing transfers, up to the bank's maximum. Lowering it applies at once. Raising it needs an SMS code. Block any transfer that would go over the limit.\" The prompt also includes AGENTS.md, which says amounts are stored as whole kuruş (never floats), days follow Istanbul time, and every limit change must be audited.",
     on: ["you", "ay", "loop", "ctx"],
   },
   {
@@ -40,12 +40,12 @@ const steps = [
   },
   {
     title: "7. Test, fail, fix",
-    body: "Bash runs the JUnit and UI tests. One fails: a transfer at 00:30 in Istanbul counts against yesterday's limit, because the code used the server's UTC date. The model reads the failure, switches the check to the Europe/Istanbul day as CLAUDE.md says, and reruns the tests until they pass.",
+    body: "Bash runs the JUnit and UI tests. One fails: a transfer at 00:30 in Istanbul counts against yesterday's limit, because the code used the server's UTC date. The model reads the failure, switches the check to the Europe/Istanbul day as AGENTS.md says, and reruns the tests until they pass.",
     on: ["mdl", "am", "loop", "at", "tools", "tB", "tE", "ar", "repo", "rT", "rB"],
   },
   {
     title: "8. Keep the context small",
-    body: "After many file reads and test logs, the context is close to full. Compaction summarizes the older turns (what changed and why) and drops the raw output, so the agent can keep working without losing the plan or the CLAUDE.md rules.",
+    body: "After many file reads and test logs, the context is close to full. Compaction summarizes the older turns (what changed and why) and drops the raw output, so the agent can keep working without losing the plan or the AGENTS.md rules.",
     on: ["loop", "cmp", "ctx", "plan"],
   },
   {
@@ -212,14 +212,14 @@ export function CodingLimit() {
             <Down quiet={quiet} lit={lit("ay")} />
           </div>
           <div>
-            <Box quiet={quiet} lit={lit("mdl")} title="Model" detail="Claude API or LLM proxy" />
+            <Box quiet={quiet} lit={lit("mdl")} title="Model" detail="Model API or LLM proxy" />
             <Down quiet={quiet} lit={lit("am")} />
           </div>
         </div>
 
         <Frame lit={lit("loop")} title="Agent loop, on the developer's machine" detail="Think, call a tool, read the result, repeat">
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-            <Box quiet={quiet} lit={lit("ctx")} title="Context" detail="CLAUDE.md, chat" />
+            <Box quiet={quiet} lit={lit("ctx")} title="Context" detail="AGENTS.md, chat" />
             <Box quiet={quiet} lit={lit("plan")} title="Plan" detail="Todo list" />
             <Box quiet={quiet} lit={lit("perm")} title="Permissions" detail="Ask or allow, hooks" />
             <Box quiet={quiet} lit={lit("cmp")} title="Compaction" detail="Trims old turns" />

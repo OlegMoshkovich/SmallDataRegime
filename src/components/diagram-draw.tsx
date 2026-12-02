@@ -12,7 +12,38 @@ import {
 type Point = { x: number; y: number };
 type Stroke = Point[];
 type Note = { id: string; x: number; y: number; text: string };
-type Tool = "pen" | "text";
+type Tool = "pen" | "text" | "eraser";
+
+const ERASE_RADIUS_PX = 12;
+
+function distToSegment(px: number, py: number, ax: number, ay: number, bx: number, by: number) {
+  const dx = bx - ax;
+  const dy = by - ay;
+  if (dx === 0 && dy === 0) {
+    const ex = px - ax;
+    const ey = py - ay;
+    return Math.hypot(ex, ey);
+  }
+  const t = Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / (dx * dx + dy * dy)));
+  return Math.hypot(px - (ax + t * dx), py - (ay + t * dy));
+}
+
+function strokeHitsPoint(stroke: Stroke, px: number, py: number, radius: number, width: number, height: number) {
+  if (stroke.length === 0) return false;
+  if (stroke.length === 1) {
+    return Math.hypot(stroke[0].x * width - px, stroke[0].y * height - py) <= radius;
+  }
+  for (let i = 1; i < stroke.length; i += 1) {
+    const prev = stroke[i - 1];
+    const next = stroke[i];
+    if (
+      distToSegment(px, py, prev.x * width, prev.y * height, next.x * width, next.y * height) <= radius
+    ) {
+      return true;
+    }
+  }
+  return false;
+}
 type Snapshot = {
   id: string;
   name: string;
@@ -229,6 +260,7 @@ export function useDiagramDraw(storageKey: string) {
   const [draggingId, setDraggingId] = useState<string | null>(null);
   const strokesRef = useRef<Stroke[]>([]);
   const current = useRef<Stroke | null>(null);
+  const erasing = useRef(false);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const wrapRef = useRef<HTMLDivElement>(null);
   const noteRefs = useRef<Record<string, HTMLTextAreaElement | null>>({});
@@ -354,6 +386,22 @@ export function useDiagramDraw(storageKey: string) {
     };
   }
 
+  function eraseAt(at: Point) {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const rect = canvas.getBoundingClientRect();
+    const px = at.x * rect.width;
+    const py = at.y * rect.height;
+    const next = strokesRef.current.filter(
+      (stroke) => !strokeHitsPoint(stroke, px, py, ERASE_RADIUS_PX, rect.width, rect.height),
+    );
+    if (next.length === strokesRef.current.length) return;
+    strokesRef.current = next;
+    setStrokes(next);
+    setSelectedId("");
+    paint();
+  }
+
   function onPointerDown(event: ReactPointerEvent<HTMLCanvasElement>) {
     if (!active) return;
     event.preventDefault();
@@ -365,18 +413,34 @@ export function useDiagramDraw(storageKey: string) {
       setFocusNoteId(id);
       return;
     }
+    if (tool === "eraser") {
+      erasing.current = true;
+      canvasRef.current?.setPointerCapture(event.pointerId);
+      eraseAt(at);
+      return;
+    }
     canvasRef.current?.setPointerCapture(event.pointerId);
     current.current = [at];
   }
 
   function onPointerMove(event: ReactPointerEvent<HTMLCanvasElement>) {
-    if (!active || tool !== "pen" || !current.current) return;
+    if (!active) return;
+    if (tool === "eraser" && erasing.current) {
+      event.preventDefault();
+      eraseAt(point(event));
+      return;
+    }
+    if (tool !== "pen" || !current.current) return;
     event.preventDefault();
     current.current.push(point(event));
     paint();
   }
 
   function onPointerUp() {
+    if (erasing.current) {
+      erasing.current = false;
+      return;
+    }
     if (!current.current) return;
     const next = [...strokesRef.current, current.current];
     current.current = null;
@@ -529,6 +593,7 @@ export function useDiagramDraw(storageKey: string) {
     <div className="flex h-4 flex-wrap items-center gap-3">
       {toolButton("pen", "Pen")}
       {toolButton("text", "Text")}
+      {toolButton("eraser", "Eraser")}
     </div>
   ) : null;
 
@@ -570,7 +635,11 @@ export function useDiagramDraw(storageKey: string) {
       <canvas
         ref={canvasRef}
         className={`h-full w-full touch-none ${
-          active ? `pointer-events-auto ${tool === "text" ? "cursor-text" : "cursor-crosshair"}` : "pointer-events-none"
+          active
+            ? `pointer-events-auto ${
+                tool === "text" ? "cursor-text" : tool === "eraser" ? "cursor-pointer" : "cursor-crosshair"
+              }`
+            : "pointer-events-none"
         }`}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}

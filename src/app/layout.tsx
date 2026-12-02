@@ -26,11 +26,10 @@ const archivo = Archivo({
 
 export const metadata: Metadata = {
   title: {
-    default: "AIR",
-    template: "%s | AIR",
+    default: "The AIR lab",
+    template: "%s | The AIR lab",
   },
-  description:
-    "Post-train language and policy models from a small, curated set of preferences, traces, and reward specs. Sample efficient. Model agnostic. Fully owned.",
+  description: "Sample efficient. Model Agnostic. Fully private",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

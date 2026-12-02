@@ -2,8 +2,10 @@ import type { Metadata } from "next";
 import { SignInForm } from "@/components/sign-in-form";
 
 export const metadata: Metadata = {
-  title: "Sign in",
-  description: "Sign in to SmallDataRegime.",
+  title: {
+    absolute: "The AIR lab",
+  },
+  description: "Sample efficient. Model Agnostic. Fully private",
 };
 
 export default function SignInPage() {

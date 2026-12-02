@@ -9,7 +9,7 @@ import { pillars } from "@/lib/site";
 export default function HomePage() {
   return (
     <>
-      <section className="mx-auto flex w-full max-w-[1440px] flex-col items-center px-4 pt-10 pb-28 text-center lg:px-9 lg:pt-14 lg:pb-36">
+      <section className="mx-auto flex min-h-[calc(100dvh-72px)] w-full max-w-[1440px] flex-col items-center justify-center px-4 text-center lg:px-9">
         <AirLogo className="mb-8 w-full max-w-[5.118rem] md:mb-10 md:max-w-[6.806rem]" />
         <h1 className="max-w-5xl text-[clamp(2rem,4.2vw,4rem)] leading-none font-light tracking-[-0.04em]">
           small-data-regime
@@ -22,7 +22,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <div className="mx-auto w-full max-w-[1440px] px-4 pt-2 lg:px-6 lg:pt-6">
+      <div className="mx-auto hidden w-full max-w-[1440px] px-4 pt-2 lg:px-6 lg:pt-6">
         <div className="border border-line-strong bg-[radial-gradient(ellipse_at_center,#1a1a1a_0%,#0d0d0d_72%)]">
           <ConsoleMock />
         </div>

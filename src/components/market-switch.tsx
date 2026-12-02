@@ -23,6 +23,7 @@ const cases: Record<
     lede: string;
     rows: [string, string, string][];
     close: string;
+    analysis?: string;
   }
 > = {
   databricks: {
@@ -76,6 +77,8 @@ const cases: Record<
       ["Result", "A branch and a pull request a person reviews", "Nothing merges without that review"],
     ],
     close: "The coding module is this job on the enterprise’s machines. The agent edits a workspace the company owns, and a person accepts the change.",
+    analysis:
+      "https://docs.google.com/document/d/1Pr1sCS4WbGQuUFVEmCyFU9MeiU-VSEDq7_2hdGLVjk0/edit?tab=t.0",
   },
 };
 
@@ -131,6 +134,15 @@ export function MarketSwitch() {
             {current.name}
           </a>{" "}
           {current.lede}
+          {current.analysis ? (
+            <>
+              {" "}
+              <a href={current.analysis} target="_blank" rel="noreferrer" className="text-foreground underline">
+                analysis
+              </a>
+              .
+            </>
+          ) : null}
         </p>
         <div className="mt-8 overflow-x-auto border border-line">
           <table className="w-full min-w-[40rem] border-collapse text-left">

@@ -5,6 +5,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { ArrowRight } from "@/components/button";
 import { CodingArchitecture } from "@/components/coding-architecture";
 import { CodingLimit } from "@/components/coding-limit";
+import { useDiagramDraw } from "@/components/diagram-draw";
 
 const views = [
   { id: "summary", label: "Summary" },
@@ -515,6 +516,7 @@ export function CursorRunDiagram({ story = "cursor" }: { story?: "cursor" | "gle
   const [tips, setTips] = useState(false);
   const [examples, setExamples] = useState(false);
   const [picked, setPicked] = useState<RunPick>(null);
+  const draw = useDiagramDraw(`coding-run:${story}`);
 
   function pick(id: string) {
     setPicked((current) => (current?.kind === "node" && current.id === id ? null : { kind: "node", id }));
@@ -630,33 +632,31 @@ export function CursorRunDiagram({ story = "cursor" }: { story?: "cursor" | "gle
           set(!on);
           setTip(null);
         }}
-        className="flex items-center gap-2"
+        className="inline-flex h-4 items-center gap-2"
       >
-        <span className={`relative h-4 w-[34px] rounded-full border border-foreground ${on ? "bg-foreground" : "bg-[#f4f3f2]"}`}>
+        <span className={`relative h-4 w-[34px] shrink-0 rounded-full border border-foreground ${on ? "bg-foreground" : "bg-[#f4f3f2]"}`}>
           <span className={`absolute top-1/2 size-2.5 -translate-y-1/2 rounded-full ${on ? "right-[3px] bg-white" : "left-[3px] bg-foreground"}`} />
         </span>
-        <span className="font-mono text-[11px] tracking-[-0.015rem] text-muted uppercase">{label}</span>
+        <span className="font-mono text-[11px] leading-none tracking-[-0.015rem] text-muted uppercase">{label}</span>
       </button>
     );
   }
 
   return (
     <section ref={sectionRef} className="relative border border-line bg-surface px-4 py-8 lg:px-8 lg:py-10">
-      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
-        <p className="flex items-center gap-2 font-mono text-[0.75rem] tracking-[-0.015rem] text-accent uppercase">
-          <span className="size-1.5 bg-accent" aria-hidden />
-          {story === "glean"
-            ? "How the document platform runs"
-            : story === "databricks"
-              ? "How the data platform runs"
-              : "How the coding platform runs"}
-        </p>
-        <div className="flex items-center gap-5">
+      <div className="flex min-h-4 flex-wrap items-center justify-between gap-x-6 gap-y-3">
+        <div className="flex min-h-4 flex-wrap items-center gap-5">
           {toggle(tips, "Info", setTips)}
           {toggle(examples, "Example", setExamples)}
+          {draw.toggle}
+          {draw.saves}
+        </div>
+        <div className="flex min-h-4 flex-wrap items-center gap-5">
+          {draw.tools}
         </div>
       </div>
-      <div className="mt-3 lg:hidden">
+      <div className="relative mt-3">
+      <div className="lg:hidden">
         <RunMobile
           story={story}
           picked={picked}
@@ -672,7 +672,7 @@ export function CursorRunDiagram({ story = "cursor" }: { story?: "cursor" | "gle
           caption={caption}
         />
       </div>
-      <div className="mt-3 hidden max-w-full min-w-0 overflow-x-auto lg:block">
+      <div className="hidden max-w-full min-w-0 overflow-x-auto lg:block">
         <svg
           onClick={() => {
             if (coarsePointer()) setTip(null);
@@ -740,6 +740,8 @@ export function CursorRunDiagram({ story = "cursor" }: { story?: "cursor" | "gle
             );
           })}
         </svg>
+      </div>
+      {draw.canvas}
       </div>
       {tip ? (
         <div

@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState, type MouseEvent as ReactMouseEvent } from "react";
+import { useDiagramDraw } from "@/components/diagram-draw";
 
 const caption =
   "How the data platform runs. Sources are ingested into Delta tables. An analyst asks the assistant, which writes SQL and can call a model. Catalog checks the grant. The warehouse runs the SQL on the tables this person can see and returns a table, a chart, and a summary.";
@@ -159,6 +160,7 @@ export function DataArchitecture() {
   const [tip, setTip] = useState<{ title: string; info: string; example: string; x: number; y: number } | null>(null);
   const [tips, setTips] = useState(false);
   const [examples, setExamples] = useState(false);
+  const draw = useDiagramDraw("data-architecture");
 
   const sources = { x: 120, y: 108 };
   const ingestion = { x: 310, y: 108 };
@@ -229,29 +231,31 @@ export function DataArchitecture() {
           set(!on);
           setTip(null);
         }}
-        className="flex items-center gap-2"
+        className="inline-flex h-4 items-center gap-2"
       >
-        <span className={`relative h-4 w-[34px] rounded-full border border-foreground ${on ? "bg-foreground" : "bg-[#f4f3f2]"}`}>
+        <span className={`relative h-4 w-[34px] shrink-0 rounded-full border border-foreground ${on ? "bg-foreground" : "bg-[#f4f3f2]"}`}>
           <span className={`absolute top-1/2 size-2.5 -translate-y-1/2 rounded-full ${on ? "right-[3px] bg-white" : "left-[3px] bg-foreground"}`} />
         </span>
-        <span className="font-mono text-[11px] tracking-[-0.015rem] text-muted uppercase">{label}</span>
+        <span className="font-mono text-[11px] leading-none tracking-[-0.015rem] text-muted uppercase">{label}</span>
       </button>
     );
   }
 
   return (
     <section ref={sectionRef} className="relative border border-line bg-surface px-4 py-8 lg:px-8 lg:py-10">
-      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
-        <p className="flex items-center gap-2 font-mono text-[0.75rem] tracking-[-0.015rem] text-accent uppercase">
-          <span className="size-1.5 bg-accent" aria-hidden />
-          How the data platform runs
-        </p>
-        <div className="flex items-center gap-5">
+      <div className="flex min-h-4 flex-wrap items-center justify-between gap-x-6 gap-y-3">
+        <div className="flex min-h-4 flex-wrap items-center gap-5">
           {toggle(tips, "Info", setTips)}
           {toggle(examples, "Example", setExamples)}
+          {draw.toggle}
+          {draw.saves}
+        </div>
+        <div className="flex min-h-4 flex-wrap items-center gap-5">
+          {draw.tools}
         </div>
       </div>
-      <div className="mt-3 lg:hidden">
+      <div className="relative mt-3">
+      <div className="lg:hidden">
         <svg viewBox="0 0 368 680" className="block h-auto w-full" role="img" aria-label={caption}>
           <defs>
             <marker id="data-arch-arrow-m" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
@@ -281,7 +285,7 @@ export function DataArchitecture() {
           <g {...hit("model")}><rect x="212" y="540" width="120" height="90" fill="transparent" /><Cube x={272} y={573} accent /><Label x={272} y={568} id="model" accent /></g>
         </svg>
       </div>
-      <div className="mt-3 hidden max-w-full min-w-0 overflow-x-auto lg:block">
+      <div className="hidden max-w-full min-w-0 overflow-x-auto lg:block">
         <svg viewBox="0 36 880 460" className="block h-auto w-full min-w-[40rem]" role="img" aria-label={caption}>
           <defs>
             <marker id="data-arch-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
@@ -346,6 +350,8 @@ export function DataArchitecture() {
             <Label x={model.x} y={model.y - 5} id="model" accent />
           </g>
         </svg>
+      </div>
+      {draw.canvas}
       </div>
       {tip ? (
         <div role="tooltip" className="pointer-events-none absolute z-20 w-72 border border-line bg-surface px-4 py-3 shadow-sm" style={{ left: tip.x, top: tip.y }}>

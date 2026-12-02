@@ -5,6 +5,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { ArrowRight } from "@/components/button";
 import { AgentsPanel } from "@/components/agents-panel";
 import { TtsDemo } from "@/components/tts-demo";
+import { useDiagramDraw } from "@/components/diagram-draw";
 import { GatewayPanel } from "@/components/gateway-panel";
 import { GovernancePanel } from "@/components/governance-panel";
 import { ModelsPanel } from "@/components/models-panel";
@@ -723,6 +724,7 @@ function SummaryHosting() {
   const sectionRef = useRef<HTMLElement>(null);
   const [tip, setTip] = useState<{ title: string; body: string; x: number; y: number } | null>(null);
   const [picked, setPicked] = useState<HostPick>(null);
+  const draw = useDiagramDraw("pilot-setup");
 
   function pick(id: string) {
     setPicked((current) => (current?.kind === "node" && current.id === id ? null : { kind: "node", id }));
@@ -788,11 +790,17 @@ function SummaryHosting() {
 
   return (
     <section ref={sectionRef} className="relative border border-line bg-surface px-4 py-8 lg:px-8 lg:py-10">
-      <p className="flex items-center gap-2 font-mono text-[0.75rem] tracking-[-0.015rem] text-accent uppercase">
-        <span aria-hidden className="size-1.5 bg-accent" />
-        On premise pilot
-      </p>
-      <div className="mt-5 lg:hidden">
+      <div className="flex min-h-4 flex-wrap items-center justify-between gap-x-6 gap-y-3">
+        <div className="flex min-h-4 flex-wrap items-center gap-5">
+          {draw.toggle}
+          {draw.saves}
+        </div>
+        <div className="flex min-h-4 flex-wrap items-center gap-5">
+          {draw.tools}
+        </div>
+      </div>
+      <div className="relative mt-5">
+      <div className="lg:hidden">
         <HostingMobile
           onShow={showTip}
           onPress={pressTip}
@@ -806,7 +814,7 @@ function SummaryHosting() {
           }}
         />
       </div>
-      <div className="mt-5 hidden max-w-full min-w-0 overflow-x-auto lg:block">
+      <div className="hidden max-w-full min-w-0 overflow-x-auto lg:block">
         <svg
           onClick={() => {
             if (coarsePointer()) setTip(null);
@@ -1270,6 +1278,8 @@ function SummaryHosting() {
             </text>
           </g>
         </svg>
+      </div>
+      {draw.canvas}
       </div>
       {tip ? (
         <div

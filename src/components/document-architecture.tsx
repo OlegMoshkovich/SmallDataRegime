@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState, type MouseEvent as ReactMouseEvent } from "react";
+import { useDiagramDraw } from "@/components/diagram-draw";
 
 const caption =
   "How the document platform runs. Connectors crawl the company apps into the knowledge graph. Each pillar is backed by a store. Dataflow joins content, people, and activity into the served index. An employee asks in the assistant. The assistant searches that index and calls the model. The cited answer points back to the source.";
@@ -144,6 +145,7 @@ export function DocumentArchitecture() {
   const [tip, setTip] = useState<{ title: string; info: string; example: string; x: number; y: number } | null>(null);
   const [tips, setTips] = useState(false);
   const [examples, setExamples] = useState(false);
+  const draw = useDiagramDraw("document-architecture");
 
   const apps = { x: 170, y: 118 };
   const connectors = { x: 360, y: 118 };
@@ -216,29 +218,31 @@ export function DocumentArchitecture() {
           set(!on);
           setTip(null);
         }}
-        className="flex items-center gap-2"
+        className="inline-flex h-4 items-center gap-2"
       >
-        <span className={`relative h-4 w-[34px] rounded-full border border-foreground ${on ? "bg-foreground" : "bg-[#f4f3f2]"}`}>
+        <span className={`relative h-4 w-[34px] shrink-0 rounded-full border border-foreground ${on ? "bg-foreground" : "bg-[#f4f3f2]"}`}>
           <span className={`absolute top-1/2 size-2.5 -translate-y-1/2 rounded-full ${on ? "right-[3px] bg-white" : "left-[3px] bg-foreground"}`} />
         </span>
-        <span className="font-mono text-[11px] tracking-[-0.015rem] text-muted uppercase">{label}</span>
+        <span className="font-mono text-[11px] leading-none tracking-[-0.015rem] text-muted uppercase">{label}</span>
       </button>
     );
   }
 
   return (
     <section ref={sectionRef} className="relative border border-line bg-surface px-4 py-8 lg:px-8 lg:py-10">
-      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
-        <p className="flex items-center gap-2 font-mono text-[0.75rem] tracking-[-0.015rem] text-accent uppercase">
-          <span className="size-1.5 bg-accent" aria-hidden />
-          How the document platform runs
-        </p>
-        <div className="flex items-center gap-5">
+      <div className="flex min-h-4 flex-wrap items-center justify-between gap-x-6 gap-y-3">
+        <div className="flex min-h-4 flex-wrap items-center gap-5">
           {toggle(tips, "Info", setTips)}
           {toggle(examples, "Example", setExamples)}
+          {draw.toggle}
+          {draw.saves}
+        </div>
+        <div className="flex min-h-4 flex-wrap items-center gap-5">
+          {draw.tools}
         </div>
       </div>
-      <div className="mt-3 lg:hidden">
+      <div className="relative mt-3">
+      <div className="lg:hidden">
         <svg viewBox="0 0 368 720" className="block h-auto w-full" role="img" aria-label={caption}>
           <rect x="12" y="12" width="344" height="696" fill="#f4f3f2" stroke="#d6d3d2" />
           <g fill="none">
@@ -265,7 +269,7 @@ export function DocumentArchitecture() {
           <Node x={244} y={620} id="model" accent hit={hit} />
         </svg>
       </div>
-      <div className="mt-3 hidden max-w-full min-w-0 overflow-x-auto lg:block">
+      <div className="hidden max-w-full min-w-0 overflow-x-auto lg:block">
         <svg viewBox="0 36 920 500" className="block h-auto w-full min-w-[48rem]" role="img" aria-label={caption}>
           <rect x="48" y="48" width="824" height="460" fill="#f4f3f2" stroke="#d6d3d2" />
           <g fill="none">
@@ -292,6 +296,8 @@ export function DocumentArchitecture() {
           <Node x={answer.x} y={answer.y} id="answer" hit={hit} />
           <Node x={model.x} y={model.y} id="model" accent hit={hit} />
         </svg>
+      </div>
+      {draw.canvas}
       </div>
       {tip ? (
         <div role="tooltip" className="pointer-events-none absolute z-20 w-72 border border-line bg-surface px-4 py-3 shadow-sm" style={{ left: tip.x, top: tip.y }}>

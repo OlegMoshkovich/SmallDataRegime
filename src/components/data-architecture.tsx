@@ -243,14 +243,14 @@ export function DataArchitecture() {
 
   return (
     <section ref={sectionRef} className="relative border border-line bg-surface px-4 py-8 lg:px-8 lg:py-10">
-      <div className="flex min-h-4 flex-wrap items-center justify-between gap-x-6 gap-y-3">
-        <div className="flex min-h-4 flex-wrap items-center gap-5">
+      <div className="flex min-h-4 flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-x-6">
+        <div className="flex min-h-4 min-w-0 flex-wrap items-center gap-x-5 gap-y-2">
           {toggle(tips, "Info", setTips)}
           {toggle(examples, "Example", setExamples)}
           {draw.toggle}
           {draw.saves}
         </div>
-        <div className="flex min-h-4 flex-wrap items-center gap-5">
+        <div className="flex min-h-4 min-w-0 flex-wrap items-center gap-x-5 gap-y-2">
           {draw.tools}
         </div>
       </div>

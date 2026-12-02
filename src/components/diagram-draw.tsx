@@ -154,14 +154,14 @@ function SavedNotesMenu({
   }
 
   return (
-    <div ref={rootRef} className="relative inline-flex h-4 items-center">
+    <div ref={rootRef} className="relative inline-flex h-4 max-w-full min-w-0 items-center">
       <button
         type="button"
         aria-expanded={open}
         aria-haspopup="listbox"
         aria-label="Previously saved notes"
         onClick={() => setOpen((value) => !value)}
-        className="box-border flex h-4 min-w-[15rem] max-w-[20rem] items-center gap-3 border border-line bg-surface pl-2 pr-3.5 font-mono text-[11px] leading-none text-foreground outline-none"
+        className="box-border flex h-4 w-[min(100%,15rem)] max-w-full min-w-0 items-center gap-3 border border-line bg-surface pl-2 pr-3.5 font-mono text-[11px] leading-none text-foreground outline-none"
       >
         <span className="min-w-0 flex-1 truncate text-left leading-none">{selected?.name ?? "Saved notes…"}</span>
         <svg viewBox="0 0 10 6" className="size-2 shrink-0 fill-muted" aria-hidden>
@@ -562,7 +562,7 @@ export function useDiagramDraw(storageKey: string) {
         type="button"
         aria-pressed={on}
         onClick={() => setTool(id)}
-        className={`inline-flex h-4 items-center font-mono text-[11px] leading-none tracking-[-0.015rem] uppercase ${
+        className={`inline-flex h-4 shrink-0 items-center font-mono text-[11px] leading-none tracking-[-0.015rem] uppercase ${
           on ? "text-foreground underline underline-offset-4" : "text-muted"
         }`}
       >
@@ -590,7 +590,7 @@ export function useDiagramDraw(storageKey: string) {
   const hasContent = strokes.length > 0 || notes.some((note) => note.text.trim());
 
   const tools: ReactNode = active ? (
-    <div className="flex h-4 flex-wrap items-center gap-3">
+    <div className="flex min-h-4 flex-wrap items-center gap-x-3 gap-y-2">
       {toolButton("pen", "Pen")}
       {toolButton("text", "Text")}
       {toolButton("eraser", "Eraser")}
@@ -598,7 +598,7 @@ export function useDiagramDraw(storageKey: string) {
   ) : null;
 
   const saves: ReactNode = active ? (
-    <div className="flex h-4 flex-wrap items-center gap-3">
+    <div className="flex min-h-4 min-w-0 flex-wrap items-center gap-x-3 gap-y-2">
       {snapshots.length > 0 ? (
         <SavedNotesMenu
           snapshots={snapshots}
@@ -612,7 +612,7 @@ export function useDiagramDraw(storageKey: string) {
         type="button"
         disabled={!hasContent}
         onClick={saveSnapshot}
-        className={`inline-flex h-4 items-center font-mono text-[11px] leading-none tracking-[-0.015rem] uppercase ${
+        className={`inline-flex h-4 shrink-0 items-center font-mono text-[11px] leading-none tracking-[-0.015rem] uppercase ${
           hasContent ? "text-foreground underline underline-offset-4" : "text-faint"
         }`}
       >
@@ -622,7 +622,7 @@ export function useDiagramDraw(storageKey: string) {
         <button
           type="button"
           onClick={clear}
-          className="inline-flex h-4 items-center font-mono text-[11px] leading-none tracking-[-0.015rem] text-muted uppercase underline underline-offset-4"
+          className="inline-flex h-4 shrink-0 items-center font-mono text-[11px] leading-none tracking-[-0.015rem] text-muted uppercase underline underline-offset-4"
         >
           Clear
         </button>

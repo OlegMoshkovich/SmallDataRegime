@@ -12,7 +12,7 @@ export default function HomePage() {
       <section className="mx-auto flex min-h-[calc(100dvh-72px)] w-full max-w-[1440px] flex-col items-center justify-center px-4 pb-[10vh] text-center md:pb-0 lg:px-9">
         <AirLogo className="mb-8 w-full max-w-[5.118rem] md:mb-10 md:max-w-[6.806rem]" />
         <h1 className="max-w-5xl text-[clamp(1.75rem,3.6vw,3.25rem)] leading-none font-light tracking-[-0.04em]">
-          the air-gapped intellegence
+          air-gapped intellegence
         </h1>
         <p className="mt-5 font-mono text-[clamp(0.75rem,1.15vw,1.15rem)] text-muted">
           Sample efficient. Model agnostic. Fully owned.

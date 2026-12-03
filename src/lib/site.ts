@@ -76,4 +76,4 @@ export const features = [
   },
 ] as const;
 
-export const command = "smalldataregime train --budget 200 --reward prefs.jsonl";
+export const command = "the-air-agent run compliance --via gateway --log";

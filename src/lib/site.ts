@@ -33,7 +33,7 @@ export const nav = [
     href: "/pilot",
     label: "Pilot",
     items: [
-      { href: "/pilot?view=user%20flows", label: "User flows" },
+      { href: "/pilot?view=flow", label: "Flow" },
       { href: "/pilot?view=repositories", label: "Repositories" },
       { href: "/pilot?view=schedule", label: "Schedule" },
       { href: "/pilot", label: "Setup" },

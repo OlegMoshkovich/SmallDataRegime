@@ -254,7 +254,7 @@ export function PilotFlows() {
     <section className="min-w-0 border border-line bg-surface px-4 py-8 lg:px-8 lg:py-10">
       <p className="flex items-center gap-2 font-mono text-[0.75rem] tracking-[-0.015rem] text-accent uppercase">
         <span className="size-1.5 bg-accent" aria-hidden />
-        User flows
+        Flow
       </p>
       <p className="mt-5 max-w-3xl text-base leading-relaxed text-faint">
         How the system is composed, step by step. Three journeys share one core: open, ask, wait,

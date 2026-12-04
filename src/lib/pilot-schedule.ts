@@ -40,7 +40,7 @@ export const scheduleBoards: ScheduleBoard[] = [
   {
     id: "overview",
     label: "Overview",
-    subtitle: "10-day schedule: 22 tasks, 7 work packages. Critical path in orange.",
+    subtitle: "10-day schedule: 42 tasks, 7 work packages. Critical path in orange.",
     sections: [
       {
         id: "setup",
@@ -453,7 +453,7 @@ export const scheduleBoards: ScheduleBoard[] = [
     sections: [
       {
         id: "own",
-        label: "Own tasks",
+        label: "Tasks",
         kind: "own",
         tasks: [
           {
@@ -580,7 +580,7 @@ export const scheduleBoards: ScheduleBoard[] = [
     sections: [
       {
         id: "own",
-        label: "Own tasks",
+        label: "Tasks",
         kind: "own",
         tasks: [
           {
@@ -780,7 +780,7 @@ export const scheduleBoards: ScheduleBoard[] = [
     sections: [
       {
         id: "own",
-        label: "Own tasks",
+        label: "Tasks",
         kind: "own",
         tasks: [
           {
@@ -887,7 +887,7 @@ export const scheduleBoards: ScheduleBoard[] = [
     sections: [
       {
         id: "own",
-        label: "Own tasks",
+        label: "Tasks",
         kind: "own",
         tasks: [
           {
@@ -995,7 +995,7 @@ export const scheduleBoards: ScheduleBoard[] = [
     sections: [
       {
         id: "own",
-        label: "Own tasks",
+        label: "Tasks",
         kind: "own",
         tasks: [
           {

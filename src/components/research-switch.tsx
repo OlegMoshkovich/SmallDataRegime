@@ -66,17 +66,6 @@ export function ResearchSwitch({ papers }: { papers: readonly Group[] }) {
           <span className="size-1.5 bg-accent" aria-hidden />
           Research
         </p>
-        <p className="mt-5 max-w-xl text-base leading-snug text-faint">
-          From{" "}
-          <a
-            href="https://scholar.google.com/citations?user=-D0EgMIAAAAJ&hl=en"
-            className="underline"
-          >
-            our chief scientist’s record
-          </a>
-          . The bandit and control results where the sample is the constraint, and the
-          hierarchical reasoning models trained on about a thousand examples.
-        </p>
         {group ? (
           <div className="mt-12">
             <p className="font-mono text-[0.75rem] tracking-[-0.015rem] text-muted uppercase">

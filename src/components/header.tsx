@@ -103,6 +103,14 @@ export function Header() {
       );
       return !shared && pathname === url.pathname;
     }
+    const viewSiblings = nav.some((entry) =>
+      linksIn(entry).some((child) => {
+        if (child.href === href) return false;
+        const childUrl = new URL(child.href, "http://local");
+        return childUrl.pathname === url.pathname && childUrl.searchParams.has("view");
+      }),
+    );
+    if (viewSiblings) return !searchParams.get("view");
     const group = url.searchParams.get("group");
     if (!group) return true;
     const active = searchParams.get("group") ?? "sdr";
@@ -162,12 +170,8 @@ export function Header() {
     "relative text-[0.75rem] leading-none after:absolute after:-bottom-1 after:left-0 after:h-px after:bg-current after:transition-all after:duration-300 hover:after:w-full";
 
   return (
-    <header className="fixed inset-x-0 top-0 z-50 bg-background text-foreground lg:bg-transparent">
+    <header className="fixed inset-x-0 top-0 z-50 bg-background/95 text-foreground supports-[backdrop-filter]:bg-background/80 supports-[backdrop-filter]:backdrop-blur-md">
       <div aria-hidden className="absolute inset-x-0 bottom-full h-screen bg-background lg:hidden" />
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-x-0 -top-6 hidden h-28 backdrop-blur-3xl [mask-image:linear-gradient(to_bottom,black_0%,black_40%,transparent_100%)] lg:block"
-      />
       <div className="relative z-50 mx-auto flex h-[72px] max-w-[1440px] items-center justify-between px-4 lg:px-6">
         <Link
           href="/"

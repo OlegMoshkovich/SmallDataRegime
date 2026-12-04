@@ -44,7 +44,37 @@ function Node({ children }: { children: React.ReactNode }) {
   );
 }
 
+function Flow({ nodes }: { nodes: React.ReactNode[] }) {
+  return (
+    <div className="flex max-w-full flex-wrap items-center justify-center gap-x-2 gap-y-3">
+      {nodes.map((node, index) => (
+        <div key={index} className="contents">
+          {index > 0 ? (
+            <Arrow
+              direction="right"
+              className={index === nodes.length - 1 ? "" : "text-accent"}
+            />
+          ) : null}
+          {node}
+        </div>
+      ))}
+    </div>
+  );
+}
+
 export function Factory() {
+  const planner = [
+    <Node key="state">State_Uncertainty_Goal</Node>,
+    <Node key="policy">Policy</Node>,
+    <Node key="action">Action</Node>,
+    <Node key="tools-a">Tools</Node>,
+  ];
+  const typical = [
+    <Node key="chatgpt">ChatGPT</Node>,
+    <Node key="skills">Skills</Node>,
+    <Node key="tools-b">Tools</Node>,
+  ];
+
   return (
     <section id="factory" className="mx-auto w-full max-w-[1440px] px-4 py-16 lg:px-9 lg:py-24">
       <p className="font-mono text-[0.75rem] tracking-[-0.015rem] text-accent uppercase">
@@ -52,26 +82,21 @@ export function Factory() {
       </p>
 
       <div className="mt-5 border border-line bg-sunken px-5 py-6 lg:px-8">
-        <div className="flex flex-col gap-8 lg:flex-row lg:items-center">
+        <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:gap-8">
           <p className="shrink-0 text-lg leading-snug tracking-[-0.03em] lg:w-44">
             Our planner vs typical agentic systems
           </p>
 
-          <div className="flex min-w-0 flex-1 justify-center">
-            <div className="flex max-w-full flex-wrap items-center justify-center gap-x-2 gap-y-3">
-              <Node>State_Uncertainty_Goal</Node>
-              <Arrow direction="right" className="text-accent" />
-              <Node>Policy</Node>
-              <Arrow direction="right" className="text-accent" />
-              <Node>Action</Node>
-              <Arrow direction="right" />
-              <Node>Tools</Node>
-              <span className="mx-4 h-px w-8 bg-line-strong lg:mx-6 lg:h-16 lg:w-px" />
-              <Node>ChatGPT</Node>
-              <Arrow direction="right" className="text-accent" />
-              <Node>Skills</Node>
-              <Arrow direction="right" />
-              <Node>Tools</Node>
+          <div className="flex min-w-0 flex-1 flex-col items-stretch gap-5 lg:flex-row lg:items-center lg:justify-center lg:gap-0">
+            <div className="flex justify-center lg:flex-1">
+              <Flow nodes={planner} />
+            </div>
+            <div
+              aria-hidden
+              className="h-px w-full bg-line-strong lg:mx-6 lg:h-16 lg:w-px lg:shrink-0"
+            />
+            <div className="flex justify-center lg:flex-1">
+              <Flow nodes={typical} />
             </div>
           </div>
         </div>

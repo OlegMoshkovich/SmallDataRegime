@@ -69,21 +69,21 @@ function Bars({
   const ticks = [max, max / 2, 0];
 
   return (
-    <div className="flex h-full min-h-0 flex-col bg-ink p-4 text-paper">
+    <div className="flex h-full min-h-[16rem] flex-col bg-ink p-4 text-paper">
       <p className="text-base tracking-[-0.03em]">{title}</p>
-      <div className="mt-3 flex min-h-0 flex-1 gap-3 pt-5">
-        <div className="relative w-8 shrink-0">
+      <div className="mt-3 flex min-h-0 flex-1 gap-2 pt-6">
+        <div className="relative w-10 shrink-0">
           {ticks.map((tick, index) => (
             <span
               key={tick}
-              className="absolute right-0 -translate-y-1/2 font-mono text-[0.65rem] text-white/45"
+              className="absolute right-0 -translate-y-1/2 pr-1 font-mono text-[0.65rem] text-white/45"
               style={{ top: `${(index / (ticks.length - 1)) * 100}%` }}
             >
               {format(tick)}
             </span>
           ))}
         </div>
-        <div className="relative min-h-0 flex-1">
+        <div className="relative min-h-[9rem] flex-1">
           {ticks.map((tick, index) => (
             <div
               key={tick}
@@ -91,7 +91,7 @@ function Bars({
               style={{ top: `${(index / (ticks.length - 1)) * 100}%` }}
             />
           ))}
-          <div className="absolute inset-0 flex items-end justify-around gap-3 px-3">
+          <div className="absolute inset-x-0 top-3 bottom-0 flex items-end justify-around gap-3 px-2">
             {rows.map((row) => (
               <div key={row.name} className="relative h-full w-full max-w-16">
                 <div
@@ -107,7 +107,7 @@ function Bars({
           </div>
         </div>
       </div>
-      <div className="mt-2 grid grid-cols-3 pr-3 pl-11 text-center font-mono text-[0.65rem] tracking-[-0.02em] text-white/70 uppercase">
+      <div className="mt-2 grid grid-cols-3 pr-2 pl-12 text-center font-mono text-[0.65rem] tracking-[-0.02em] text-white/70 uppercase">
         {rows.map((row) => (
           <span key={row.name}>{row.name}</span>
         ))}
@@ -130,12 +130,12 @@ export function Evaluation() {
   const selected = task === null ? null : taskResults[task];
 
   return (
-    <section id="evaluation" className="mx-auto flex w-full max-w-[1440px] flex-col px-4 py-10 lg:h-[calc(100dvh-72px)] lg:px-9 lg:py-8">
+    <section id="evaluation" className="mx-auto flex w-full max-w-[1440px] flex-col px-4 py-10 lg:min-h-[calc(100svh-72px)] lg:px-9 lg:py-8">
       <p className="font-mono text-[0.75rem] tracking-[-0.015rem] text-accent uppercase">
         Evaluation results
       </p>
       <h2 className="mt-3 text-[1.75rem] leading-[1.08] tracking-[-0.04em] lg:text-[2.25rem]">
-        Our Agents outperform today&apos;s leading AI models{" "}
+        Our on-premise agents outperform today&apos;s leading AI models{" "}
         <span className="lg:block">on expert reasoning tasks at a fraction of the cost.</span>
       </h2>
       <p className="mt-3 text-sm leading-snug lg:text-base">
@@ -143,7 +143,7 @@ export function Evaluation() {
         the Harvey Labs Benchmark
       </p>
 
-      <div className="mt-6 grid min-h-0 flex-1 items-stretch gap-3 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,0.8fr)_minmax(0,1.6fr)] lg:max-h-[min(420px,52vh)]">
+      <div className="mt-6 grid min-h-[16rem] items-stretch gap-3 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,0.8fr)_minmax(0,1.6fr)] lg:min-h-[18rem]">
         <Bars title="Performance score" rows={scoreBars} max={100} format={(value) => String(value)} />
         <Bars
           title="Cost, USD"
@@ -154,27 +154,27 @@ export function Evaluation() {
           }
         />
 
-        <div className="flex h-full min-h-0 flex-col bg-ink p-4 text-paper">
+        <div className="flex h-full min-h-[16rem] flex-col bg-ink p-4 text-paper">
           <p className="text-base tracking-[-0.03em]">Agent cost vs performance by task</p>
           <div className="mt-3 grid min-h-0 flex-1 gap-4 lg:grid-cols-[minmax(0,1fr)_10.5rem]">
             <div
-              className="flex h-full min-h-40 flex-col pt-5 lg:min-h-0"
+              className="flex h-full min-h-40 flex-col pt-5"
               role="img"
               aria-label="AIR Agent scores 97.9 percent at $1.93. Codex plus GPT 6 Astra scores 92.43 percent at $6.67. Claude plus Fable 5.1 scores 93.8 percent at $6.62. DeepSeek scores 88.2 percent at $0.35."
             >
               <div className="flex min-h-0 flex-1 gap-2">
-                <div className="relative w-8 shrink-0">
+                <div className="relative w-10 shrink-0">
                   {[100, 90, 80, 70, 60].map((tick) => (
                     <span
                       key={tick}
-                      className="absolute right-0 -translate-y-1/2 font-mono text-[0.65rem] text-white/45"
+                      className="absolute right-0 -translate-y-1/2 pr-1 font-mono text-[0.65rem] text-white/45"
                       style={{ top: `${((100 - tick) / 40) * 100}%` }}
                     >
                       {tick}%
                     </span>
                   ))}
                 </div>
-                <div className="relative min-h-0 flex-1">
+                <div className="relative min-h-[9rem] flex-1">
                   {[100, 90, 80, 70, 60].map((tick) => (
                     <div
                       key={tick}

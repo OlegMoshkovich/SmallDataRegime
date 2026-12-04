@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState, type MouseEvent as ReactMouseEvent } from "react";
 import {
   scheduleBoards,
   scheduleDays,
@@ -8,8 +8,56 @@ import {
   type ScheduleSection,
   type ScheduleTask,
 } from "@/lib/pilot-schedule";
+import { scheduleBriefs } from "@/lib/pilot-schedule-briefs";
 
 const dayCount = scheduleDays.length;
+
+const taskCatalog: ScheduleTask[] = (() => {
+  const byId = new Map<string, ScheduleTask>();
+  for (const board of scheduleBoards) {
+    for (const section of board.sections) {
+      for (const task of section.tasks) {
+        if (!byId.has(task.id)) byId.set(task.id, task);
+      }
+    }
+  }
+  return [...byId.values()];
+})();
+
+const boardByTaskId = (() => {
+  const map = new Map<string, string>();
+  for (const board of scheduleBoards) {
+    if (board.id === "overview") continue;
+    for (const section of board.sections) {
+      if (section.kind !== "own") continue;
+      for (const task of section.tasks) {
+        if (!map.has(task.id)) map.set(task.id, board.id);
+      }
+    }
+  }
+  for (const board of scheduleBoards) {
+    for (const section of board.sections) {
+      for (const task of section.tasks) {
+        if (!map.has(task.id)) map.set(task.id, board.id);
+      }
+    }
+  }
+  return map;
+})();
+
+function idsFromRefs(refs: string[]) {
+  const ids = new Set<string>();
+  for (const ref of refs) {
+    for (const match of ref.matchAll(/\d+(?:\.\d+)+/g)) ids.add(match[0]);
+  }
+  return [...ids];
+}
+
+function resolveTasks(refs: string[]) {
+  return idsFromRefs(refs)
+    .map((id) => taskCatalog.find((task) => task.id === id))
+    .filter((task): task is ScheduleTask => Boolean(task));
+}
 
 function barStyle(task: ScheduleTask) {
   const left = (task.start / dayCount) * 100;
@@ -17,12 +65,39 @@ function barStyle(task: ScheduleTask) {
   return { left: `${left}%`, width: `${width}%` };
 }
 
-function TaskMeta({ task, kind }: { task: ScheduleTask; kind: ScheduleSection["kind"] }) {
+function TaskMeta({
+  task,
+  kind,
+  openDeps,
+  onToggleDeps,
+  interactive,
+  onOpenTask,
+}: {
+  task: ScheduleTask;
+  kind: ScheduleSection["kind"];
+  openDeps: "waits" | "others" | null;
+  onToggleDeps: (kind: "waits" | "others") => void;
+  interactive: boolean;
+  onOpenTask?: (taskId: string) => void;
+}) {
+  const waits = task.waitsOn?.length ? resolveTasks(task.waitsOn) : [];
+  const others = task.othersWait?.length ? resolveTasks(task.othersWait) : [];
+
   return (
     <div className="min-w-0">
-      <p className="font-mono text-[0.7rem] tracking-[-0.015rem] text-foreground">
-        <span className="text-muted">{task.id}</span> {task.title}
-      </p>
+      {onOpenTask ? (
+        <button
+          type="button"
+          onClick={() => onOpenTask(task.id)}
+          className="font-mono text-[0.7rem] tracking-[-0.015rem] text-foreground hover:underline"
+        >
+          <span className="text-muted">{task.id}</span> {task.title}
+        </button>
+      ) : (
+        <p className="font-mono text-[0.7rem] tracking-[-0.015rem] text-foreground">
+          <span className="text-muted">{task.id}</span> {task.title}
+        </p>
+      )}
       <p className="mt-1 text-[0.7rem] leading-snug text-faint">{task.detail}</p>
       {task.done ? (
         <p className="mt-1 text-[0.65rem] leading-snug text-muted">Done when: {task.done}</p>
@@ -33,12 +108,34 @@ function TaskMeta({ task, kind }: { task: ScheduleTask; kind: ScheduleSection["k
         </p>
       ) : null}
       {task.waitsOn?.length ? (
-        <p className="mt-1 text-[0.65rem] leading-snug text-faint">Waits on: {task.waitsOn.join(", ")}</p>
+        interactive ? (
+          <button
+            type="button"
+            aria-expanded={openDeps === "waits"}
+            onClick={() => onToggleDeps("waits")}
+            className="mt-1 block border-b border-transparent pb-0.5 text-left text-[0.65rem] leading-snug text-faint hover:border-line hover:text-foreground"
+          >
+            Waits on{waits.length ? ` · ${waits.length}` : ""}: {task.waitsOn.join(", ")}
+          </button>
+        ) : (
+          <p className="mt-1 text-[0.65rem] leading-snug text-faint">Waits on: {task.waitsOn.join(", ")}</p>
+        )
       ) : null}
       {task.othersWait?.length ? (
-        <p className="mt-1 border-b border-accent pb-0.5 text-[0.65rem] leading-snug text-accent">
-          Others wait on this: {task.othersWait.join(", ")}
-        </p>
+        interactive ? (
+          <button
+            type="button"
+            aria-expanded={openDeps === "others"}
+            onClick={() => onToggleDeps("others")}
+            className="mt-1 block border-b border-accent pb-0.5 text-left text-[0.65rem] leading-snug text-accent"
+          >
+            Others wait on this{others.length ? ` · ${others.length}` : ""}: {task.othersWait.join(", ")}
+          </button>
+        ) : (
+          <p className="mt-1 border-b border-accent pb-0.5 text-[0.65rem] leading-snug text-accent">
+            Others wait on this: {task.othersWait.join(", ")}
+          </p>
+        )
       ) : null}
       {kind === "wait" ? null : task.critical ? (
         <p className="mt-1 font-mono text-[0.6rem] tracking-[-0.015rem] text-accent uppercase">Critical path</p>
@@ -62,31 +159,92 @@ function DayGrid() {
   );
 }
 
-function TimelineHeader() {
+function onCriticalPathToMilestone(task: ScheduleTask, day: number) {
+  return Boolean(task.critical) && task.start <= day;
+}
+
+function TimelineHeader({
+  activeDay,
+  onSelect,
+  allOpen,
+  noneOpen,
+  onExpandAll,
+  onCollapseAll,
+}: {
+  activeDay: number | null;
+  onSelect: (day: number) => void;
+  allOpen: boolean;
+  noneOpen: boolean;
+  onExpandAll: () => void;
+  onCollapseAll: () => void;
+}) {
   return (
     <div className={`mb-3 grid border-b border-line pb-3 ${rowCols}`}>
-      <div aria-hidden />
+      <div className="flex flex-wrap items-end gap-x-3 gap-y-1">
+        <button
+          type="button"
+          onClick={onExpandAll}
+          disabled={allOpen}
+          className="font-mono text-[0.6rem] tracking-[-0.015rem] text-muted uppercase hover:text-foreground disabled:pointer-events-none disabled:opacity-40"
+        >
+          Expand all
+        </button>
+        <button
+          type="button"
+          onClick={onCollapseAll}
+          disabled={noneOpen}
+          className="font-mono text-[0.6rem] tracking-[-0.015rem] text-muted uppercase hover:text-foreground disabled:pointer-events-none disabled:opacity-40"
+        >
+          Collapse all
+        </button>
+        {activeDay !== null ? (
+          <button
+            type="button"
+            onClick={() => onSelect(activeDay)}
+            className="font-mono text-[0.6rem] tracking-[-0.015rem] text-muted uppercase hover:text-foreground"
+          >
+            Clear filter
+          </button>
+        ) : null}
+      </div>
       <div className="relative min-w-0">
         <div className="relative h-8">
-          {scheduleMilestones.map((item) => (
-            <div
-              key={item.day}
-              className="absolute top-0 flex -translate-x-1/2 flex-col items-center"
-              style={{ left: `${((item.day + 0.5) / dayCount) * 100}%` }}
-            >
-              <span className="size-2 rotate-45 bg-accent" aria-hidden />
-              <span className="mt-1 whitespace-nowrap font-mono text-[0.55rem] tracking-[-0.015rem] text-accent uppercase">
-                day {item.day} {item.label}
-              </span>
-            </div>
-          ))}
+          {scheduleMilestones.map((item) => {
+            const on = activeDay === item.day;
+            return (
+              <button
+                key={item.day}
+                type="button"
+                aria-pressed={on}
+                onClick={() => onSelect(item.day)}
+                className="absolute top-0 flex -translate-x-1/2 flex-col items-center"
+                style={{ left: `${((item.day + 0.5) / dayCount) * 100}%` }}
+                title={`Isolate critical path through day ${item.day} ${item.label}`}
+              >
+                <span
+                  className={`size-2 rotate-45 ${on ? "bg-foreground" : "bg-accent"}`}
+                  aria-hidden
+                />
+                <span
+                  className={`mt-1 whitespace-nowrap font-mono text-[0.55rem] tracking-[-0.015rem] uppercase ${
+                    on ? "text-foreground underline" : "text-accent"
+                  }`}
+                >
+                  day {item.day} {item.label}
+                </span>
+              </button>
+            );
+          })}
         </div>
         <div
           className="relative mt-2 grid font-mono text-[0.55rem] tracking-[-0.015rem] text-muted uppercase"
           style={{ gridTemplateColumns: `repeat(${dayCount}, minmax(0, 1fr))` }}
         >
           {scheduleDays.map((day) => (
-            <span key={day} className="text-center">
+            <span
+              key={day}
+              className={`text-center ${activeDay !== null && day > activeDay ? "opacity-30" : ""}`}
+            >
               day {day}
             </span>
           ))}
@@ -96,27 +254,95 @@ function TimelineHeader() {
   );
 }
 
-function TaskRow({ task, kind }: { task: ScheduleTask; kind: ScheduleSection["kind"] }) {
+function TaskRow({
+  task,
+  kind,
+  nested = false,
+  focused = false,
+  onOpenTask,
+  infoOn = false,
+  onShowTip,
+  onHideTip,
+}: {
+  task: ScheduleTask;
+  kind: ScheduleSection["kind"];
+  nested?: boolean;
+  focused?: boolean;
+  onOpenTask?: (taskId: string) => void;
+  infoOn?: boolean;
+  onShowTip?: (event: ReactMouseEvent, taskId: string) => void;
+  onHideTip?: () => void;
+}) {
   const waiting = kind === "wait";
   const critical = Boolean(task.critical) && !waiting;
+  const [openDeps, setOpenDeps] = useState<"waits" | "others" | null>(null);
+  const deps =
+    openDeps === "waits" && task.waitsOn
+      ? resolveTasks(task.waitsOn)
+      : openDeps === "others" && task.othersWait
+        ? resolveTasks(task.othersWait)
+        : [];
+  const tipEnabled = Boolean(infoOn && onShowTip && scheduleBriefs[task.id] && !nested);
 
   return (
-    <div className={`grid gap-3 border-t border-line py-3 ${rowCols}`}>
-      <TaskMeta task={task} kind={kind} />
-      <div className="relative min-h-8 min-w-0 overflow-hidden">
-        <DayGrid />
-        <div
-          className={`absolute top-1/2 h-5 -translate-y-1/2 ${
-            waiting
-              ? "border border-dashed border-foreground/50 bg-transparent"
-              : critical
-                ? "border border-accent bg-accent"
-                : "border border-foreground/30 bg-[#d6d3d2]"
-          }`}
-          style={barStyle(task)}
-          title={`${task.id} · day ${task.start}–${task.end}`}
+    <div
+      data-task-id={nested ? undefined : task.id}
+      className={`${nested ? "border-t border-line/70" : "border-t border-line"} ${
+        focused ? "bg-accent/5 outline outline-1 outline-accent/40" : ""
+      }`}
+      onMouseEnter={tipEnabled ? (event) => onShowTip?.(event, task.id) : undefined}
+      onMouseMove={tipEnabled ? (event) => onShowTip?.(event, task.id) : undefined}
+      onMouseLeave={tipEnabled ? () => onHideTip?.() : undefined}
+      onClick={
+        tipEnabled
+          ? (event) => {
+              if (!window.matchMedia("(hover: none)").matches) return;
+              event.stopPropagation();
+              onShowTip?.(event, task.id);
+            }
+          : undefined
+      }
+    >
+      <div className={`grid gap-3 py-3 ${rowCols} ${nested ? "pl-4" : ""}`}>
+        <TaskMeta
+          task={task}
+          kind={kind}
+          openDeps={openDeps}
+          onToggleDeps={(next) => setOpenDeps((current) => (current === next ? null : next))}
+          interactive={!nested}
+          onOpenTask={nested ? onOpenTask : undefined}
         />
+        <div className="relative min-h-8 min-w-0 overflow-hidden">
+          <DayGrid />
+          <div
+            className={`absolute top-1/2 h-5 -translate-y-1/2 ${
+              waiting
+                ? "border border-dashed border-foreground/50 bg-transparent"
+                : critical
+                  ? "border border-accent bg-accent"
+                  : "border border-foreground/30 bg-[#d6d3d2]"
+            }`}
+            style={barStyle(task)}
+            title={`${task.id} · day ${task.start}–${task.end}`}
+          />
+        </div>
       </div>
+      {!nested && deps.length ? (
+        <div className="mb-2 border border-accent/30 bg-sunken/30">
+          <p className="border-b border-line px-4 py-2 font-mono text-[0.6rem] tracking-[-0.015rem] text-accent uppercase">
+            {openDeps === "others" ? "Tasks that wait on this" : "Tasks this waits on"} · {deps.length}
+          </p>
+          {deps.map((dep) => (
+            <TaskRow
+              key={`${task.id}-dep-${dep.id}`}
+              task={dep}
+              kind="own"
+              nested
+              onOpenTask={onOpenTask}
+            />
+          ))}
+        </div>
+      ) : null}
     </div>
   );
 }
@@ -125,11 +351,29 @@ function SectionBlock({
   section,
   open,
   onToggle,
+  focusTaskId,
+  onOpenTask,
+  milestoneDay,
+  infoOn,
+  onShowTip,
+  onHideTip,
 }: {
   section: ScheduleSection;
   open: boolean;
   onToggle: () => void;
+  focusTaskId: string | null;
+  onOpenTask: (taskId: string) => void;
+  milestoneDay: number | null;
+  infoOn: boolean;
+  onShowTip: (event: ReactMouseEvent, taskId: string) => void;
+  onHideTip: () => void;
 }) {
+  const tasks =
+    milestoneDay === null
+      ? section.tasks
+      : section.tasks.filter((task) => onCriticalPathToMilestone(task, milestoneDay));
+  if (!tasks.length) return null;
+
   return (
     <section className="mt-4 border-t border-line first:mt-0 first:border-t-0">
       <button
@@ -148,13 +392,22 @@ function SectionBlock({
         </span>
         {section.note ? <span className="text-xs text-faint">{section.note}</span> : null}
         <span className="ml-auto font-mono text-[0.6rem] tracking-[-0.015rem] text-muted uppercase">
-          {open ? "Hide" : "Show"} · {section.tasks.length}
+          {open ? "Hide" : "Show"} · {tasks.length}
         </span>
       </button>
       {open ? (
         <div className="pb-2">
-          {section.tasks.map((task) => (
-            <TaskRow key={`${section.id}-${task.id}-${task.title}`} task={task} kind={section.kind} />
+          {tasks.map((task) => (
+            <TaskRow
+              key={`${section.id}-${task.id}-${task.title}`}
+              task={task}
+              kind={section.kind}
+              focused={focusTaskId === task.id}
+              onOpenTask={onOpenTask}
+              infoOn={infoOn}
+              onShowTip={onShowTip}
+              onHideTip={onHideTip}
+            />
           ))}
         </div>
       ) : null}
@@ -163,16 +416,97 @@ function SectionBlock({
 }
 
 export function PilotSchedule() {
+  const sectionRef = useRef<HTMLElement>(null);
   const [boardId, setBoardId] = useState(scheduleBoards[0].id);
   const board = scheduleBoards.find((item) => item.id === boardId) ?? scheduleBoards[0];
-  const [openIds, setOpenIds] = useState<Set<string>>(
-    () => new Set(scheduleBoards[0].sections.map((section) => section.id)),
-  );
+  const [openIds, setOpenIds] = useState<Set<string>>(() => new Set());
+  const [focusTaskId, setFocusTaskId] = useState<string | null>(null);
+  const [milestoneDay, setMilestoneDay] = useState<number | null>(null);
+  const [infoOn, setInfoOn] = useState(false);
+  const [tip, setTip] = useState<{
+    title: string;
+    glance: string;
+    means: string;
+    built: string;
+    done: string;
+    watch: string;
+    x: number;
+    y: number;
+  } | null>(null);
+  const activeMilestone =
+    milestoneDay === null
+      ? null
+      : scheduleMilestones.find((item) => item.day === milestoneDay) ?? null;
+  const showInfo = infoOn && board.id === "overview";
+
+  function placeTip(event: { clientX: number; clientY: number }, taskId: string) {
+    const brief = scheduleBriefs[taskId];
+    const bounds = sectionRef.current?.getBoundingClientRect();
+    if (!brief || !bounds) return null;
+    const width = 320;
+    const height = 280;
+    let x = event.clientX - bounds.left + 14;
+    let y = event.clientY - bounds.top + 18;
+    if (x + width > bounds.width - 8) x = event.clientX - bounds.left - width - 10;
+    if (y + height > bounds.height - 8) y = event.clientY - bounds.top - height - 10;
+    return {
+      title: `${brief.id} ${brief.title}`,
+      glance: brief.glance,
+      means: brief.means,
+      built: brief.built,
+      done: brief.done,
+      watch: brief.watch,
+      x: Math.max(8, x),
+      y: Math.max(8, y),
+    };
+  }
+
+  function showTip(event: ReactMouseEvent, taskId: string) {
+    if (!showInfo) return;
+    const coarse = window.matchMedia("(hover: none)").matches;
+    if (coarse) {
+      const next = placeTip(event, taskId);
+      if (!next) return;
+      setTip((current) => (current?.title === next.title ? null : next));
+      return;
+    }
+    const next = placeTip(event, taskId);
+    if (next) setTip(next);
+  }
+
+  function hideTip() {
+    if (window.matchMedia("(hover: none)").matches) return;
+    setTip(null);
+  }
 
   function selectBoard(id: string) {
     setBoardId(id);
-    const next = scheduleBoards.find((item) => item.id === id) ?? scheduleBoards[0];
-    setOpenIds(new Set(next.sections.map((section) => section.id)));
+    setOpenIds(new Set());
+    setFocusTaskId(null);
+    setMilestoneDay(null);
+    setTip(null);
+  }
+
+  function selectMilestone(day: number) {
+    const nextDay = milestoneDay === day ? null : day;
+    setMilestoneDay(nextDay);
+    setFocusTaskId(null);
+    setTip(null);
+    if (nextDay === null) return;
+    const overview = scheduleBoards.find((item) => item.id === "overview") ?? scheduleBoards[0];
+    setBoardId(overview.id);
+    setOpenIds(new Set(overview.sections.map((section) => section.id)));
+  }
+
+  function openTask(taskId: string) {
+    const targetBoardId = boardByTaskId.get(taskId) ?? "overview";
+    const next = scheduleBoards.find((item) => item.id === targetBoardId) ?? scheduleBoards[0];
+    const section = next.sections.find((item) => item.tasks.some((task) => task.id === taskId));
+    setBoardId(targetBoardId);
+    setOpenIds(new Set(section ? [section.id] : next.sections.map((item) => item.id)));
+    setFocusTaskId(taskId);
+    setMilestoneDay(null);
+    setTip(null);
   }
 
   function toggleSection(id: string) {
@@ -184,17 +518,72 @@ export function PilotSchedule() {
     });
   }
 
-  return (
-    <section className="min-w-0 border border-line bg-surface px-4 py-8 lg:px-8 lg:py-10">
-      <p className="flex items-center gap-2 font-mono text-[0.75rem] tracking-[-0.015rem] text-accent uppercase">
-        <span className="size-1.5 bg-accent" aria-hidden />
-        Schedule
-      </p>
-      <h2 className="mt-5 text-2xl tracking-[-0.04em] lg:text-[1.75rem]">10-day pilot schedule</h2>
-      <p className="mt-4 max-w-3xl text-base leading-relaxed text-faint">
-        One plan across delivery, platform, and the three module teams. Orange marks the critical path.
-      </p>
+  function expandAll() {
+    setOpenIds(new Set(board.sections.map((section) => section.id)));
+  }
 
+  function collapseAll() {
+    setOpenIds(new Set());
+  }
+
+  const allOpen = board.sections.every((section) => openIds.has(section.id));
+  const noneOpen = board.sections.every((section) => !openIds.has(section.id));
+
+  useEffect(() => {
+    if (!focusTaskId) return;
+    const frame = window.requestAnimationFrame(() => {
+      const el = document.querySelector<HTMLElement>(`[data-task-id="${CSS.escape(focusTaskId)}"]`);
+      el?.scrollIntoView({ behavior: "smooth", block: "center" });
+    });
+    const timer = window.setTimeout(() => setFocusTaskId(null), 2400);
+    return () => {
+      window.cancelAnimationFrame(frame);
+      window.clearTimeout(timer);
+    };
+  }, [focusTaskId, boardId, openIds]);
+
+  return (
+    <section
+      ref={sectionRef}
+      className="relative min-w-0 border border-line bg-surface px-4 py-8 lg:px-8 lg:py-10"
+      onClick={() => {
+        if (window.matchMedia("(hover: none)").matches) setTip(null);
+      }}
+    >
+      <div className="flex min-h-4 flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-x-6">
+        <p className="flex items-center gap-2 font-mono text-[0.75rem] tracking-[-0.015rem] text-accent uppercase">
+          <span className="size-1.5 bg-accent" aria-hidden />
+          Schedule
+        </p>
+        {board.id === "overview" ? (
+          <button
+            type="button"
+            role="switch"
+            aria-checked={infoOn}
+            aria-label="Show hover details"
+            onClick={() => {
+              setInfoOn((value) => !value);
+              setTip(null);
+            }}
+            className="inline-flex h-4 items-center gap-2"
+          >
+            <span
+              className={`relative h-4 w-[34px] shrink-0 rounded-full border border-foreground ${
+                infoOn ? "bg-foreground" : "bg-[#f4f3f2]"
+              }`}
+            >
+              <span
+                className={`absolute top-1/2 size-2.5 -translate-y-1/2 rounded-full ${
+                  infoOn ? "right-[3px] bg-white" : "left-[3px] bg-foreground"
+                }`}
+              />
+            </span>
+            <span className="font-mono text-[11px] leading-none tracking-[-0.015rem] text-muted uppercase">
+              Info
+            </span>
+          </button>
+        ) : null}
+      </div>
       <div className="mt-8 flex flex-wrap gap-2" role="tablist" aria-label="Schedule board">
         {scheduleBoards.map((item) => {
           const on = item.id === board.id;
@@ -219,14 +608,32 @@ export function PilotSchedule() {
         <div className="min-w-[52rem]">
           <p className="font-mono text-[0.75rem] tracking-[-0.015rem] text-accent uppercase">{board.label}</p>
           <p className="mt-2 max-w-3xl text-sm leading-snug text-faint">{board.subtitle}</p>
+          {activeMilestone ? (
+            <p className="mt-3 font-mono text-[0.7rem] tracking-[-0.015rem] text-accent uppercase">
+              Critical path through day {activeMilestone.day} {activeMilestone.label}
+            </p>
+          ) : null}
           <div className="mt-6">
-            <TimelineHeader />
+            <TimelineHeader
+              activeDay={milestoneDay}
+              onSelect={selectMilestone}
+              allOpen={allOpen}
+              noneOpen={noneOpen}
+              onExpandAll={expandAll}
+              onCollapseAll={collapseAll}
+            />
             {board.sections.map((section) => (
               <SectionBlock
                 key={section.id}
                 section={section}
                 open={openIds.has(section.id)}
                 onToggle={() => toggleSection(section.id)}
+                focusTaskId={focusTaskId}
+                onOpenTask={openTask}
+                milestoneDay={milestoneDay}
+                infoOn={showInfo}
+                onShowTip={showTip}
+                onHideTip={hideTip}
               />
             ))}
           </div>
@@ -235,8 +642,27 @@ export function PilotSchedule() {
 
       <p className="mt-10 max-w-3xl text-xs leading-relaxed text-faint">
         Solid bars: this team&apos;s work. Dashed bars: other teams&apos; tasks this team waits on. Orange
-        bars: on the critical path. Orange underline under a task: who waits on it.
+        bars: on the critical path. Click a milestone to isolate the critical path through that day.
+        On Overview, turn on Info and hover a task for the full brief.
       </p>
+
+      {tip ? (
+        <div
+          role="tooltip"
+          className="pointer-events-none absolute z-20 w-80 border border-line bg-surface px-3 py-2.5 shadow-sm"
+          style={{ left: tip.x, top: tip.y }}
+        >
+          <p className="font-mono text-[0.7rem] tracking-[-0.01em] uppercase">{tip.title}</p>
+          <p className="mt-2 text-[0.7rem] leading-snug text-faint">{tip.glance}</p>
+          <p className="mt-2 text-sm leading-snug">{tip.means}</p>
+          <p className="mt-2 font-mono text-[0.6rem] tracking-[-0.015rem] text-muted uppercase">Built</p>
+          <p className="mt-1 text-[0.7rem] leading-snug text-faint">{tip.built}</p>
+          <p className="mt-2 font-mono text-[0.6rem] tracking-[-0.015rem] text-muted uppercase">Done when</p>
+          <p className="mt-1 text-[0.7rem] leading-snug text-faint">{tip.done}</p>
+          <p className="mt-2 font-mono text-[0.6rem] tracking-[-0.015rem] text-accent uppercase">Watch out</p>
+          <p className="mt-1 text-[0.7rem] leading-snug text-faint">{tip.watch}</p>
+        </div>
+      ) : null}
     </section>
   );
 }

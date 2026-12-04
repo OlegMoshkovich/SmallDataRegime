@@ -2,11 +2,13 @@
 
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { SummaryHosting } from "@/components/architecture-switch";
+import { PilotRepos } from "@/components/pilot-repos";
 import { PilotSchedule } from "@/components/pilot-schedule";
 import { PremisePanel } from "@/components/premise-panel";
 
 const views = [
-  { id: "setup", label: "Pilot setup" },
+  { id: "hosting", label: "Pilot setup" },
+  { id: "setup", label: "Repositories" },
   { id: "schedule", label: "Schedule" },
   { id: "machines", label: "Machines" },
 ] as const;
@@ -15,7 +17,7 @@ type View = (typeof views)[number]["id"];
 
 function viewFromParam(value: string | null): View {
   const match = views.find((item) => item.label.toLowerCase() === value);
-  return match?.id ?? "setup";
+  return match?.id ?? "hosting";
 }
 
 export function PilotSwitch() {
@@ -26,7 +28,7 @@ export function PilotSwitch() {
 
   function select(next: View) {
     const params = new URLSearchParams(searchParams.toString());
-    if (next === "setup") params.delete("view");
+    if (next === "hosting") params.delete("view");
     else params.set("view", views.find((item) => item.id === next)!.label.toLowerCase());
     const query = params.toString();
     router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false });
@@ -58,7 +60,8 @@ export function PilotSwitch() {
           })}
         </div>
       </div>
-      {view === "setup" ? <SummaryHosting /> : null}
+      {view === "hosting" ? <SummaryHosting /> : null}
+      {view === "setup" ? <PilotRepos /> : null}
       {view === "schedule" ? <PilotSchedule /> : null}
       {view === "machines" ? <PremisePanel /> : null}
     </div>

@@ -9,7 +9,6 @@ import { useDiagramDraw } from "@/components/diagram-draw";
 import { GatewayPanel } from "@/components/gateway-panel";
 import { GovernancePanel } from "@/components/governance-panel";
 import { ModelsPanel } from "@/components/models-panel";
-import { PremisePanel } from "@/components/premise-panel";
 import { SystemArchitecture } from "@/components/system-architecture";
 import { SystemPath } from "@/components/system-path";
 
@@ -19,9 +18,7 @@ const views = [
   { id: "models", label: "Models" },
   { id: "gateway", label: "Gateway" },
   { id: "governance", label: "Governance" },
-  { id: "premise", label: "Machines" },
   { id: "demo", label: "Demo" },
-  { id: "setup", label: "Pilot setup" },
   { id: "architecture", label: "Architecture" },
 ] as const;
 
@@ -697,7 +694,7 @@ function HostingMobile({
   );
 }
 
-function SummaryHosting() {
+export function SummaryHosting() {
   const frameX = 76;
   const frameW = 760;
   const frameCenter = frameX + frameW / 2;
@@ -1514,7 +1511,6 @@ export function ArchitectureSwitch() {
         </div>
       ) : null}
       {view === "agents" ? <AgentsPanel /> : null}
-      {view === "premise" ? <PremisePanel /> : null}
       {view === "models" ? <ModelsPanel /> : null}
       {view === "gateway" ? <GatewayPanel /> : null}
       {view === "governance" ? <GovernancePanel /> : null}
@@ -1523,7 +1519,6 @@ export function ArchitectureSwitch() {
           <TtsDemo label="Demo" />
         </div>
       ) : null}
-      {view === "setup" ? <SummaryHosting /> : null}
       {view === "architecture" ? <SystemArchitecture /> : null}
     </div>
   );

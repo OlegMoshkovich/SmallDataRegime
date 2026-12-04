@@ -69,9 +69,9 @@ function Bars({
   const ticks = [max, max / 2, 0];
 
   return (
-    <div className="flex h-full min-h-80 flex-col bg-ink p-5 text-paper">
-      <p className="text-lg tracking-[-0.03em]">{title}</p>
-      <div className="mt-4 flex min-h-0 flex-1 gap-3 pt-6">
+    <div className="flex h-full min-h-0 flex-col bg-ink p-4 text-paper">
+      <p className="text-base tracking-[-0.03em]">{title}</p>
+      <div className="mt-3 flex min-h-0 flex-1 gap-3 pt-5">
         <div className="relative w-8 shrink-0">
           {ticks.map((tick, index) => (
             <span
@@ -83,7 +83,7 @@ function Bars({
             </span>
           ))}
         </div>
-        <div className="relative min-h-56 flex-1">
+        <div className="relative min-h-0 flex-1">
           {ticks.map((tick, index) => (
             <div
               key={tick}
@@ -107,7 +107,7 @@ function Bars({
           </div>
         </div>
       </div>
-      <div className="mt-3 grid grid-cols-3 pr-3 pl-11 text-center font-mono text-[0.65rem] tracking-[-0.02em] text-white/70 uppercase">
+      <div className="mt-2 grid grid-cols-3 pr-3 pl-11 text-center font-mono text-[0.65rem] tracking-[-0.02em] text-white/70 uppercase">
         {rows.map((row) => (
           <span key={row.name}>{row.name}</span>
         ))}
@@ -130,19 +130,20 @@ export function Evaluation() {
   const selected = task === null ? null : taskResults[task];
 
   return (
-    <section id="evaluation" className="mx-auto w-full max-w-[1440px] px-4 py-16 lg:px-9 lg:py-24">
+    <section id="evaluation" className="mx-auto flex w-full max-w-[1440px] flex-col px-4 py-10 lg:h-[calc(100dvh-72px)] lg:px-9 lg:py-8">
       <p className="font-mono text-[0.75rem] tracking-[-0.015rem] text-accent uppercase">
-        Sample evaluation results
+        Evaluation results
       </p>
-      <h2 className="mt-4 text-[2rem] leading-[1.08] tracking-[-0.04em] lg:text-[2.75rem]">
-        Our Agents outperform today&apos;s leading AI models on expert reasoning tasks at a fraction of the cost.
+      <h2 className="mt-3 text-[1.75rem] leading-[1.08] tracking-[-0.04em] lg:text-[2.25rem]">
+        Our Agents outperform today&apos;s leading AI models{" "}
+        <span className="lg:block">on expert reasoning tasks at a fraction of the cost.</span>
       </h2>
-      <p className="mt-4 text-sm leading-snug lg:text-base">
+      <p className="mt-3 text-sm leading-snug lg:text-base">
         <span className="text-accent">Corporate M&amp;A Agent</span> against Claude and ChatGPT in
         the Harvey Labs Benchmark
       </p>
 
-      <div className="mt-10 grid items-stretch gap-4 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,0.8fr)_minmax(0,1.6fr)]">
+      <div className="mt-6 grid min-h-0 flex-1 items-stretch gap-3 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,0.8fr)_minmax(0,1.6fr)] lg:max-h-[min(420px,52vh)]">
         <Bars title="Performance score" rows={scoreBars} max={100} format={(value) => String(value)} />
         <Bars
           title="Cost, USD"
@@ -153,11 +154,11 @@ export function Evaluation() {
           }
         />
 
-        <div className="flex h-full flex-col bg-ink p-5 text-paper">
-          <p className="text-lg tracking-[-0.03em]">Agent cost vs performance by task</p>
-          <div className="mt-4 grid min-h-0 flex-1 gap-6 lg:grid-cols-[minmax(0,1fr)_11rem]">
+        <div className="flex h-full min-h-0 flex-col bg-ink p-4 text-paper">
+          <p className="text-base tracking-[-0.03em]">Agent cost vs performance by task</p>
+          <div className="mt-3 grid min-h-0 flex-1 gap-4 lg:grid-cols-[minmax(0,1fr)_10.5rem]">
             <div
-              className="flex h-full min-h-56 flex-col pt-6"
+              className="flex h-full min-h-40 flex-col pt-5 lg:min-h-0"
               role="img"
               aria-label="AIR Agent scores 97.9 percent at $1.93. Codex plus GPT 6 Astra scores 92.43 percent at $6.67. Claude plus Fable 5.1 scores 93.8 percent at $6.62. DeepSeek scores 88.2 percent at $0.35."
             >
@@ -229,8 +230,8 @@ export function Evaluation() {
               </div>
             </div>
 
-            <div className="grid h-full min-h-0 content-start items-start gap-x-6 gap-y-5 grid-cols-2 lg:flex lg:flex-col">
-              <ul className="grid min-w-0 gap-3 text-xs">
+            <div className="grid h-full min-h-0 content-start items-start gap-x-4 gap-y-3 grid-cols-2 lg:flex lg:flex-col">
+              <ul className="grid min-w-0 gap-2 text-xs">
                 {points.map((point) => {
                   const reading =
                     selected && point.kind !== "deepseek" ? selected[point.kind] : point;
@@ -258,11 +259,11 @@ export function Evaluation() {
                   );
                 })}
               </ul>
-              <div className="flex min-h-0 min-w-0 flex-col lg:flex-1">
+              <div className="flex min-h-0 min-w-0 flex-col lg:flex-1 lg:overflow-hidden">
                 <p className="font-mono text-[0.65rem] tracking-[-0.02em] text-white/55 uppercase">
                   Task key
                 </p>
-                <ol className="mt-2 grid max-h-32 min-h-0 gap-1 overflow-y-auto pr-2 text-xs [scrollbar-color:rgba(255,255,255,0.35)_transparent] [scrollbar-width:thin] lg:max-h-none lg:flex-1">
+                <ol className="mt-1.5 grid max-h-28 min-h-0 gap-0.5 overflow-y-auto pr-2 text-xs [scrollbar-color:rgba(255,255,255,0.35)_transparent] [scrollbar-width:thin] lg:max-h-none lg:flex-1">
                   {tasks.map((name, index) => (
                     <li key={name}>
                       <button

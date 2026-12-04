@@ -1,0 +1,66 @@
+"use client";
+
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { SummaryHosting } from "@/components/architecture-switch";
+import { PilotSchedule } from "@/components/pilot-schedule";
+import { PremisePanel } from "@/components/premise-panel";
+
+const views = [
+  { id: "setup", label: "Pilot setup" },
+  { id: "schedule", label: "Schedule" },
+  { id: "machines", label: "Machines" },
+] as const;
+
+type View = (typeof views)[number]["id"];
+
+function viewFromParam(value: string | null): View {
+  const match = views.find((item) => item.label.toLowerCase() === value);
+  return match?.id ?? "setup";
+}
+
+export function PilotSwitch() {
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const view = viewFromParam(searchParams.get("view"));
+
+  function select(next: View) {
+    const params = new URLSearchParams(searchParams.toString());
+    if (next === "setup") params.delete("view");
+    else params.set("view", views.find((item) => item.id === next)!.label.toLowerCase());
+    const query = params.toString();
+    router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false });
+  }
+
+  return (
+    <div className="min-w-0">
+      <div className="mb-4 flex flex-wrap items-center gap-4">
+        <div
+          className="ml-auto flex w-fit max-w-full flex-wrap justify-end gap-2 lg:gap-0 lg:border lg:border-line"
+          role="group"
+          aria-label="View"
+        >
+          {views.map((item, index) => {
+            const selected = view === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                aria-pressed={selected}
+                onClick={() => select(item.id)}
+                className={`h-[31px] px-3.5 font-mono text-[0.75rem] tracking-[-0.015rem] uppercase max-lg:border max-lg:border-line ${
+                  index > 0 ? "lg:border-l lg:border-line" : ""
+                } ${selected ? "bg-foreground text-background" : "bg-surface text-muted"}`}
+              >
+                {item.label}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+      {view === "setup" ? <SummaryHosting /> : null}
+      {view === "schedule" ? <PilotSchedule /> : null}
+      {view === "machines" ? <PremisePanel /> : null}
+    </div>
+  );
+}

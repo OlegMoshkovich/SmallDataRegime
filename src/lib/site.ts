@@ -16,7 +16,6 @@ export const nav = [
       { href: "/architecture?view=gateway", label: "Gateway" },
       { href: "/architecture?view=agents", label: "Agents" },
       { href: "/architecture?view=models", label: "Models" },
-      { href: "/architecture?view=pilot%20setup", label: "Setup" },
       { href: "/architecture?view=architecture", label: "Architecture" },
     ],
   },
@@ -28,6 +27,15 @@ export const nav = [
       { href: "/documents?view=setup", label: "Documents" },
       { href: "/coder?view=setup", label: "Coding" },
       { href: "/inference?view=setup", label: "Inference" },
+    ],
+  },
+  {
+    href: "/pilot",
+    label: "Pilot",
+    items: [
+      { href: "/pilot", label: "Setup" },
+      { href: "/pilot?view=schedule", label: "Schedule" },
+      { href: "/pilot?view=machines", label: "Machines" },
     ],
   },
 ] as const;

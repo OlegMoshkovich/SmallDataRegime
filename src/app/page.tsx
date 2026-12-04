@@ -58,11 +58,13 @@ export default function HomePage() {
         </ol>
       </section>
 
-      <ResearchRecord />
-
-      <Factory />
+      <div className="hidden">
+        <ResearchRecord />
+      </div>
 
       <Evaluation />
+
+      <Factory />
     </>
   );
 }

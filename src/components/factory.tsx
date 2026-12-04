@@ -48,7 +48,7 @@ export function Factory() {
   return (
     <section id="factory" className="mx-auto w-full max-w-[1440px] px-4 py-16 lg:px-9 lg:py-24">
       <p className="font-mono text-[0.75rem] tracking-[-0.015rem] text-accent uppercase">
-        Proprietory methods : Recursive self-improvement
+        Proprietory self improving methods
       </p>
 
       <div className="mt-5 border border-line bg-sunken px-5 py-6 lg:px-8">

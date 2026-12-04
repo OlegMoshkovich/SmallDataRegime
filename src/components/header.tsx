@@ -318,8 +318,8 @@ export function Header() {
       </div>
       {!bare && open ? (
         <div className="fixed inset-0 z-40 bg-background lg:hidden">
-          <div className="flex h-full flex-col px-4 pt-24 pb-6">
-            <ul className="flex flex-1 flex-col gap-1 overflow-auto">
+          <div className="flex h-full flex-col px-4 pt-20 pb-4">
+            <ul className="flex flex-1 flex-col gap-0 overflow-auto">
               {nav.map((item) => {
                 const items = itemsOf(item);
                 if (!items) {
@@ -329,7 +329,7 @@ export function Header() {
                       <Link
                         href={item.href}
                         aria-current={on ? "page" : undefined}
-                        className={`block py-3 text-lg ${on ? "text-foreground underline underline-offset-4" : "text-faint"}`}
+                        className={`block py-1.5 text-base ${on ? "text-foreground underline underline-offset-4" : "text-faint"}`}
                         onClick={() => setOpen(false)}
                       >
                         {item.label}
@@ -338,15 +338,15 @@ export function Header() {
                   );
                 }
                 return (
-                  <li key={item.label}>
-                    <p className="pt-3 pb-1 text-lg text-foreground">{item.label}</p>
+                  <li key={item.label} className="pt-2 first:pt-0">
+                    <p className="pb-0.5 text-base leading-snug text-foreground">{item.label}</p>
                     <ul>
                       {items.map((child) => {
                         const childOn = current(child.href);
                         if (quiet(child)) {
                           return (
                             <li key={child.href}>
-                              <span className="block cursor-default py-2 pl-4 text-lg text-muted" aria-disabled="true">
+                              <span className="block cursor-default py-1 pl-3 text-base leading-snug text-muted" aria-disabled="true">
                                 {child.label}
                               </span>
                             </li>
@@ -357,7 +357,7 @@ export function Header() {
                             <Link
                               href={child.href}
                               aria-current={childOn ? "page" : undefined}
-                              className={`block py-2 pl-4 text-lg ${childOn ? "text-foreground underline underline-offset-4" : "text-faint"}`}
+                              className={`block py-1 pl-3 text-base leading-snug ${childOn ? "text-foreground underline underline-offset-4" : "text-faint"}`}
                               onClick={() => setOpen(false)}
                             >
                               {child.label}
@@ -370,7 +370,7 @@ export function Header() {
                 );
               })}
             </ul>
-            <div className="flex flex-col gap-2">
+            <div className="mt-3 flex flex-col gap-2">
               <button
                 type="button"
                 aria-expanded={settings}

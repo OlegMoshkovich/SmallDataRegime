@@ -217,72 +217,172 @@ function StepCell({
   step,
   shared = false,
   dimmed = false,
+  selected = false,
+  onSelect,
 }: {
   step: FlowStep;
   shared?: boolean;
   dimmed?: boolean;
+  selected?: boolean;
+  onSelect?: () => void;
 }) {
   return (
-    <div
-      className={`flex h-full min-w-0 w-full items-start gap-2.5 border border-line bg-surface px-3 py-3 transition-opacity ${
-        dimmed ? "opacity-30" : "opacity-100"
-      }`}
+    <button
+      type="button"
+      aria-pressed={selected}
+      onClick={(event) => {
+        event.stopPropagation();
+        onSelect?.();
+      }}
+      className={`flex h-full min-w-0 w-full items-start gap-2.5 border bg-surface px-3 py-3 text-left transition-opacity hover:bg-sunken/50 ${
+        selected ? "border-foreground outline outline-1 outline-foreground/40" : "border-line"
+      } ${dimmed ? "opacity-30" : "opacity-100"}`}
     >
       <FlowIcon kind={step.icon} />
       <div className="min-w-0">
         <p
           className={`break-words font-mono text-[0.65rem] leading-snug tracking-[-0.015rem] uppercase ${
-            shared ? "text-accent" : "text-foreground"
+            selected ? "text-foreground underline" : shared ? "text-accent" : "text-foreground"
           }`}
         >
           {step.title}
         </p>
         <p className="mt-1 break-words text-[0.7rem] leading-snug text-faint">{step.detail}</p>
       </div>
-    </div>
+    </button>
   );
 }
 
-export function PilotFlows() {
-  const [activeStage, setActiveStage] = useState<(typeof stages)[number]["id"] | null>(null);
+function keyStage(id: string) {
+  return `stage:${id}`;
+}
+function keyTrack(id: string) {
+  return `track:${id}`;
+}
+function keyStep(trackId: string, title: string) {
+  return `step:${trackId}:${title}`;
+}
+function keyCore(title: string) {
+  return `core:${title}`;
+}
+const KEY_CORE_ROW = "core-row";
 
-  function selectStage(id: (typeof stages)[number]["id"]) {
-    setActiveStage((current) => (current === id ? null : id));
+export function PilotFlows() {
+  const [selected, setSelected] = useState<string[]>([]);
+
+  function toggle(id: string) {
+    setSelected((current) =>
+      current.includes(id) ? current.filter((item) => item !== id) : [...current, id],
+    );
+  }
+
+  function clear() {
+    setSelected([]);
+  }
+
+  const hasSelection = selected.length > 0;
+  const selectedStages = new Set(
+    selected.filter((id) => id.startsWith("stage:")).map((id) => id.slice("stage:".length)),
+  );
+  const selectedTracks = new Set(
+    selected.filter((id) => id.startsWith("track:")).map((id) => id.slice("track:".length)),
+  );
+  const coreFromStages = new Set(
+    [...selectedStages].flatMap((stageId) => {
+      const mapped = stageCoreMap[stageId as (typeof stages)[number]["id"]];
+      return mapped ?? [];
+    }),
+  );
+
+  function isOn(id: string) {
+    return selected.includes(id);
+  }
+
+  function stageBright(stageId: string) {
+    if (!hasSelection) return true;
+    if (selectedStages.has(stageId)) return true;
+    const stageIndex = stages.findIndex((stage) => stage.id === stageId);
+    if (
+      stageIndex >= 0 &&
+      journeyTracks.some((track) => {
+        const step = track.steps[stageIndex];
+        return step ? isOn(keyStep(track.id, step.title)) : false;
+      })
+    ) {
+      return true;
+    }
+    for (const id of selected) {
+      if (!id.startsWith("core:")) continue;
+      const title = id.slice("core:".length);
+      if (stageCoreMap[stageId as (typeof stages)[number]["id"]]?.includes(title)) return true;
+    }
+    return false;
+  }
+
+  function trackBright(trackId: string) {
+    if (!hasSelection) return true;
+    if (selectedTracks.has(trackId)) return true;
+    return selected.some((id) => id.startsWith(`step:${trackId}:`));
+  }
+
+  function stepBright(trackId: string, title: string, stageId: string) {
+    if (!hasSelection) return true;
+    if (isOn(keyStep(trackId, title))) return true;
+    if (selectedTracks.has(trackId)) return true;
+    if (selectedStages.has(stageId)) return true;
+    return false;
+  }
+
+  function coreBright(title: string) {
+    if (!hasSelection) return true;
+    if (isOn(keyCore(title))) return true;
+    if (isOn(KEY_CORE_ROW)) return true;
+    if (coreFromStages.has(title)) return true;
+    return false;
+  }
+
+  function coreRowBright() {
+    if (!hasSelection) return true;
+    if (isOn(KEY_CORE_ROW)) return true;
+    if (selected.some((id) => id.startsWith("core:"))) return true;
+    if (selectedStages.size > 0) return true;
+    return false;
   }
 
   return (
     <section className="min-w-0 border border-line bg-surface px-4 py-8 lg:px-8 lg:py-10">
-      <p className="flex items-center gap-2 font-mono text-[0.75rem] tracking-[-0.015rem] text-accent uppercase">
-        <span className="size-1.5 bg-accent" aria-hidden />
-        Flow
-      </p>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <p className="flex items-center gap-2 font-mono text-[0.75rem] tracking-[-0.015rem] text-accent uppercase">
+          <span className="size-1.5 bg-accent" aria-hidden />
+          Flows
+        </p>
+        {hasSelection ? (
+          <button
+            type="button"
+            onClick={clear}
+            className="font-mono text-[0.6rem] tracking-[-0.015rem] text-muted uppercase hover:text-foreground"
+          >
+            Clear
+          </button>
+        ) : null}
+      </div>
 
       <div className="mt-10 overflow-x-auto">
         <div className="min-w-[58rem]">
           <div className="grid grid-cols-[10.5rem_repeat(6,minmax(0,1fr))] gap-x-3 gap-y-2 border-b border-line pb-4">
-            <div className="flex items-end">
-              {activeStage !== null ? (
-                <button
-                  type="button"
-                  onClick={() => setActiveStage(null)}
-                  className="font-mono text-[0.6rem] tracking-[-0.015rem] text-muted uppercase hover:text-foreground"
-                >
-                  Clear
-                </button>
-              ) : null}
-            </div>
+            <div />
             {stages.map((stage) => {
-              const on = activeStage === stage.id;
-              const dimmed = activeStage !== null && !on;
+              const on = isOn(keyStage(stage.id));
+              const bright = stageBright(stage.id);
               return (
                 <button
                   key={stage.id}
                   type="button"
                   aria-pressed={on}
-                  onClick={() => selectStage(stage.id)}
-                  className={`min-w-0 px-1 text-left transition-opacity ${
-                    dimmed ? "opacity-30" : "opacity-100"
-                  }`}
+                  onClick={() => toggle(keyStage(stage.id))}
+                  className={`min-w-0 rounded-sm px-1 text-left transition-opacity hover:bg-sunken/50 ${
+                    bright ? "opacity-100" : "opacity-30"
+                  } ${on ? "outline outline-1 outline-foreground/40" : ""}`}
                 >
                   <p
                     className={`font-mono text-[0.7rem] tracking-[-0.015rem] uppercase ${
@@ -298,53 +398,83 @@ export function PilotFlows() {
           </div>
 
           <div className="mt-2 flex flex-col gap-5">
-            {journeyTracks.map((track) => (
-              <div key={track.id}>
-                <div className="grid grid-cols-[10.5rem_repeat(6,minmax(0,1fr))] items-stretch gap-x-3">
-                  <div className="flex flex-col justify-center pr-2">
-                    <p className="font-mono text-[0.75rem] tracking-[-0.015rem] text-accent uppercase">
-                      {track.label}
-                    </p>
-                    <p className="mt-1 text-[0.7rem] leading-snug text-faint">{track.audience}</p>
+            {journeyTracks.map((track) => {
+              const trackOn = isOn(keyTrack(track.id));
+              const bright = trackBright(track.id);
+              return (
+                <div key={track.id}>
+                  <div className="grid grid-cols-[10.5rem_repeat(6,minmax(0,1fr))] items-stretch gap-x-3">
+                    <button
+                      type="button"
+                      aria-pressed={trackOn}
+                      onClick={() => toggle(keyTrack(track.id))}
+                      className={`flex flex-col justify-center rounded-sm pr-2 text-left transition-opacity hover:bg-sunken/50 ${
+                        bright ? "opacity-100" : "opacity-30"
+                      } ${trackOn ? "outline outline-1 outline-foreground/40" : ""}`}
+                    >
+                      <p
+                        className={`font-mono text-[0.75rem] tracking-[-0.015rem] uppercase ${
+                          trackOn ? "text-foreground underline" : "text-accent"
+                        }`}
+                      >
+                        {track.label}
+                      </p>
+                      <p className="mt-1 text-[0.7rem] leading-snug text-faint">{track.audience}</p>
+                    </button>
+                    {track.steps.map((step, index) => {
+                      const stageId = stages[index]!.id;
+                      const id = keyStep(track.id, step.title);
+                      const on = isOn(id);
+                      return (
+                        <StepCell
+                          key={id}
+                          step={step}
+                          selected={on}
+                          dimmed={!stepBright(track.id, step.title, stageId)}
+                          onSelect={() => toggle(id)}
+                        />
+                      );
+                    })}
                   </div>
-                  {track.steps.map((step, index) => {
-                    const stageId = stages[index]?.id;
-                    const dimmed = activeStage !== null && stageId !== activeStage;
-                    return (
-                      <StepCell
-                        key={`${track.id}-${step.title}`}
-                        step={step}
-                        dimmed={dimmed}
-                      />
-                    );
-                  })}
+                  <div
+                    className="mt-3 ml-[10.5rem] border-t border-dashed border-line-strong"
+                    aria-hidden
+                  />
                 </div>
-                <div
-                  className="mt-3 ml-[10.5rem] border-t border-dashed border-line-strong"
-                  aria-hidden
-                />
-              </div>
-            ))}
+              );
+            })}
 
             <div>
               <div className="grid grid-cols-[10.5rem_minmax(0,1fr)] items-stretch gap-x-3">
-                <div className="flex flex-col justify-center pr-2">
-                  <p className="font-mono text-[0.75rem] tracking-[-0.015rem] text-accent uppercase">
+                <button
+                  type="button"
+                  aria-pressed={isOn(KEY_CORE_ROW)}
+                  onClick={() => toggle(KEY_CORE_ROW)}
+                  className={`flex flex-col justify-center rounded-sm pr-2 text-left transition-opacity hover:bg-sunken/50 ${
+                    coreRowBright() ? "opacity-100" : "opacity-30"
+                  } ${isOn(KEY_CORE_ROW) ? "outline outline-1 outline-foreground/40" : ""}`}
+                >
+                  <p
+                    className={`font-mono text-[0.75rem] tracking-[-0.015rem] uppercase ${
+                      isOn(KEY_CORE_ROW) ? "text-foreground underline" : "text-accent"
+                    }`}
+                  >
                     Shared core
                   </p>
                   <p className="mt-1 text-[0.7rem] leading-snug text-faint">used by every journey</p>
-                </div>
+                </button>
                 <div className="grid grid-cols-7 items-stretch gap-x-3">
                   {coreSteps.map((step) => {
-                    const dimmed =
-                      activeStage !== null &&
-                      !stageCoreMap[activeStage].includes(step.title);
+                    const id = keyCore(step.title);
+                    const on = isOn(id);
                     return (
                       <StepCell
-                        key={`core-${step.title}`}
+                        key={id}
                         step={step}
                         shared
-                        dimmed={dimmed}
+                        selected={on}
+                        dimmed={!coreBright(step.title)}
+                        onSelect={() => toggle(id)}
                       />
                     );
                   })}
@@ -354,11 +484,6 @@ export function PilotFlows() {
           </div>
         </div>
       </div>
-
-      <p className="mt-8 max-w-3xl text-xs leading-relaxed text-faint">
-        Orange on the shared core marks control: access, gateway, runtime, proxy, guard, audit and
-        budgets. Every journey above runs through that path.
-      </p>
     </section>
   );
 }

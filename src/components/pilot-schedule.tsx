@@ -641,12 +641,6 @@ export function PilotSchedule() {
         </div>
       </div>
 
-      <p className="mt-10 max-w-3xl text-xs leading-relaxed text-faint">
-        Solid bars: this team&apos;s work. Dashed bars: other teams&apos; tasks this team waits on. Orange
-        bars: on the critical path. Click a milestone to isolate the critical path through that day.
-        On Overview, turn on Info and hover a task for the full brief.
-      </p>
-
       {tip ? (
         <div
           role="tooltip"

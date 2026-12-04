@@ -10,7 +10,7 @@ import { PilotSchedule } from "@/components/pilot-schedule";
 import { PremisePanel } from "@/components/premise-panel";
 
 const views = [
-  { id: "flows", label: "Flow" },
+  { id: "flows", label: "Flows" },
   { id: "setup", label: "Repositories" },
   { id: "schedule", label: "Schedule" },
   { id: "hosting", label: "Setup" },
@@ -19,7 +19,7 @@ const views = [
 type View = (typeof views)[number]["id"];
 
 function viewFromParam(value: string | null): View {
-  if (value === "user flows") return "flows";
+  if (value === "user flows" || value === "flow") return "flows";
   const match = views.find((item) => item.label.toLowerCase() === value);
   return match?.id ?? "hosting";
 }

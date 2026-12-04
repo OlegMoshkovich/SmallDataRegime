@@ -22,7 +22,7 @@ export const nav = [
   },
   {
     href: "/data-ecosystem",
-    label: "Platform",
+    label: "System",
     items: [
       { href: "/data-ecosystem?view=setup", label: "Data" },
       { href: "/documents?view=setup", label: "Documents" },

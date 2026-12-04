@@ -724,7 +724,7 @@ const samples: { label: string; query: string; route: Route }[] = [
         "Payments data is answered inside the gateway. Analytics asks in the chat. MCP reads the figures. The model proxy calls Qwen and does not open the egress proxy. Postgres logs the refused share. The partner is not given a path out.",
       setup: {
         overview:
-          "**Payments analytics** asks inside the bank. An **outside partner** is not given a path out. The gateway refuses the egress because the figures stay on the enterprise's machines.",
+          "**Payments analytics** asks inside the enterprise. An **outside partner** is not given a path out. The gateway refuses the egress because the figures stay on the enterprise's machines.",
         time:
           "The internal answer comes back in a few seconds. The partner grant is not written. There is no copy to wait for.",
         departments:

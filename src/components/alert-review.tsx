@@ -25,7 +25,7 @@ const steps = [
   },
   {
     title: "4. Pull the transactions",
-    body: "Plain code, no model. An MCP connector reads 90 days of the customer's transactions from the core banking database, read-only and with the caller's permissions.",
+    body: "Plain code, no model. An MCP connector reads 90 days of the customer's transactions from the enterprise core database, read-only and with the caller's permissions.",
     on: ["agc", "s2", "lc", "tc"],
   },
   {
@@ -35,12 +35,12 @@ const steps = [
   },
   {
     title: "6. Find the policy and past cases",
-    body: "BGE-M3 and the reranker search the bank's AML policy in SharePoint and past closed cases stored in Postgres. They surface the structuring clause and two similar cases, one of which ended in a SAR.",
+    body: "BGE-M3 and the reranker search the enterprise's AML policy in SharePoint and past closed cases stored in Postgres. They surface the structuring clause and two similar cases, one of which ended in a SAR.",
     on: ["agc", "s4", "ls", "ts", "ap", "px", "pg", "gpu", "mb", "mr", "pgs"],
   },
   {
     title: "7. Screen against sanctions",
-    body: "The only call that leaves the bank. The name, date of birth, and the wire's beneficiary go to the approved sanctions screening service, through the bank's egress proxy. No transaction data goes with them.",
+    body: "The only call that leaves the enterprise. The name, date of birth, and the wire's beneficiary go to the approved sanctions screening service, through the enterprise's egress proxy. No transaction data goes with them.",
     on: ["agc", "s5", "lx", "tx"],
   },
   {
@@ -55,7 +55,7 @@ const steps = [
   },
   {
     title: "10. Everything is logged",
-    body: "The run, every tool call, both model versions, the policy version, and the analyst's decision go to the encrypted audit log in Postgres. Traces go to the bank's monitoring, and the token budget is settled in Redis.",
+    body: "The run, every tool call, both model versions, the policy version, and the analyst's decision go to the encrypted audit log in Postgres. Traces go to the enterprise's monitoring, and the token budget is settled in Redis.",
     on: ["gw", "g4", "pgs", "rds", "otl"],
   },
 ] as const;
@@ -244,7 +244,7 @@ export function AlertReview() {
         </div>
         <div className="mt-3 grid gap-2">
           <AgentStep quiet={quiet} lit={lit("s1")} label="1. Read the alert, plan" />
-          <AgentStep quiet={quiet} lit={lit("s2")} label="2. Pull 90 days of transactions" linkLit={lit("lc")} tool="Core banking DB" toolLit={lit("tc")} />
+          <AgentStep quiet={quiet} lit={lit("s2")} label="2. Pull 90 days of transactions" linkLit={lit("lc")} tool="Enterprise core DB" toolLit={lit("tc")} />
           <AgentStep quiet={quiet} lit={lit("s3")} label="3. Check customer profile" linkLit={lit("lk")} tool="KYC profile" toolLit={lit("tk")} />
           <AgentStep quiet={quiet} lit={lit("s4")} label="4. Find policy and past cases" linkLit={lit("ls")} tool="SharePoint + past cases" toolLit={lit("ts")} />
           <AgentStep quiet={quiet} lit={lit("s5")} label="5. Screen against sanctions" linkLit={lit("lx")} tool="Sanctions API, via egress" toolLit={lit("tx")} dashed />

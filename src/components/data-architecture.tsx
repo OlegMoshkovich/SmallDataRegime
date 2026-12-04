@@ -12,7 +12,7 @@ const nodes = {
     detail: "databases, SaaS",
     more: "apps and files",
     info: "Databases, SaaS apps, and files stay where they are. Ingestion reads them into Delta.",
-    example: "A core banking table and a nightly file drop both go through ingestion. The files stay in the source.",
+    example: "An enterprise core table and a nightly file drop both go through ingestion. The files stay in the source.",
   },
   ingestion: {
     label: "INGESTION",

@@ -5,12 +5,12 @@ import { useEffect, useState, type ReactNode } from "react";
 const steps = [
   {
     title: "The whole system",
-    body: "A coding agent is a loop running on the developer's machine. It sends the conversation to the model, and the model answers with either text or a tool call. The loop runs the tool in the project and sends back the result. Press Next to follow one banking feature. The repository is a made-up example: Postgres with Flyway migrations, a Spring Boot payments service, and a React mobile web app.",
+    body: "A coding agent is a loop running on the developer's machine. It sends the conversation to the model, and the model answers with either text or a tool call. The loop runs the tool in the project and sends back the result. Press Next to follow one enterprise feature. The repository is a made-up example: Postgres with Flyway migrations, a Spring Boot payments service, and a React mobile web app.",
     on: null,
   },
   {
     title: "1. The developer asks",
-    body: "\"Let customers set their own daily limit for outgoing transfers, up to the bank's maximum. Lowering it applies at once. Raising it needs an SMS code. Block any transfer that would go over the limit.\" The prompt also includes AGENTS.md, which says amounts are stored as whole kuruş (never floats), days follow Istanbul time, and every limit change must be audited.",
+    body: "\"Let customers set their own daily limit for outgoing transfers, up to the enterprise's maximum. Lowering it applies at once. Raising it needs an SMS code. Block any transfer that would go over the limit.\" The prompt also includes AGENTS.md, which says amounts are stored as whole kuruş (never floats), days follow Istanbul time, and every limit change must be audited.",
     on: ["you", "ay", "loop", "ctx"],
   },
   {
@@ -35,7 +35,7 @@ const steps = [
   },
   {
     title: "6. Frontend, by a subagent",
-    body: "To keep the main context small, a subagent with its own fresh context builds the UI: a limit screen with the bank's maximum shown, the SMS code step when raising, and a clear message on the transfer screen (\"This transfer would exceed your daily limit of 50,000 TL\"). It sends back only a short summary.",
+    body: "To keep the main context small, a subagent with its own fresh context builds the UI: a limit screen with the enterprise's maximum shown, the SMS code step when raising, and a clear message on the transfer screen (\"This transfer would exceed your daily limit of 50,000 TL\"). It sends back only a short summary.",
     on: ["loop", "at", "tools", "tA", "tR", "tE", "ar", "repo", "rF"],
   },
   {
@@ -50,7 +50,7 @@ const steps = [
   },
   {
     title: "9. Review and commit",
-    body: "The agent summarizes the change across all three layers, the edge cases it tested, and the audit trail it added. The developer reviews the diff and, with their OK, it creates a branch and commits. The pull request then goes through the bank's normal code review and release process. In the bank's own setup, the model call would go to the on-premise LLM proxy, so no code leaves the bank.",
+    body: "The agent summarizes the change across all three layers, the edge cases it tested, and the audit trail it added. The developer reviews the diff and, with their OK, it creates a branch and commits. The pull request then goes through the enterprise's normal code review and release process. In the enterprise's own setup, the model call would go to the on-premise LLM proxy, so no code leaves the enterprise.",
     on: ["you", "ay", "loop", "perm", "at", "tools", "tB", "ar", "repo", "rG", "rD", "rB", "rF"],
   },
 ] as const;
@@ -149,7 +149,7 @@ export function CodingLimit() {
         One feature
       </p>
       <p className="mt-8 max-w-3xl text-xl tracking-[-0.03em]">
-        Let customers set their own daily limit for outgoing transfers, up to the bank&apos;s maximum.
+        Let customers set their own daily limit for outgoing transfers, up to the enterprise&apos;s maximum.
       </p>
       <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
         <p className="font-mono text-[0.75rem] tracking-[-0.015rem] text-muted uppercase">
@@ -208,7 +208,7 @@ export function CodingLimit() {
       <div className="mt-10 max-w-4xl">
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <Box quiet={quiet} lit={lit("you")} title="Bank developer" detail="Asks, approves, reviews" />
+            <Box quiet={quiet} lit={lit("you")} title="Enterprise developer" detail="Asks, approves, reviews" />
             <Down quiet={quiet} lit={lit("ay")} />
           </div>
           <div>

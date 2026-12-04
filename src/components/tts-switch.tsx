@@ -889,7 +889,7 @@ const hoverInfo: Record<string, string> = {
   "Metric view":
     "nps is defined once, on gold.surveys: promoters minus detractors, divided by the number of responses. The dashboard and the question \"what is our NPS?\" both read that view.",
   "Object storage":
-    "s3://bank-prod-lake/payments/card_events/ holds the Parquet files. The table name prod.payments.card_events is the catalog's pointer to that folder.",
+    "s3://enterprise-prod-lake/payments/card_events/ holds the Parquet files. The table name prod.payments.card_events is the catalog's pointer to that folder.",
   Serverless:
     "An analyst runs a cell in a notebook. Databricks starts the machines, runs the cell, and releases them. Nobody chose a cluster size.",
   Grant:
@@ -901,7 +901,7 @@ const hoverInfo: Record<string, string> = {
   "Data warehouse":
     "The monthly board pack reads gold.customer_spend in the SQL warehouse. The figures were cleaned overnight. The report sums them by region.",
   "Data lake":
-    "s3://bank-prod-lake/bronze/card_events/ keeps every payment file as it arrived, including late and corrected files. The next pipeline reads that folder. The files stay after silver.card_payments is written.",
+    "s3://enterprise-prod-lake/bronze/card_events/ keeps every payment file as it arrived, including late and corrected files. The next pipeline reads that folder. The files stay after silver.card_payments is written.",
   Lakehouse:
     "silver.card_payments is Parquet in the cloud account, plus a Delta log. Spark commits the hour as one update. The SQL warehouse and a plain question both read that table.",
 };
@@ -1097,7 +1097,7 @@ export function TtsSwitch() {
                     ],
                     [
                       "Workspace",
-                      "Where a team works: notebooks, jobs, dashboards, and permissions. A bank usually keeps one workspace per environment, such as development and production.",
+                      "Where a team works: notebooks, jobs, dashboards, and permissions. An enterprise usually keeps one workspace per environment, such as development and production.",
                     ],
                     [
                       "Lineage",
@@ -1382,9 +1382,9 @@ export function TtsSwitch() {
 
           <Section eyebrow="Existing databases">
             <p className="mt-5 max-w-xl text-base leading-snug text-faint">
-              The systems already running the bank stay in place. Copy the tables a real use case
+              The systems already running the enterprise stay in place. Copy the tables a real use case
               needs, or leave them where they sit and query from there. The source keeps serving
-              the bank until the new copy is trusted.
+              the enterprise until the new copy is trusted.
             </p>
             <p className="mt-4 max-w-xl text-base leading-snug text-faint">
               On-prem databases need a network path from the cloud first: a VPN or a private line,
@@ -1439,12 +1439,12 @@ export function TtsSwitch() {
                 </thead>
                 <tbody>
                   {[
-                    ["Core banking database", "CDC the accounts, balances, and payments a use case needs into bronze", "The core system keeps taking the transactions"],
+                    ["Enterprise core database", "CDC the accounts, balances, and payments a use case needs into bronze", "The core system keeps taking the transactions"],
                     ["Enterprise warehouse", "Rebuild the reports that matter on Databricks SQL, and compare the figures", "The old warehouse keeps the board pack until the numbers match"],
                     ["Hadoop and Hive", "Federate the metastore, then rebuild the tables people still open", "The cluster stays until those tables have a new home"],
                     ["ETL jobs", "Land their output into bronze, or convert the job when it blocks a report", "The scheduler keeps running the jobs you have not converted"],
                     ["Files and shares", "Register them in Catalog. Copy the ones a report needs every day", "The share stays the place a person drops a file"],
-                    ["Company directory", "Sync groups, so a grant on the new table matches the old one", "The directory remains the list of who works at the bank"],
+                    ["Company directory", "Sync groups, so a grant on the new table matches the old one", "The directory remains the list of who works at the enterprise"],
                   ].map(([system, action, stays]) => (
                     <tr key={system} className="border-t border-line">
                       <td className="px-4 py-3 font-mono text-[0.75rem] tracking-[-0.015rem] text-foreground uppercase whitespace-nowrap">

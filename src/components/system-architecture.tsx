@@ -57,7 +57,7 @@ const callers = [
   { title: "Staff", detail: "Chat and search" },
   { title: "Analysts", detail: "Ask the data" },
   { title: "Developers", detail: "IDE and terminal" },
-  { title: "Bank apps", detail: "Through the API" },
+  { title: "Enterprise apps", detail: "Through the API" },
 ] as const;
 
 const steps = [
@@ -213,12 +213,14 @@ export function SystemArchitecture() {
               ))}
             </div>
           </div>
-          <div className="mt-3 border border-accent px-3 py-3 lg:mt-0 lg:h-full">
-            <p className="text-center font-mono text-[0.75rem] tracking-[-0.015rem] text-accent uppercase">Agent design</p>
-            <p className="mt-1 text-center text-xs leading-snug text-faint">Same in all three</p>
-            <div className="mt-4 grid gap-4">
+          <div className="mt-3 flex flex-col justify-center gap-5 px-3 py-5 lg:mt-0 lg:h-full lg:py-6">
+            <div>
+              <p className="text-center font-mono text-[0.75rem] tracking-[-0.015rem] text-accent uppercase">Agent design</p>
+              <p className="mt-1 text-center text-xs leading-snug text-faint">Same in all three</p>
+            </div>
+            <div className="flex flex-col gap-3">
               {design.map((name) => (
-                <Box key={name} title={name} />
+                <Box key={name} title={name} className="shrink-0" />
               ))}
             </div>
           </div>
@@ -234,7 +236,7 @@ export function SystemArchitecture() {
         <Down />
 
         <div className="border border-line px-3 py-4">
-          <p className="text-center font-mono text-[0.75rem] tracking-[-0.015rem] uppercase">Models on the bank&apos;s GPUs</p>
+          <p className="text-center font-mono text-[0.75rem] tracking-[-0.015rem] uppercase">Models on the enterprise&apos;s GPUs</p>
           <p className="mt-1 text-center text-xs leading-snug text-faint">Called only by the proxy</p>
           <div className="mt-4 grid gap-2 sm:grid-cols-3">
             {models.map((item) => (

@@ -58,8 +58,8 @@ export function ResearchRecord() {
             2006 – 2011
           </p>
           <p className="text-base leading-snug">
-            Our chief scientist has a track record developing fundamental solutions in AI
-            that are widely recognized and applied across industries.
+            Our chief scientist has developed fundamental solutions in AI that are widely
+            recognized and applied across industries.
           </p>
           <div className="bg-sunken p-5 text-foreground">
             <p className="text-lg leading-snug tracking-[-0.03em]">

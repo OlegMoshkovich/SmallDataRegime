@@ -2,15 +2,16 @@
 
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { SummaryHosting } from "@/components/architecture-switch";
+import { PilotFlows } from "@/components/pilot-flows";
 import { PilotRepos } from "@/components/pilot-repos";
 import { PilotSchedule } from "@/components/pilot-schedule";
 import { PremisePanel } from "@/components/premise-panel";
 
 const views = [
-  { id: "hosting", label: "Pilot setup" },
+  { id: "flows", label: "User flows" },
   { id: "setup", label: "Repositories" },
   { id: "schedule", label: "Schedule" },
-  { id: "machines", label: "Machines" },
+  { id: "hosting", label: "Setup" },
 ] as const;
 
 type View = (typeof views)[number]["id"];
@@ -60,10 +61,15 @@ export function PilotSwitch() {
           })}
         </div>
       </div>
-      {view === "hosting" ? <SummaryHosting /> : null}
+      {view === "hosting" ? (
+        <div className="grid min-w-0 gap-6">
+          <SummaryHosting />
+          <PremisePanel />
+        </div>
+      ) : null}
       {view === "setup" ? <PilotRepos /> : null}
+      {view === "flows" ? <PilotFlows /> : null}
       {view === "schedule" ? <PilotSchedule /> : null}
-      {view === "machines" ? <PremisePanel /> : null}
     </div>
   );
 }

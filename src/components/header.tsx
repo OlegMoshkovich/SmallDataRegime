@@ -170,9 +170,10 @@ export function Header() {
     "relative text-[0.75rem] leading-none after:absolute after:-bottom-1 after:left-0 after:h-px after:bg-current after:transition-all after:duration-300 hover:after:w-full";
 
   return (
-    <header className="fixed inset-x-0 top-0 z-50 bg-background/95 text-foreground supports-[backdrop-filter]:bg-background/80 supports-[backdrop-filter]:backdrop-blur-md">
-      <div aria-hidden className="absolute inset-x-0 bottom-full h-screen bg-background lg:hidden" />
-      <div className="relative z-50 mx-auto flex h-[72px] max-w-[1440px] items-center justify-between px-4 lg:px-6">
+    <header className="fixed inset-x-0 top-0 z-50 text-foreground">
+      <div className="relative z-50 border-b border-transparent bg-background/95 supports-[backdrop-filter]:bg-background/80 supports-[backdrop-filter]:backdrop-blur-md">
+        <div aria-hidden className="absolute inset-x-0 bottom-full h-screen bg-background lg:hidden" />
+        <div className="relative mx-auto flex h-[72px] max-w-[1440px] items-center justify-between px-4 lg:px-6">
         <Link
           href="/"
           aria-label="AIR home"
@@ -313,6 +314,7 @@ export function Header() {
           </button>
         </div>
         )}
+        </div>
       </div>
       {!bare && open ? (
         <div className="fixed inset-0 z-40 bg-background lg:hidden">

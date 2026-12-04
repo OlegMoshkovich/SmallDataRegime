@@ -259,7 +259,7 @@ export const repoBriefs: Record<string, RepoBrief> = {
   "air-bank-sim": {
     id: "air-bank-sim",
     title: "air-bank-sim",
-    owner: "Delivery · days 0 to 1 · simulation VM, laptops, CI",
+    owner: "Delivery · simulation VM, laptops, CI",
     means:
       "A fake bank with fake data that plays the real bank's systems. Outside the platform: talked to only over the network, exactly as core banking, SharePoint, directory and Git will be. No real customer data.",
   },

@@ -33,6 +33,103 @@ type Item = {
 
 type TipState = RepoBrief & { x: number; y: number };
 
+function FlowDown({
+  label,
+  accent = false,
+  tall = false,
+  long = false,
+}: {
+  label: string;
+  accent?: boolean;
+  tall?: boolean;
+  long?: boolean;
+}) {
+  return (
+    <div
+      className={`flex items-stretch justify-center ${
+        tall ? "h-full min-h-24 flex-1 py-1" : long ? "min-h-28 py-2" : "py-1"
+      } ${accent ? "text-accent" : "text-muted"}`}
+      aria-hidden
+    >
+      <div
+        className={`flex items-end gap-2 ${
+          tall ? "h-full w-full justify-center" : long ? "h-full min-h-28" : "h-12"
+        }`}
+      >
+        <div className="flex h-full flex-col items-center">
+          <span className={`w-px grow ${accent ? "bg-accent" : "bg-line-strong"}`} />
+          <svg viewBox="0 0 12 10" className="size-2.5 shrink-0" fill="currentColor">
+            <path d="M6 10 0 0h12Z" />
+          </svg>
+        </div>
+        <span className="mb-0.5 self-end whitespace-nowrap font-mono text-[0.6rem] leading-none tracking-[-0.015rem] uppercase">
+          {label}
+        </span>
+      </div>
+    </div>
+  );
+}
+
+function FlowRight({
+  label,
+  accent = false,
+  className = "",
+}: {
+  label: string;
+  accent?: boolean;
+  className?: string;
+}) {
+  return (
+    <div
+      className={`hidden w-20 shrink-0 flex-col items-center justify-center gap-1 xl:flex ${
+        accent ? "text-accent" : "text-muted"
+      } ${className}`}
+      aria-hidden
+    >
+      <span className="whitespace-nowrap font-mono text-[0.55rem] tracking-[-0.015rem] uppercase">
+        {label}
+      </span>
+      <svg viewBox="0 0 72 12" className="h-3 w-[4.5rem]" fill="none" stroke="currentColor" strokeWidth="1.25">
+        <path d="M0 6h60" />
+        <path d="M56 2l8 4-8 4" fill="currentColor" stroke="none" />
+      </svg>
+    </div>
+  );
+}
+
+function FlowAcross({ label }: { label: string }) {
+  return (
+    <div className="relative mt-2 text-muted xl:-mt-1" aria-hidden>
+      <p className="mb-1 max-w-xl font-mono text-[0.6rem] leading-snug tracking-[-0.015rem] uppercase xl:ml-[20%]">
+        {label}
+      </p>
+      {/* Under AI app, across, then up into the Simulation VM column */}
+      <svg
+        viewBox="0 0 1000 72"
+        className="hidden h-[4.5rem] w-full xl:block"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        preserveAspectRatio="none"
+      >
+        <path d="M300 8v44H930V10" />
+        <path d="M924 18l6-14 6 14" fill="currentColor" stroke="none" />
+      </svg>
+      <svg
+        viewBox="0 0 100 28"
+        className="h-7 w-full xl:hidden"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        preserveAspectRatio="none"
+      >
+        <path d="M8 4h80" />
+        <path d="M82 0l10 4-10 4" fill="currentColor" stroke="none" />
+      </svg>
+    </div>
+  );
+}
+
 function Icon({ kind }: { kind: IconKind }) {
   const accent = kind === "cube-accent";
   const stroke = accent ? "#FF5C00" : "#101010";
@@ -149,26 +246,57 @@ function tipProps(brief: string, tip: TipHandlers) {
   };
 }
 
-function ItemRow({ item, tip }: { item: Item; tip: TipHandlers }) {
+function ItemRow({
+  item,
+  tip,
+  dimmed = false,
+  selected = false,
+  onSelect,
+}: {
+  item: Item;
+  tip: TipHandlers;
+  dimmed?: boolean;
+  selected?: boolean;
+  onSelect?: () => void;
+}) {
   return (
-    <li
-      className={`grid grid-cols-[auto_minmax(0,1fr)] items-start gap-2.5 ${
-        tip.infoOn && repoBriefs[item.brief] ? "cursor-help" : ""
-      }`}
-      {...tipProps(item.brief, tip)}
-    >
-      {item.icon ? <Icon kind={item.icon} /> : <span className="mt-2 size-1.5 shrink-0 bg-line-strong" />}
-      <div className="min-w-0">
-        <p
-          className={`font-mono text-[0.65rem] tracking-[-0.015rem] uppercase ${
-            item.accent ? "text-accent" : item.later ? "text-muted" : "text-foreground"
-          }`}
-        >
-          {item.name}
-          {item.later ? " · later" : ""}
-        </p>
-        <p className="mt-0.5 text-[0.75rem] leading-snug text-faint">{item.detail}</p>
-      </div>
+    <li className={`transition-opacity ${dimmed ? "opacity-30" : "opacity-100"}`}>
+      <button
+        type="button"
+        aria-pressed={selected}
+        className={`grid w-full grid-cols-[auto_minmax(0,1fr)] items-start gap-2.5 rounded-sm px-1 py-0.5 text-left ${
+          onSelect ? "cursor-pointer hover:bg-sunken/50" : ""
+        } ${selected ? "outline outline-1 outline-foreground/40" : ""} ${
+          tip.infoOn && repoBriefs[item.brief] ? "cursor-help" : ""
+        }`}
+        {...tipProps(item.brief, tip)}
+        onClick={(event) => {
+          event.stopPropagation();
+          onSelect?.();
+          if (tip.infoOn && window.matchMedia("(hover: none)").matches) {
+            tip.onShow(event, item.brief);
+          }
+        }}
+      >
+        {item.icon ? <Icon kind={item.icon} /> : <span className="mt-2 size-1.5 shrink-0 bg-line-strong" />}
+        <div className="min-w-0">
+          <p
+            className={`font-mono text-[0.65rem] tracking-[-0.015rem] uppercase ${
+              selected
+                ? "text-foreground underline"
+                : item.accent
+                  ? "text-accent"
+                  : item.later
+                    ? "text-muted"
+                    : "text-foreground"
+            }`}
+          >
+            {item.name}
+            {item.later ? " · later" : ""}
+          </p>
+          <p className="mt-0.5 text-[0.75rem] leading-snug text-faint">{item.detail}</p>
+        </div>
+      </button>
     </li>
   );
 }
@@ -180,6 +308,12 @@ function RepoCard({
   items,
   footer,
   tip,
+  dimmed = false,
+  selected = false,
+  onSelectHeader,
+  activeFocus = null,
+  onSelectItem,
+  fill = true,
 }: {
   title: string;
   meta: string;
@@ -187,22 +321,64 @@ function RepoCard({
   items: Item[];
   footer?: string;
   tip: TipHandlers;
+  dimmed?: boolean;
+  selected?: boolean;
+  onSelectHeader?: () => void;
+  activeFocus?: string | null;
+  onSelectItem?: (id: string) => void;
+  fill?: boolean;
 }) {
   return (
-    <article className="flex h-full flex-col border border-line bg-surface">
-      <div
-        className={`border-b border-line px-4 py-3 ${
-          tip.infoOn && repoBriefs[brief] ? "cursor-help" : ""
-        }`}
+    <article
+      className={`flex min-w-0 flex-col border bg-surface transition-opacity ${
+        fill ? "h-full" : "shrink-0"
+      } ${selected ? "border-foreground" : "border-line"} ${
+        dimmed ? "opacity-30" : "opacity-100"
+      }`}
+    >
+      <button
+        type="button"
+        aria-pressed={selected}
+        className={`border-b border-line px-4 py-3 text-left ${
+          onSelectHeader ? "cursor-pointer hover:bg-sunken/50" : ""
+        } ${tip.infoOn && repoBriefs[brief] ? "cursor-help" : ""}`}
         {...tipProps(brief, tip)}
+        onClick={(event) => {
+          event.stopPropagation();
+          onSelectHeader?.();
+          if (tip.infoOn && window.matchMedia("(hover: none)").matches) {
+            tip.onShow(event, brief);
+          }
+        }}
       >
-        <p className="font-mono text-[0.75rem] tracking-[-0.015rem] text-accent uppercase">{title}</p>
-        <p className="mt-1 text-xs text-faint">{meta}</p>
-      </div>
+        <p
+          className={`break-words font-mono text-[0.75rem] leading-snug tracking-[-0.015rem] uppercase ${
+            selected ? "text-foreground underline" : "text-accent"
+          }`}
+        >
+          {title}
+        </p>
+        <p className="mt-1 whitespace-pre-line break-words text-xs leading-snug text-faint">{meta}</p>
+      </button>
       <ul className="flex flex-1 flex-col gap-3 px-4 py-4">
-        {items.map((item) => (
-          <ItemRow key={item.name} item={item} tip={tip} />
-        ))}
+        {items.map((item) => {
+          const itemSelected = activeFocus === item.brief;
+          const itemDimmed =
+            activeFocus !== null &&
+            activeFocus !== item.brief &&
+            activeFocus !== brief &&
+            !selected;
+          return (
+            <ItemRow
+              key={item.name}
+              item={item}
+              tip={tip}
+              dimmed={itemDimmed}
+              selected={itemSelected}
+              onSelect={onSelectItem ? () => onSelectItem(item.brief) : undefined}
+            />
+          );
+        })}
       </ul>
       {footer ? (
         <p className="border-t border-line px-4 py-2.5 text-[0.7rem] leading-snug text-muted">{footer}</p>
@@ -211,28 +387,55 @@ function RepoCard({
   );
 }
 
-function Tile({ item, tip }: { item: Item; tip: TipHandlers }) {
+function Tile({
+  item,
+  tip,
+  dimmed = false,
+  selected = false,
+  onSelect,
+}: {
+  item: Item;
+  tip: TipHandlers;
+  dimmed?: boolean;
+  selected?: boolean;
+  onSelect?: () => void;
+}) {
   return (
-    <div
-      className={`border bg-surface px-3 py-3 ${item.accent ? "border-accent" : "border-line"} ${
-        tip.infoOn && repoBriefs[item.brief] ? "cursor-help" : ""
-      }`}
+    <button
+      type="button"
+      aria-pressed={selected}
+      className={`min-w-0 overflow-hidden border bg-surface px-2.5 py-2.5 text-left transition-opacity ${
+        selected ? "border-foreground" : item.accent ? "border-accent" : "border-line"
+      } ${dimmed ? "opacity-30" : "opacity-100"} ${
+        onSelect ? "cursor-pointer hover:bg-sunken/40" : ""
+      } ${tip.infoOn && repoBriefs[item.brief] ? "cursor-help" : ""}`}
       {...tipProps(item.brief, tip)}
+      onClick={(event) => {
+        event.stopPropagation();
+        onSelect?.();
+        if (tip.infoOn && window.matchMedia("(hover: none)").matches) {
+          tip.onShow(event, item.brief);
+        }
+      }}
     >
-      <div className="flex items-start gap-2.5">
-        {item.icon ? <Icon kind={item.icon} /> : null}
-        <div className="min-w-0">
+      <div className="flex min-w-0 items-start gap-2">
+        {item.icon ? (
+          <span className="mt-0.5 shrink-0 [&_svg]:size-5">
+            <Icon kind={item.icon} />
+          </span>
+        ) : null}
+        <div className="min-w-0 flex-1">
           <p
-            className={`font-mono text-[0.65rem] tracking-[-0.015rem] uppercase ${
-              item.accent ? "text-accent" : "text-foreground"
+            className={`break-words font-mono text-[0.6rem] leading-snug tracking-[-0.015rem] uppercase ${
+              selected ? "text-foreground underline" : item.accent ? "text-accent" : "text-foreground"
             }`}
           >
             {item.name}
           </p>
-          <p className="mt-1 text-[0.7rem] leading-snug text-faint">{item.detail}</p>
+          <p className="mt-1 break-words text-[0.65rem] leading-snug text-faint">{item.detail}</p>
         </div>
       </div>
-    </div>
+    </button>
   );
 }
 
@@ -243,6 +446,9 @@ function MachineShell({
   accent,
   tip,
   children,
+  dimmed = false,
+  selected = false,
+  onSelectHeader,
 }: {
   title: string;
   meta: string;
@@ -250,18 +456,42 @@ function MachineShell({
   accent?: boolean;
   tip: TipHandlers;
   children: ReactNode;
+  dimmed?: boolean;
+  selected?: boolean;
+  onSelectHeader?: () => void;
 }) {
   return (
-    <article className={`border bg-surface ${accent ? "border-accent" : "border-line"}`}>
-      <div
-        className={`border-b px-4 py-3 ${
+    <article
+      className={`min-w-0 overflow-hidden border bg-surface transition-opacity ${
+        selected ? "border-foreground" : accent ? "border-accent" : "border-line"
+      } ${dimmed ? "opacity-30" : "opacity-100"}`}
+    >
+      <button
+        type="button"
+        aria-pressed={selected}
+        className={`w-full border-b px-3 py-3 text-left sm:px-4 ${
           accent ? "border-accent/40 bg-accent/5" : "border-line"
-        } ${tip.infoOn && repoBriefs[brief] ? "cursor-help" : ""}`}
+        } ${onSelectHeader ? "cursor-pointer hover:bg-sunken/40" : ""} ${
+          tip.infoOn && repoBriefs[brief] ? "cursor-help" : ""
+        }`}
         {...tipProps(brief, tip)}
+        onClick={(event) => {
+          event.stopPropagation();
+          onSelectHeader?.();
+          if (tip.infoOn && window.matchMedia("(hover: none)").matches) {
+            tip.onShow(event, brief);
+          }
+        }}
       >
-        <p className="font-mono text-[0.75rem] tracking-[-0.015rem] text-accent uppercase">{title}</p>
-        <p className="mt-1 text-xs text-faint">{meta}</p>
-      </div>
+        <p
+          className={`font-mono text-[0.75rem] tracking-[-0.015rem] uppercase ${
+            selected ? "text-foreground underline" : "text-accent"
+          }`}
+        >
+          {title}
+        </p>
+        <p className="mt-1 break-words text-xs leading-snug text-faint">{meta}</p>
+      </button>
       {children}
     </article>
   );
@@ -270,9 +500,9 @@ function MachineShell({
 const platform: Item[] = [
   { name: "Contracts", detail: "Schemas, released as their own package.", icon: "sheet", brief: "contracts" },
   { name: "Access", detail: "SSO proxy, chat UI shell.", icon: "lock", brief: "access" },
-  { name: "Gateway", detail: "Who asks, policy, routing, budgets.", icon: "cube-accent", accent: true, brief: "gateway" },
-  { name: "Agent runtime", detail: "Steps, limits, approvals; an SDK.", icon: "cycle", brief: "agent-runtime" },
-  { name: "LLM proxy", detail: "LiteLLM, the only path to models.", icon: "cube-accent", accent: true, brief: "llm-proxy" },
+  { name: "Gateway", detail: "Who asks, policy, routing, budgets.", icon: "cube", brief: "gateway" },
+  { name: "Agent runtime", detail: "Steps, limits, approvals; an SDK.", icon: "cube-accent", accent: true, brief: "agent-runtime" },
+  { name: "LLM proxy", detail: "LiteLLM, the only path to models.", icon: "cube", brief: "llm-proxy" },
   { name: "Audit", detail: "One log writer for everything.", icon: "sheet", brief: "audit" },
   { name: "Tools", detail: "Shared MCP servers: git, Jira.", icon: "git", brief: "tools" },
   { name: "More tools", detail: "SharePoint, read-only databases.", icon: "stack", later: true, brief: "more-tools" },
@@ -324,6 +554,92 @@ export function PilotRepos() {
   const sectionRef = useRef<HTMLElement>(null);
   const [infoOn, setInfoOn] = useState(false);
   const [tip, setTip] = useState<TipState | null>(null);
+  const [activeRepo, setActiveRepo] = useState<string | null>(null);
+  const [activeFocus, setActiveFocus] = useState<string | null>(null);
+
+  const machineTiles: Record<string, string[]> = {
+    "machine-laptops": ["laptops", "ci"],
+    "machine-ai-app": [
+      "vm-access",
+      "vm-gateway",
+      "vm-llm-proxy",
+      "vm-code",
+      "vm-data",
+      "vm-knowledge",
+    ],
+    "machine-gpu": ["chat-code", "reasoning", "embeddings"],
+    "machine-sim": [
+      "sim-core-db",
+      "keycloak",
+      "sim-documents",
+      "sim-gitea",
+      "sim-scenarios",
+      "sim-answer-keys",
+    ],
+  };
+
+  const repoItems: Record<string, string[]> = {
+    "air-platform": platform.map((item) => item.brief),
+    "air-code": code.map((item) => item.brief),
+    "air-data": data.map((item) => item.brief),
+    "air-knowledge": knowledge.map((item) => item.brief),
+    "air-bank-sim": bankSim.map((item) => item.brief),
+  };
+
+  const allMachineFocusIds = [
+    ...Object.keys(machineTiles),
+    ...Object.values(machineTiles).flat(),
+  ];
+
+  function selectRepo(id: string) {
+    setActiveRepo((current) => (current === id ? null : id));
+    setActiveFocus(null);
+    setTip(null);
+  }
+
+  function selectFocus(id: string) {
+    setActiveFocus((current) => (current === id ? null : id));
+    setActiveRepo(null);
+    setTip(null);
+  }
+
+  function clearIsolation() {
+    setActiveRepo(null);
+    setActiveFocus(null);
+  }
+
+  function repoDimmed(id: string) {
+    if (activeRepo !== null) return activeRepo !== id;
+    if (!activeFocus) return false;
+    if (activeFocus === id) return false;
+    if (repoItems[id]?.includes(activeFocus)) return false;
+    return true;
+  }
+
+  function shellDimmed(machineId: string) {
+    if (activeRepo !== null) return true;
+    if (!activeFocus) return false;
+    if (allMachineFocusIds.includes(activeFocus)) {
+      if (activeFocus === machineId) return false;
+      if (machineTiles[machineId]?.includes(activeFocus)) return false;
+      return true;
+    }
+    return true;
+  }
+
+  function tileDimmed(tileId: string, machineId: string) {
+    if (activeRepo !== null) return true;
+    if (!activeFocus) return false;
+    if (allMachineFocusIds.includes(activeFocus)) {
+      if (activeFocus === tileId) return false;
+      if (activeFocus === machineId) return false;
+      return true;
+    }
+    return true;
+  }
+
+  const restDimmed = activeRepo !== null;
+  const chromeDimmed = activeRepo !== null || activeFocus !== null;
 
   function placeTip(event: { clientX: number; clientY: number }, briefId: string) {
     const brief = repoBriefs[briefId];
@@ -399,166 +715,421 @@ export function PilotRepos() {
         </button>
       </div>
 
-      <p className="mt-5 max-w-3xl text-base leading-relaxed text-faint">
-        Six repos and three machines: the platform, its modules and the simulated bank. How the
-        repos map to the machines that run the pilot. Orange marks shared control and the release
-        path. Turn on Info and hover a component for the full brief.
-      </p>
+      <div className="mt-5 flex flex-wrap items-end justify-between gap-3">
+        <p className="max-w-3xl text-base leading-relaxed text-faint">
+          Six repos and three machines: the platform, its modules and the simulated bank. How the
+          repos map to the machines that run the pilot. Orange marks shared control and the release
+          path. Click a repo header or any component to isolate it. Turn on Info and hover for the
+          full brief.
+        </p>
+        {chromeDimmed ? (
+          <button
+            type="button"
+            onClick={clearIsolation}
+            className="shrink-0 font-mono text-[0.6rem] tracking-[-0.015rem] text-muted uppercase hover:text-foreground"
+          >
+            Clear
+          </button>
+        ) : null}
+      </div>
 
       <div className="mt-10">
         <p className="font-mono text-[0.75rem] tracking-[-0.015rem] text-accent uppercase">A. Repos</p>
 
-        <div className="mt-4 grid gap-4 xl:grid-cols-[minmax(16rem,1.05fr)_minmax(0,2.1fr)_minmax(14rem,1fr)]">
-          <RepoCard
-            title="air-platform"
-            meta="Platform team · build 1 · AI app VM"
-            brief="air-platform"
-            items={platform}
-            tip={tipHandlers}
-          />
-
-          <div className="min-w-0">
-            <p className="mb-2 text-center text-[0.7rem] leading-snug text-muted">
-              Contracts package and agent-runtime SDK, pinned in each module
-            </p>
-            <div className="grid gap-3 border border-dashed border-line-strong bg-[#f7f6f5]/60 p-3 sm:grid-cols-3">
-              <RepoCard title="air-code" meta="Team C · build 2 · AI app VM" brief="air-code" items={code} tip={tipHandlers} />
-              <RepoCard title="air-data" meta="Team B · build 3 · AI app VM" brief="air-data" items={data} tip={tipHandlers} />
+        <div className="mt-4 grid items-stretch gap-4 xl:grid-cols-[minmax(0,3.2fr)_minmax(14rem,1fr)]">
+          <div className="order-1 min-w-0">
+            <div className="grid gap-4 xl:grid-cols-[minmax(16rem,1fr)_minmax(0,2fr)]">
               <RepoCard
-                title="air-knowledge"
-                meta="Team A · build 3 · AI app VM"
-                brief="air-knowledge"
-                items={knowledge}
+                title="air-platform"
+                meta="Platform team · build 1 · AI app VM"
+                brief="air-platform"
+                items={platform}
                 tip={tipHandlers}
+                dimmed={repoDimmed("air-platform")}
+                selected={activeRepo === "air-platform"}
+                onSelectHeader={() => selectRepo("air-platform")}
+                activeFocus={activeFocus}
+                onSelectItem={selectFocus}
+              />
+
+              <div className="relative min-w-0">
+                <div
+                  className={`mb-2 flex items-center gap-2 text-muted transition-opacity ${
+                    restDimmed &&
+                    activeRepo !== "air-code" &&
+                    activeRepo !== "air-data" &&
+                    activeRepo !== "air-knowledge"
+                      ? "opacity-30"
+                      : ""
+                  }`}
+                  aria-hidden
+                >
+                  <span className="hidden h-px grow border-t border-dashed border-line-strong xl:block" />
+                  <p className="shrink-0 text-center text-[0.7rem] leading-snug">
+                    Contracts package and agent-runtime SDK, pinned in each module
+                  </p>
+                  <span className="hidden h-px grow border-t border-dashed border-line-strong xl:block" />
+                </div>
+                <div className="grid grid-cols-1 gap-3 border border-dashed border-line-strong bg-[#f7f6f5]/60 p-3 sm:grid-cols-3 sm:[&>*]:min-w-0">
+                  <RepoCard
+                    title="air-code"
+                    meta={"Team C · build 2\nAI app VM"}
+                    brief="air-code"
+                    items={code}
+                    tip={tipHandlers}
+                    dimmed={repoDimmed("air-code")}
+                    selected={activeRepo === "air-code"}
+                    onSelectHeader={() => selectRepo("air-code")}
+                    activeFocus={activeFocus}
+                    onSelectItem={selectFocus}
+                  />
+                  <RepoCard
+                    title="air-data"
+                    meta={"Team B · build 3\nAI app VM"}
+                    brief="air-data"
+                    items={data}
+                    tip={tipHandlers}
+                    dimmed={repoDimmed("air-data")}
+                    selected={activeRepo === "air-data"}
+                    onSelectHeader={() => selectRepo("air-data")}
+                    activeFocus={activeFocus}
+                    onSelectItem={selectFocus}
+                  />
+                  <RepoCard
+                    title="air-knowledge"
+                    meta={"Team A · build 3\nAI app VM"}
+                    brief="air-knowledge"
+                    items={knowledge}
+                    tip={tipHandlers}
+                    dimmed={repoDimmed("air-knowledge")}
+                    selected={activeRepo === "air-knowledge"}
+                    onSelectHeader={() => selectRepo("air-knowledge")}
+                    activeFocus={activeFocus}
+                    onSelectItem={selectFocus}
+                  />
+                </div>
+                <div
+                  className={`mt-2 flex items-center justify-center gap-2 text-muted transition-opacity ${
+                    restDimmed ? "opacity-30" : ""
+                  }`}
+                  aria-hidden
+                >
+                  <p className="text-center text-[0.7rem] leading-snug">
+                    Each module releases versioned images, pinned in system/versions.yaml
+                  </p>
+                  <svg viewBox="0 0 12 10" className="size-2.5 shrink-0" fill="currentColor">
+                    <path d="M6 10 0 0h12Z" />
+                  </svg>
+                </div>
+              </div>
+            </div>
+
+            <div className="mt-4 xl:hidden">
+              <RepoCard
+                title="air-bank-sim"
+                meta="Delivery · simulation VM, laptops, CI"
+                brief="air-bank-sim"
+                items={bankSim}
+                footer="Outside the platform: plays the bank."
+                tip={tipHandlers}
+                dimmed={repoDimmed("air-bank-sim")}
+                selected={activeRepo === "air-bank-sim"}
+                onSelectHeader={() => selectRepo("air-bank-sim")}
+                activeFocus={activeFocus}
+                onSelectItem={selectFocus}
               />
             </div>
-            <p className="mt-2 text-center text-[0.7rem] leading-snug text-muted">
-              Each module releases versioned images, pinned in system/versions.yaml →
-            </p>
-          </div>
 
-          <RepoCard
-            title="air-bank-sim"
-            meta="Delivery · day 0 to 1 · simulation VM, laptops, CI"
-            brief="air-bank-sim"
-            items={bankSim}
-            footer="Outside the platform: plays the bank."
-            tip={tipHandlers}
-          />
-        </div>
-
-        <div className="mt-4 border border-line bg-sunken px-4 py-4">
-          <div
-            className={`flex flex-wrap items-start justify-between gap-3 ${
-              tipHandlers.infoOn ? "cursor-help" : ""
-            }`}
-            {...tipProps("deployments", tipHandlers)}
-          >
-            <div>
-              <p className="font-mono text-[0.75rem] tracking-[-0.015rem] text-accent uppercase">
-                Deployments
-              </p>
-              <p className="mt-1 text-xs text-faint">Per bank · delivery team, no source code</p>
-            </div>
-            <p className="font-mono text-[0.65rem] tracking-[-0.015rem] text-muted uppercase">
-              From air-platform system /
-              <span className="text-accent"> versions.yaml</span>
-            </p>
-          </div>
-          <div className="mt-4 grid gap-3 sm:grid-cols-2">
             <div
-              className={`flex items-start gap-3 border border-accent bg-surface px-4 py-3 ${
-                tipHandlers.infoOn ? "cursor-help" : ""
+              className={`mt-4 border border-line bg-sunken px-4 py-4 transition-opacity ${
+                chromeDimmed &&
+                activeFocus !== "deployments" &&
+                activeFocus !== "bank-x" &&
+                activeFocus !== "bank-y"
+                  ? "opacity-30"
+                  : ""
               }`}
-              {...tipProps("bank-x", tipHandlers)}
             >
-              <Icon kind="cube-accent" />
-              <div>
-                <p className="font-mono text-[0.7rem] tracking-[-0.015rem] text-accent uppercase">Bank X</p>
-                <p className="mt-1 text-sm text-faint">Profile: code only · policies · values</p>
-              </div>
-            </div>
-            <div
-              className={`flex items-start gap-3 border border-line bg-surface px-4 py-3 ${
-                tipHandlers.infoOn ? "cursor-help" : ""
-              }`}
-              {...tipProps("bank-y", tipHandlers)}
-            >
-              <Icon kind="cube" />
-              <div>
-                <p className="font-mono text-[0.7rem] tracking-[-0.015rem] text-muted uppercase">
-                  Bank Y · later
+              <button
+                type="button"
+                aria-pressed={activeFocus === "deployments"}
+                className={`flex w-full flex-wrap items-start justify-between gap-3 text-left ${
+                  tipHandlers.infoOn ? "cursor-help" : "cursor-pointer"
+                } ${activeFocus === "deployments" ? "outline outline-1 outline-foreground/40" : ""}`}
+                {...tipProps("deployments", tipHandlers)}
+                onClick={(event) => {
+                  event.stopPropagation();
+                  selectFocus("deployments");
+                  if (tipHandlers.infoOn && window.matchMedia("(hover: none)").matches) {
+                    tipHandlers.onShow(event, "deployments");
+                  }
+                }}
+              >
+                <div>
+                  <p
+                    className={`font-mono text-[0.75rem] tracking-[-0.015rem] uppercase ${
+                      activeFocus === "deployments" ? "text-foreground underline" : "text-accent"
+                    }`}
+                  >
+                    Deployments
+                  </p>
+                  <p className="mt-1 text-xs text-faint">Per bank · delivery team, no source code</p>
+                </div>
+                <p className="font-mono text-[0.65rem] tracking-[-0.015rem] text-muted uppercase">
+                  From air-platform system /
+                  <span className="text-accent"> versions.yaml</span>
                 </p>
-                <p className="mt-1 text-sm text-faint">Profile: all three</p>
+              </button>
+              <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                <button
+                  type="button"
+                  aria-pressed={activeFocus === "bank-x"}
+                  className={`flex items-start gap-3 border bg-surface px-4 py-3 text-left transition-opacity ${
+                    activeFocus === "bank-x"
+                      ? "border-foreground outline outline-1 outline-foreground/40"
+                      : "border-accent"
+                  } ${
+                    activeFocus !== null &&
+                    activeFocus !== "bank-x" &&
+                    activeFocus !== "deployments"
+                      ? "opacity-30"
+                      : ""
+                  } ${tipHandlers.infoOn ? "cursor-help" : "cursor-pointer"}`}
+                  {...tipProps("bank-x", tipHandlers)}
+                  onClick={(event) => {
+                    event.stopPropagation();
+                    selectFocus("bank-x");
+                    if (tipHandlers.infoOn && window.matchMedia("(hover: none)").matches) {
+                      tipHandlers.onShow(event, "bank-x");
+                    }
+                  }}
+                >
+                  <Icon kind="cube-accent" />
+                  <div>
+                    <p
+                      className={`font-mono text-[0.7rem] tracking-[-0.015rem] uppercase ${
+                        activeFocus === "bank-x" ? "text-foreground underline" : "text-accent"
+                      }`}
+                    >
+                      Bank X
+                    </p>
+                    <p className="mt-1 text-sm text-faint">Profile: code only · policies · values</p>
+                  </div>
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={activeFocus === "bank-y"}
+                  className={`flex items-start gap-3 border bg-surface px-4 py-3 text-left transition-opacity ${
+                    activeFocus === "bank-y"
+                      ? "border-foreground outline outline-1 outline-foreground/40"
+                      : "border-line"
+                  } ${
+                    activeFocus !== null &&
+                    activeFocus !== "bank-y" &&
+                    activeFocus !== "deployments"
+                      ? "opacity-30"
+                      : ""
+                  } ${tipHandlers.infoOn ? "cursor-help" : "cursor-pointer"}`}
+                  {...tipProps("bank-y", tipHandlers)}
+                  onClick={(event) => {
+                    event.stopPropagation();
+                    selectFocus("bank-y");
+                    if (tipHandlers.infoOn && window.matchMedia("(hover: none)").matches) {
+                      tipHandlers.onShow(event, "bank-y");
+                    }
+                  }}
+                >
+                  <Icon kind="cube" />
+                  <div>
+                    <p
+                      className={`font-mono text-[0.7rem] tracking-[-0.015rem] uppercase ${
+                        activeFocus === "bank-y" ? "text-foreground underline" : "text-muted"
+                      }`}
+                    >
+                      Bank Y · later
+                    </p>
+                    <p className="mt-1 text-sm text-faint">Profile: all three</p>
+                  </div>
+                </button>
+              </div>
+            </div>
+
+            <div className={`transition-opacity ${chromeDimmed ? "opacity-30" : ""}`}>
+              <div className="grid gap-0 xl:grid-cols-[minmax(10rem,0.8fr)_minmax(0,2.4fr)]">
+                <div className="hidden xl:block" />
+                <div className="flex justify-center xl:justify-start xl:pl-[18%]">
+                  <FlowDown label="installs pinned releases" accent long />
+                </div>
+              </div>
+            </div>
+
+            <div className="mt-0">
+              <p
+                className={`font-mono text-[0.75rem] tracking-[-0.015rem] text-accent uppercase transition-opacity ${
+                  restDimmed ? "opacity-30" : ""
+                }`}
+              >
+                B. Where it runs
+              </p>
+              <p
+                className={`mt-2 text-sm text-faint transition-opacity ${
+                  restDimmed ? "opacity-30" : ""
+                }`}
+              >
+                Three machines for the pilot. Click a machine or a tile to isolate it.
+              </p>
+
+              <div className="mt-4 grid items-stretch gap-4 xl:grid-cols-[minmax(10rem,0.8fr)_minmax(0,2.4fr)]">
+                <MachineShell
+                  title="Laptops & CI"
+                  meta="Local and pipeline"
+                  brief="laptops"
+                  tip={tipHandlers}
+                  dimmed={shellDimmed("machine-laptops")}
+                  selected={activeFocus === "machine-laptops"}
+                  onSelectHeader={() => selectFocus("machine-laptops")}
+                >
+                  <div className="grid gap-2 p-3">
+                    <Tile
+                      item={{ name: "Laptops", detail: "Devkit with the small bank.", icon: "laptop", brief: "laptops" }}
+                      tip={tipHandlers}
+                      dimmed={tileDimmed("laptops", "machine-laptops")}
+                      selected={activeFocus === "laptops"}
+                      onSelect={() => selectFocus("laptops")}
+                    />
+                    <Tile
+                      item={{ name: "CI", detail: "Fresh bank for each eval run.", icon: "cycle", brief: "ci" }}
+                      tip={tipHandlers}
+                      dimmed={tileDimmed("ci", "machine-laptops")}
+                      selected={activeFocus === "ci"}
+                      onSelect={() => selectFocus("ci")}
+                    />
+                  </div>
+                </MachineShell>
+
+                <div className="grid min-w-0 items-stretch gap-3 xl:grid-cols-[minmax(0,1.45fr)_auto_minmax(10rem,0.9fr)]">
+                  <MachineShell
+                    title="AI app VM"
+                    meta="Compose · core and modules · installs pinned releases"
+                    brief="ai-app-vm"
+                    accent
+                    tip={tipHandlers}
+                    dimmed={shellDimmed("machine-ai-app")}
+                    selected={activeFocus === "machine-ai-app"}
+                    onSelectHeader={() => selectFocus("machine-ai-app")}
+                  >
+                    <div className="grid gap-2 p-3">
+                      <div className="grid grid-cols-1 gap-2 min-[880px]:grid-cols-3">
+                        <Tile item={{ name: "Access", detail: "SSO and chat shell.", icon: "lock", accent: true, brief: "vm-access" }} tip={tipHandlers} dimmed={tileDimmed("vm-access", "machine-ai-app")} selected={activeFocus === "vm-access"} onSelect={() => selectFocus("vm-access")} />
+                        <Tile item={{ name: "Gateway", detail: "Policy, route, budget.", icon: "cube-accent", accent: true, brief: "vm-gateway" }} tip={tipHandlers} dimmed={tileDimmed("vm-gateway", "machine-ai-app")} selected={activeFocus === "vm-gateway"} onSelect={() => selectFocus("vm-gateway")} />
+                        <Tile item={{ name: "LLM proxy", detail: "Only path to models.", icon: "cube-accent", accent: true, brief: "vm-llm-proxy" }} tip={tipHandlers} dimmed={tileDimmed("vm-llm-proxy", "machine-ai-app")} selected={activeFocus === "vm-llm-proxy"} onSelect={() => selectFocus("vm-llm-proxy")} />
+                      </div>
+                      <div className="grid grid-cols-1 gap-2 min-[880px]:grid-cols-3">
+                        <Tile item={{ name: "Code", detail: "air-code module.", icon: "cube", brief: "vm-code" }} tip={tipHandlers} dimmed={tileDimmed("vm-code", "machine-ai-app")} selected={activeFocus === "vm-code"} onSelect={() => selectFocus("vm-code")} />
+                        <Tile item={{ name: "Data", detail: "air-data module.", icon: "cube", brief: "vm-data" }} tip={tipHandlers} dimmed={tileDimmed("vm-data", "machine-ai-app")} selected={activeFocus === "vm-data"} onSelect={() => selectFocus("vm-data")} />
+                        <Tile item={{ name: "Knowledge", detail: "air-knowledge module.", icon: "cube", brief: "vm-knowledge" }} tip={tipHandlers} dimmed={tileDimmed("vm-knowledge", "machine-ai-app")} selected={activeFocus === "vm-knowledge"} onSelect={() => selectFocus("vm-knowledge")} />
+                      </div>
+                    </div>
+                  </MachineShell>
+
+                  <div className={`transition-opacity ${chromeDimmed ? "opacity-30" : ""}`}>
+                    <FlowRight label="proxy only" accent className="self-center px-1" />
+                  </div>
+                  <div className={`xl:hidden transition-opacity ${chromeDimmed ? "opacity-30" : ""}`}>
+                    <FlowDown label="proxy only" accent />
+                  </div>
+
+                  <MachineShell
+                    title="GPU server"
+                    meta="vLLM · offline · models · proxy only"
+                    brief="gpu-server"
+                    tip={tipHandlers}
+                    dimmed={shellDimmed("machine-gpu")}
+                    selected={activeFocus === "machine-gpu"}
+                    onSelectHeader={() => selectFocus("machine-gpu")}
+                  >
+                    <div className="grid gap-2 p-3">
+                      <Tile item={{ name: "Chat, code", detail: "General model.", icon: "chip", accent: true, brief: "chat-code" }} tip={tipHandlers} dimmed={tileDimmed("chat-code", "machine-gpu")} selected={activeFocus === "chat-code"} onSelect={() => selectFocus("chat-code")} />
+                      <Tile item={{ name: "Reasoning", detail: "Compliance, SQL.", icon: "chip", accent: true, brief: "reasoning" }} tip={tipHandlers} dimmed={tileDimmed("reasoning", "machine-gpu")} selected={activeFocus === "reasoning"} onSelect={() => selectFocus("reasoning")} />
+                      <Tile item={{ name: "Embeddings", detail: "Plus reranker.", icon: "chip", accent: true, brief: "embeddings" }} tip={tipHandlers} dimmed={tileDimmed("embeddings", "machine-gpu")} selected={activeFocus === "embeddings"} onSelect={() => selectFocus("embeddings")} />
+                    </div>
+                  </MachineShell>
+                </div>
               </div>
             </div>
           </div>
-        </div>
-      </div>
 
-      <div className="mt-12">
-        <p className="font-mono text-[0.75rem] tracking-[-0.015rem] text-accent uppercase">
-          B. Where it runs
-        </p>
-        <p className="mt-2 text-sm text-faint">Three machines for the pilot</p>
-
-        <div className="mt-4 grid gap-4 xl:grid-cols-[minmax(11rem,0.85fr)_minmax(0,1.4fr)_minmax(12rem,1fr)_minmax(13rem,1.05fr)]">
-          <MachineShell title="Laptops & CI" meta="Local and pipeline" brief="laptops" tip={tipHandlers}>
-            <div className="grid gap-3 p-3">
-              <Tile item={{ name: "Laptops", detail: "Devkit with the small bank.", icon: "laptop", brief: "laptops" }} tip={tipHandlers} />
-              <Tile item={{ name: "CI", detail: "Fresh bank for each eval run.", icon: "cycle", brief: "ci" }} tip={tipHandlers} />
+          <div className="order-2 hidden h-full min-w-0 flex-col xl:flex">
+            <RepoCard
+              title="air-bank-sim"
+              meta="Delivery · simulation VM, laptops, CI"
+              brief="air-bank-sim"
+              items={bankSim}
+              footer="Outside the platform: plays the bank."
+              tip={tipHandlers}
+              dimmed={repoDimmed("air-bank-sim")}
+              selected={activeRepo === "air-bank-sim"}
+              onSelectHeader={() => selectRepo("air-bank-sim")}
+              activeFocus={activeFocus}
+              onSelectItem={selectFocus}
+              fill={false}
+            />
+            <div
+              className={`flex min-h-24 flex-1 flex-col transition-opacity ${
+                chromeDimmed ? "opacity-30" : ""
+              }`}
+            >
+              <FlowDown label="make sim" tall />
             </div>
-          </MachineShell>
-
-          <MachineShell
-            title="AI app VM"
-            meta="Compose · core and modules · installs pinned releases"
-            brief="ai-app-vm"
-            accent
-            tip={tipHandlers}
-          >
-            <div className="grid gap-3 p-3">
-              <div className="grid gap-3 sm:grid-cols-3">
-                <Tile item={{ name: "Access", detail: "SSO and chat shell.", icon: "lock", accent: true, brief: "vm-access" }} tip={tipHandlers} />
-                <Tile item={{ name: "Gateway", detail: "Policy, route, budget.", icon: "cube-accent", accent: true, brief: "vm-gateway" }} tip={tipHandlers} />
-                <Tile item={{ name: "LLM proxy", detail: "Only path to models.", icon: "cube-accent", accent: true, brief: "vm-llm-proxy" }} tip={tipHandlers} />
+            <MachineShell
+              title="Simulation VM"
+              meta="8 vCPU · 32 GB · no GPU · outside the platform: plays the bank"
+              brief="simulation-vm"
+              tip={tipHandlers}
+              dimmed={shellDimmed("machine-sim")}
+              selected={activeFocus === "machine-sim"}
+              onSelectHeader={() => selectFocus("machine-sim")}
+            >
+              <div className="grid grid-cols-1 gap-2 p-3 sm:grid-cols-2">
+                <Tile item={{ name: "Core-DB", detail: "Customers, transactions.", icon: "db", brief: "sim-core-db" }} tip={tipHandlers} dimmed={tileDimmed("sim-core-db", "machine-sim")} selected={activeFocus === "sim-core-db"} onSelect={() => selectFocus("sim-core-db")} />
+                <Tile item={{ name: "Keycloak", detail: "Staff, groups, branches.", icon: "key", brief: "keycloak" }} tip={tipHandlers} dimmed={tileDimmed("keycloak", "machine-sim")} selected={activeFocus === "keycloak"} onSelect={() => selectFocus("keycloak")} />
+                <Tile item={{ name: "Documents", detail: "Policies.", icon: "sheet", brief: "sim-documents" }} tip={tipHandlers} dimmed={tileDimmed("sim-documents", "machine-sim")} selected={activeFocus === "sim-documents"} onSelect={() => selectFocus("sim-documents")} />
+                <Tile item={{ name: "Gitea", detail: "Repos and tickets.", icon: "git", brief: "sim-gitea" }} tip={tipHandlers} dimmed={tileDimmed("sim-gitea", "machine-sim")} selected={activeFocus === "sim-gitea"} onSelect={() => selectFocus("sim-gitea")} />
+                <Tile item={{ name: "Scenarios", detail: "Planted cases.", icon: "stack", brief: "sim-scenarios" }} tip={tipHandlers} dimmed={tileDimmed("sim-scenarios", "machine-sim")} selected={activeFocus === "sim-scenarios"} onSelect={() => selectFocus("sim-scenarios")} />
+                <Tile item={{ name: "Answer keys", detail: "Eval scoring.", icon: "sheet", brief: "sim-answer-keys" }} tip={tipHandlers} dimmed={tileDimmed("sim-answer-keys", "machine-sim")} selected={activeFocus === "sim-answer-keys"} onSelect={() => selectFocus("sim-answer-keys")} />
               </div>
-              <div className="grid gap-3 sm:grid-cols-3">
-                <Tile item={{ name: "Code", detail: "air-code module.", icon: "cube", brief: "vm-code" }} tip={tipHandlers} />
-                <Tile item={{ name: "Data", detail: "air-data module.", icon: "cube", brief: "vm-data" }} tip={tipHandlers} />
-                <Tile item={{ name: "Knowledge", detail: "air-knowledge module.", icon: "cube", brief: "vm-knowledge" }} tip={tipHandlers} />
+            </MachineShell>
+          </div>
+
+          <div className="order-3 xl:hidden">
+            <div className={`transition-opacity ${chromeDimmed ? "opacity-30" : ""}`}>
+              <FlowDown label="make sim" long />
+            </div>
+            <MachineShell
+              title="Simulation VM"
+              meta="8 vCPU · 32 GB · no GPU · outside the platform: plays the bank"
+              brief="simulation-vm"
+              tip={tipHandlers}
+              dimmed={shellDimmed("machine-sim")}
+              selected={activeFocus === "machine-sim"}
+              onSelectHeader={() => selectFocus("machine-sim")}
+            >
+              <div className="grid grid-cols-1 gap-2 p-3 sm:grid-cols-2">
+                <Tile item={{ name: "Core-DB", detail: "Customers, transactions.", icon: "db", brief: "sim-core-db" }} tip={tipHandlers} dimmed={tileDimmed("sim-core-db", "machine-sim")} selected={activeFocus === "sim-core-db"} onSelect={() => selectFocus("sim-core-db")} />
+                <Tile item={{ name: "Keycloak", detail: "Staff, groups, branches.", icon: "key", brief: "keycloak" }} tip={tipHandlers} dimmed={tileDimmed("keycloak", "machine-sim")} selected={activeFocus === "keycloak"} onSelect={() => selectFocus("keycloak")} />
+                <Tile item={{ name: "Documents", detail: "Policies.", icon: "sheet", brief: "sim-documents" }} tip={tipHandlers} dimmed={tileDimmed("sim-documents", "machine-sim")} selected={activeFocus === "sim-documents"} onSelect={() => selectFocus("sim-documents")} />
+                <Tile item={{ name: "Gitea", detail: "Repos and tickets.", icon: "git", brief: "sim-gitea" }} tip={tipHandlers} dimmed={tileDimmed("sim-gitea", "machine-sim")} selected={activeFocus === "sim-gitea"} onSelect={() => selectFocus("sim-gitea")} />
+                <Tile item={{ name: "Scenarios", detail: "Planted cases.", icon: "stack", brief: "sim-scenarios" }} tip={tipHandlers} dimmed={tileDimmed("sim-scenarios", "machine-sim")} selected={activeFocus === "sim-scenarios"} onSelect={() => selectFocus("sim-scenarios")} />
+                <Tile item={{ name: "Answer keys", detail: "Eval scoring.", icon: "sheet", brief: "sim-answer-keys" }} tip={tipHandlers} dimmed={tileDimmed("sim-answer-keys", "machine-sim")} selected={activeFocus === "sim-answer-keys"} onSelect={() => selectFocus("sim-answer-keys")} />
               </div>
-            </div>
-          </MachineShell>
+            </MachineShell>
+          </div>
 
-          <MachineShell
-            title="GPU server"
-            meta="vLLM · offline · models · proxy only"
-            brief="gpu-server"
-            tip={tipHandlers}
+          <div
+            className={`order-4 xl:col-span-2 transition-opacity ${chromeDimmed ? "opacity-30" : ""}`}
           >
-            <div className="grid gap-3 p-3">
-              <Tile item={{ name: "Chat, code", detail: "General model.", icon: "chip", accent: true, brief: "chat-code" }} tip={tipHandlers} />
-              <Tile item={{ name: "Reasoning", detail: "Compliance, SQL.", icon: "chip", accent: true, brief: "reasoning" }} tip={tipHandlers} />
-              <Tile item={{ name: "Embeddings", detail: "Plus reranker.", icon: "chip", accent: true, brief: "embeddings" }} tip={tipHandlers} />
-            </div>
-          </MachineShell>
-
-          <MachineShell
-            title="Simulation VM"
-            meta="8 vCPU · 32 GB · no GPU · outside the platform: plays the bank"
-            brief="simulation-vm"
-            tip={tipHandlers}
-          >
-            <div className="grid gap-3 p-3 sm:grid-cols-2">
-              <Tile item={{ name: "Core-DB", detail: "Customers, transactions.", icon: "db", brief: "sim-core-db" }} tip={tipHandlers} />
-              <Tile item={{ name: "Keycloak", detail: "Staff, groups, branches.", icon: "key", brief: "keycloak" }} tip={tipHandlers} />
-              <Tile item={{ name: "Documents", detail: "Policies.", icon: "sheet", brief: "sim-documents" }} tip={tipHandlers} />
-              <Tile item={{ name: "Gitea", detail: "Repos and tickets.", icon: "git", brief: "sim-gitea" }} tip={tipHandlers} />
-              <Tile item={{ name: "Scenarios", detail: "Planted cases.", icon: "stack", brief: "sim-scenarios" }} tip={tipHandlers} />
-              <Tile item={{ name: "Answer keys", detail: "Eval scoring.", icon: "sheet", brief: "sim-answer-keys" }} tip={tipHandlers} />
-            </div>
-          </MachineShell>
+            <FlowAcross label="SSO, MCP tools and connectors · network calls only, as with the real bank" />
+          </div>
         </div>
       </div>
 

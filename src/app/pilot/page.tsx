@@ -7,12 +7,27 @@ export const metadata: Metadata = {
   description: "Pilot setup and the 10-day delivery schedule.",
 };
 
-export default function PilotPage() {
+function PilotFallback() {
+  return (
+    <div className="min-w-0">
+      <div className="mb-4 flex h-[31px] justify-end">
+        <div className="w-72 border border-line bg-sunken" aria-hidden />
+      </div>
+      <div className="min-h-64 border border-line bg-sunken" aria-hidden />
+    </div>
+  );
+}
+
+export default function PilotPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ view?: string | string[] }>;
+}) {
   return (
     <article className="min-h-[calc(100dvh-72px)] bg-background">
       <div className="mx-auto w-full max-w-[1440px] px-4 py-4 lg:px-9">
-        <Suspense>
-          <PilotSwitch />
+        <Suspense fallback={<PilotFallback />}>
+          <PilotSwitch searchParams={searchParams} />
         </Suspense>
       </div>
     </article>

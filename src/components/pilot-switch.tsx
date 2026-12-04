@@ -1,9 +1,11 @@
 "use client";
 
+import { use } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { SummaryHosting } from "@/components/architecture-switch";
 import { PilotFlows } from "@/components/pilot-flows";
 import { PilotRepos } from "@/components/pilot-repos";
+import { PilotRuntime } from "@/components/pilot-runtime";
 import { PilotSchedule } from "@/components/pilot-schedule";
 import { PremisePanel } from "@/components/premise-panel";
 
@@ -22,14 +24,25 @@ function viewFromParam(value: string | null): View {
   return match?.id ?? "hosting";
 }
 
-export function PilotSwitch() {
+function paramView(value: string | string[] | undefined): string | null {
+  if (typeof value === "string") return value;
+  if (Array.isArray(value) && typeof value[0] === "string") return value[0];
+  return null;
+}
+
+export function PilotSwitch({
+  searchParams,
+}: {
+  searchParams: Promise<{ view?: string | string[] }>;
+}) {
   const router = useRouter();
   const pathname = usePathname();
-  const searchParams = useSearchParams();
-  const view = viewFromParam(searchParams.get("view"));
+  const clientParams = useSearchParams();
+  const serverParams = use(searchParams);
+  const view = viewFromParam(clientParams.get("view") ?? paramView(serverParams.view));
 
   function select(next: View) {
-    const params = new URLSearchParams(searchParams.toString());
+    const params = new URLSearchParams(clientParams.toString());
     if (next === "hosting") params.delete("view");
     else params.set("view", views.find((item) => item.id === next)!.label.toLowerCase());
     const query = params.toString();
@@ -68,7 +81,12 @@ export function PilotSwitch() {
           <PremisePanel />
         </div>
       ) : null}
-      {view === "setup" ? <PilotRepos /> : null}
+      {view === "setup" ? (
+        <div className="grid min-w-0 gap-6">
+          <PilotRepos />
+          <PilotRuntime />
+        </div>
+      ) : null}
       {view === "flows" ? <PilotFlows /> : null}
       {view === "schedule" ? <PilotSchedule /> : null}
     </div>

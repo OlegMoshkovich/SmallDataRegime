@@ -606,9 +606,10 @@ export function PilotSchedule() {
 
       <div className="mt-8 overflow-x-auto">
         <div className="min-w-[52rem]">
-          <p className="font-mono text-[0.75rem] tracking-[-0.015rem] text-accent uppercase">{board.label}</p>
-          <p className="mt-2 max-w-3xl text-sm leading-snug text-faint">{board.subtitle}</p>
-          <p className="mt-3 min-h-[1rem] font-mono text-[0.7rem] leading-none tracking-[-0.015rem] text-accent uppercase">
+          {board.subtitle ? (
+            <p className="max-w-3xl text-sm leading-snug text-faint">{board.subtitle}</p>
+          ) : null}
+          <p className="min-h-[1rem] font-mono text-[0.7rem] leading-none tracking-[-0.015rem] text-accent uppercase">
             {activeMilestone
               ? `Critical path through day ${activeMilestone.day} ${activeMilestone.label}`
               : "\u00a0"}

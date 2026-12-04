@@ -3,8 +3,8 @@ import type { Metadata } from "next";
 import { PilotSwitch } from "@/components/pilot-switch";
 
 export const metadata: Metadata = {
-  title: "Pilot",
-  description: "Pilot setup and the 10-day delivery schedule.",
+  title: "Implementation",
+  description: "Implementation setup, repositories, schedule, and delivery.",
 };
 
 function PilotFallback() {

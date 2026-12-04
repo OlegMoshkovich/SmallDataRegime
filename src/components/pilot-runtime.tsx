@@ -159,13 +159,6 @@ const platformChildIds = [
   ...platformServices.map((item) => item.id),
 ];
 
-const upgrades = [
-  "Each team moves OpenCode in its own repo when ready; its evals must pass first.",
-  "Platform CI tests the plugin, adapter, gateway, and UI against every OpenCode version in use.",
-  "The gateway refuses a module whose module.yaml is below the minimum plugin version.",
-  "Keep the three OpenCode versions close; the shared UI and gateway must support them all.",
-];
-
 function Icon({ kind }: { kind: IconKind }) {
   const accent = kind === "cube-accent";
   const stroke = accent ? "#FF5C00" : "#101010";
@@ -698,17 +691,11 @@ export function PilotRuntime() {
 
   return (
     <section className="min-w-0 border border-line bg-surface px-4 py-8 lg:px-8 lg:py-10">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <p className="flex items-center gap-2 font-mono text-[0.75rem] tracking-[-0.015rem] text-accent uppercase">
-            <span className="size-1.5 bg-accent" aria-hidden />
-            Runtime layout
-          </p>
-          <h2 className="mt-4 max-w-4xl text-lg leading-snug tracking-[-0.02em] text-foreground sm:text-xl">
-            Separate repos, a runtime in each. OpenCode untouched. Bank rules as shared packages.
-            One shared UI.
-          </h2>
-        </div>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <p className="flex items-center gap-2 font-mono text-[0.75rem] tracking-[-0.015rem] text-accent uppercase">
+          <span className="size-1.5 bg-accent" aria-hidden />
+          Runtime layout
+        </p>
         {activeFocus ? (
           <button
             type="button"
@@ -719,25 +706,10 @@ export function PilotRuntime() {
           </button>
         ) : null}
       </div>
-      <p className="mt-3 flex flex-wrap gap-x-4 gap-y-1 font-mono text-[0.65rem] tracking-[-0.015rem] text-muted uppercase">
-        <span>
-          <span className="text-accent">Orange</span> = bank rules as packages · request path
-        </span>
-        <span>
-          <span className="text-foreground">Grey</span> = local to that repo
-        </span>
-      </p>
-      <p className="mt-2 max-w-3xl text-sm text-faint">
-        Click any component to isolate it.
-      </p>
 
       <div className="mt-10">
         <p className="font-mono text-[0.75rem] tracking-[-0.015rem] text-accent uppercase">
           A. Repos
-        </p>
-        <p className="mt-2 max-w-3xl text-sm text-faint">
-          Platform team: bank rules and shared core. Each module team keeps its own OpenCode pin,
-          profile, tools, and images.
         </p>
 
         <div className="mt-6 grid items-stretch gap-4 xl:grid-cols-[minmax(16rem,0.95fr)_auto_minmax(0,1.8fr)]">
@@ -915,61 +887,6 @@ export function PilotRuntime() {
           </div>
         </div>
       </div>
-
-      <div
-        className={`mt-12 grid gap-8 transition-opacity lg:grid-cols-2 ${
-          chromeDimmed ? "opacity-30" : ""
-        }`}
-      >
-        <div>
-          <p className="font-mono text-[0.75rem] tracking-[-0.015rem] text-accent uppercase">
-            Upgrades without breaking a team
-          </p>
-          <ol className="mt-4 list-decimal space-y-3 pl-4 text-sm leading-relaxed text-faint">
-            {upgrades.map((item) => (
-              <li key={item}>{item}</li>
-            ))}
-          </ol>
-        </div>
-        <div>
-          <p className="font-mono text-[0.75rem] tracking-[-0.015rem] text-accent uppercase">
-            Who owns what
-          </p>
-          <dl className="mt-4 space-y-4 text-sm leading-relaxed">
-            <div>
-              <dt className="font-mono text-[0.65rem] tracking-[-0.015rem] text-foreground uppercase">
-                Platform team
-              </dt>
-              <dd className="mt-1 text-faint">
-                plugin, adapter, contracts, shared UI, access, gateway, proxy, audit
-              </dd>
-            </div>
-            <div>
-              <dt className="font-mono text-[0.65rem] tracking-[-0.015rem] text-foreground uppercase">
-                Module teams
-              </dt>
-              <dd className="mt-1 text-faint">
-                OpenCode version, profile, MCP tools, catalog or index, evals
-              </dd>
-            </div>
-            <div>
-              <dt className="font-mono text-[0.65rem] tracking-[-0.015rem] text-foreground uppercase">
-                Delivery team
-              </dt>
-              <dd className="mt-1 text-faint">deployments per bank, air-bank-sim</dd>
-            </div>
-          </dl>
-          <p className="mt-4 text-sm leading-relaxed text-faint">
-            Nobody patches OpenCode. Bank rules change only in the plugin, released as a new package
-            version every module picks up.
-          </p>
-        </div>
-      </div>
-
-      <p className="mt-8 max-w-3xl text-xs leading-relaxed text-faint">
-        Orange: shared bank rules and the request path. Each repo builds, tests, and releases its
-        own runtime; the plugin keeps the rules identical.
-      </p>
     </section>
   );
 }

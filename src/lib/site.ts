@@ -6,7 +6,7 @@ export const nav = [
       { href: "/research?group=sdr", label: "Small-data regime" },
       { href: "/research?group=hrm", label: "Hierarchical reasoning" },
       { href: "/research/market", label: "Market cases" },
-      { href: "/research/knowledge", label: "Knowledge" },
+      { href: "/research/knowledge", label: "Market composition" },
     ],
   },
   {
@@ -31,7 +31,7 @@ export const nav = [
   },
   {
     href: "/pilot",
-    label: "Pilot",
+    label: "Implementation",
     items: [
       { href: "/pilot?view=flow", label: "Flow" },
       { href: "/pilot?view=repositories", label: "Repositories" },

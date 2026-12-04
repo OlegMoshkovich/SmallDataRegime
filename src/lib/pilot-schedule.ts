@@ -40,7 +40,7 @@ export const scheduleBoards: ScheduleBoard[] = [
   {
     id: "overview",
     label: "Overview",
-    subtitle: "10-day schedule: 42 tasks, 7 work packages. Critical path in orange.",
+    subtitle: "",
     sections: [
       {
         id: "setup",
@@ -449,7 +449,7 @@ export const scheduleBoards: ScheduleBoard[] = [
   {
     id: "delivery",
     label: "Delivery",
-    subtitle: "stack, sample data, pilot deployment, demo. Orange: on the critical path.",
+    subtitle: "",
     sections: [
       {
         id: "own",
@@ -500,7 +500,7 @@ export const scheduleBoards: ScheduleBoard[] = [
       },
       {
         id: "shared",
-        label: "Shared with all teams",
+        label: "Share tasks",
         note: "everyone takes part",
         kind: "shared",
         tasks: [
@@ -576,7 +576,7 @@ export const scheduleBoards: ScheduleBoard[] = [
   {
     id: "platform",
     label: "Platform",
-    subtitle: "air-platform: contracts, core, tools, system. Orange: on the critical path.",
+    subtitle: "",
     sections: [
       {
         id: "own",
@@ -723,7 +723,7 @@ export const scheduleBoards: ScheduleBoard[] = [
       },
       {
         id: "shared",
-        label: "Shared with all teams",
+        label: "Share tasks",
         kind: "shared",
         tasks: [
           {
@@ -776,7 +776,7 @@ export const scheduleBoards: ScheduleBoard[] = [
   {
     id: "knowledge",
     label: "Knowledge",
-    subtitle: "air-knowledge: documents and search agent. Orange: on the critical path.",
+    subtitle: "",
     sections: [
       {
         id: "own",
@@ -832,7 +832,7 @@ export const scheduleBoards: ScheduleBoard[] = [
       },
       {
         id: "shared",
-        label: "Shared with all teams",
+        label: "Share tasks",
         kind: "shared",
         tasks: [
           {
@@ -883,7 +883,7 @@ export const scheduleBoards: ScheduleBoard[] = [
   {
     id: "data",
     label: "Data",
-    subtitle: "air-data: catalog and SQL agent. Orange: on the critical path.",
+    subtitle: "",
     sections: [
       {
         id: "own",
@@ -941,7 +941,7 @@ export const scheduleBoards: ScheduleBoard[] = [
       },
       {
         id: "shared",
-        label: "Shared with all teams",
+        label: "Share tasks",
         kind: "shared",
         tasks: [
           {
@@ -991,7 +991,7 @@ export const scheduleBoards: ScheduleBoard[] = [
   {
     id: "code",
     label: "Code",
-    subtitle: "air-code, built on OpenCode. Orange: on the critical path.",
+    subtitle: "",
     sections: [
       {
         id: "own",
@@ -1075,7 +1075,7 @@ export const scheduleBoards: ScheduleBoard[] = [
       },
       {
         id: "shared",
-        label: "Shared with all teams",
+        label: "Share tasks",
         kind: "shared",
         tasks: [
           {

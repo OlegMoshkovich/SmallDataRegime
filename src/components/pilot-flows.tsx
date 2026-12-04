@@ -256,10 +256,6 @@ export function PilotFlows() {
         <span className="size-1.5 bg-accent" aria-hidden />
         Flow
       </p>
-      <p className="mt-5 max-w-3xl text-base leading-relaxed text-faint">
-        How the system is composed, step by step. Three journeys share one core: open, ask, wait,
-        result, check, next. Click a stage to isolate that column.
-      </p>
 
       <div className="mt-10 overflow-x-auto">
         <div className="min-w-[58rem]">

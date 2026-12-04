@@ -82,22 +82,21 @@ export function Factory() {
       </p>
 
       <div className="mt-5 border border-line bg-sunken px-5 py-6 lg:px-8">
-        <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:gap-8">
-          <p className="shrink-0 text-lg leading-snug tracking-[-0.03em] lg:w-44">
-            Our planner vs typical agentic systems
-          </p>
+        <p className="text-lg leading-snug tracking-[-0.03em]">
+          Our planner vs typical agentic systems
+        </p>
 
-          <div className="flex min-w-0 flex-1 flex-col items-stretch gap-5 lg:flex-row lg:items-center lg:justify-center lg:gap-0">
-            <div className="flex justify-center lg:flex-1">
-              <Flow nodes={planner} />
-            </div>
-            <div
-              aria-hidden
-              className="h-px w-full bg-line-strong lg:mx-6 lg:h-16 lg:w-px lg:shrink-0"
-            />
-            <div className="flex justify-center lg:flex-1">
-              <Flow nodes={typical} />
-            </div>
+        <div className="relative mt-5 grid min-w-0 grid-cols-1 items-center gap-5 lg:grid-cols-2 lg:gap-0">
+          <div
+            aria-hidden
+            className="pointer-events-none absolute top-1/2 left-1/2 hidden h-16 w-px -translate-x-1/2 -translate-y-1/2 bg-line-strong lg:block"
+          />
+          <div className="flex min-w-0 justify-center px-2 lg:pr-8">
+            <Flow nodes={planner} />
+          </div>
+          <div aria-hidden className="h-px w-full bg-line-strong lg:hidden" />
+          <div className="flex min-w-0 justify-center px-2 lg:pl-8">
+            <Flow nodes={typical} />
           </div>
         </div>
       </div>

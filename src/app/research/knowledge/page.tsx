@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { KnowledgeSwitch } from "@/components/knowledge-switch";
 
 export const metadata: Metadata = {
-  title: "Knowledge",
+  title: "Market composition",
   description:
     "A map of human knowledge, from domain to specialty, and the mix of knowing each domain asks for.",
 };

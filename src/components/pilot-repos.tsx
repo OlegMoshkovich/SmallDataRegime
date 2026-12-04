@@ -715,14 +715,8 @@ export function PilotRepos() {
         </button>
       </div>
 
-      <div className="mt-5 flex flex-wrap items-end justify-between gap-3">
-        <p className="max-w-3xl text-base leading-relaxed text-faint">
-          Six repos and three machines: the platform, its modules and the simulated bank. How the
-          repos map to the machines that run the pilot. Orange marks shared control and the release
-          path. Click a repo header or any component to isolate it. Turn on Info and hover for the
-          full brief.
-        </p>
-        {chromeDimmed ? (
+      {chromeDimmed ? (
+        <div className="mt-5 flex justify-end">
           <button
             type="button"
             onClick={clearIsolation}
@@ -730,8 +724,8 @@ export function PilotRepos() {
           >
             Clear
           </button>
-        ) : null}
-      </div>
+        </div>
+      ) : null}
 
       <div className="mt-10">
         <p className="font-mono text-[0.75rem] tracking-[-0.015rem] text-accent uppercase">A. Repos</p>
@@ -969,14 +963,7 @@ export function PilotRepos() {
                   restDimmed ? "opacity-30" : ""
                 }`}
               >
-                B. Where it runs
-              </p>
-              <p
-                className={`mt-2 text-sm text-faint transition-opacity ${
-                  restDimmed ? "opacity-30" : ""
-                }`}
-              >
-                Three machines for the pilot. Click a machine or a tile to isolate it.
+                B. Machines
               </p>
 
               <div className="mt-4 grid items-stretch gap-4 xl:grid-cols-[minmax(10rem,0.8fr)_minmax(0,2.4fr)]">
@@ -1132,11 +1119,6 @@ export function PilotRepos() {
           </div>
         </div>
       </div>
-
-      <p className="mt-8 max-w-3xl text-xs leading-relaxed text-faint">
-        Orange: shared control and the release path. At a real bank, the simulation VM is replaced
-        by core banking, SharePoint, the directory and Git, as a configuration change.
-      </p>
 
       {tip ? (
         <div

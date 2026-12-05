@@ -5,7 +5,7 @@ export const metadata: Metadata = {
   title: {
     absolute: "The AIR lab",
   },
-  description: "Sample efficient. Model Agnostic. Fully private",
+  description: "Cost Effective. Private. Fully Owned.",
 };
 
 export default function SignInPage() {

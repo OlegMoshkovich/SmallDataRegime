@@ -28,7 +28,7 @@ export const metadata: Metadata = {
     default: "The AIR lab",
     template: "%s | The AIR lab",
   },
-  description: "Sample efficient. Model Agnostic. Fully private",
+  description: "Cost Effective. Private. Fully Owned.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

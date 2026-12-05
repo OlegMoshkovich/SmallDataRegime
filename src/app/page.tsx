@@ -15,7 +15,7 @@ export default function HomePage() {
           air-gapped intellegence
         </h1>
         <p className="mt-5 font-mono text-[clamp(0.75rem,1.15vw,1.15rem)] text-muted">
-          Sample efficient. Model agnostic. Fully owned.
+          Cost Effective. Private. Fully Owned.
         </p>
         <div className="mt-8 w-full max-w-[40rem]">
           <CommandBar />

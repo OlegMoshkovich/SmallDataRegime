@@ -86,14 +86,11 @@ export function Factory() {
           Our planner vs typical agentic systems
         </p>
 
-        <div className="relative mt-5 grid min-w-0 grid-cols-1 items-center gap-5 lg:grid-cols-2 lg:gap-0">
-          <div
-            aria-hidden
-            className="pointer-events-none absolute top-1/2 left-1/2 hidden h-16 w-px -translate-x-1/2 -translate-y-1/2 bg-line-strong lg:block"
-          />
+        <div className="mt-5 flex flex-col items-center gap-5 lg:flex-row lg:justify-center lg:gap-0">
           <div className="flex min-w-0 justify-center px-2 lg:pr-8">
             <Flow nodes={planner} />
           </div>
+          <div aria-hidden className="hidden h-16 w-px shrink-0 bg-line-strong lg:block" />
           <div aria-hidden className="h-px w-full bg-line-strong lg:hidden" />
           <div className="flex min-w-0 justify-center px-2 lg:pl-8">
             <Flow nodes={typical} />

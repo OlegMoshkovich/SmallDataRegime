@@ -22,12 +22,18 @@ function Arrow({
 function Block({
   title,
   children,
+  accent = false,
 }: {
   title: string;
   children?: React.ReactNode;
+  accent?: boolean;
 }) {
   return (
-    <div className="flex h-full flex-col border border-line bg-surface">
+    <div
+      className={`flex h-full flex-col border bg-surface ${
+        accent ? "border-accent" : "border-line"
+      }`}
+    >
       <p className="bg-sunken px-4 py-3 text-center text-sm font-medium tracking-[0.08em] uppercase">
         {title}
       </p>
@@ -102,7 +108,7 @@ export function Factory() {
 
       <div className="mt-6 grid items-center gap-4 lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)_auto_minmax(0,1fr)] lg:grid-rows-[auto_auto_auto] lg:gap-x-3 lg:gap-y-3">
         <div className="lg:col-start-3 lg:row-start-1">
-          <Block title="Optimizer">
+          <Block title="Optimizer" accent>
             Optimizes the components of the system to improve success criteria over
             training tasks. Based on Optimism in the Face of Uncertainty (OFU).
           </Block>

@@ -20,7 +20,7 @@ function Marker({ active = false }: { active?: boolean }) {
 
 export function ResearchRecord() {
   return (
-    <section id="validation" className="mx-auto w-full max-w-[1440px] px-4 pt-40 pb-16 lg:px-9 lg:pt-64 lg:pb-24">
+    <section id="validation" className="mx-auto w-full max-w-[1440px] px-4 py-16 lg:px-9 lg:py-24">
       <p className="font-mono text-[0.75rem] tracking-[-0.015rem] text-accent uppercase">
         Build on foundational research applied at scale
       </p>
@@ -75,7 +75,7 @@ export function ResearchRecord() {
         </div>
 
         <div className="grid gap-4">
-          <div className="border border-line bg-surface p-5">
+          <div className="border border-accent bg-surface p-5">
             <p className="text-sm leading-snug lg:text-base">
               OFUL becomes a basis for, and helps shape, billion-user-scale
               recommendation systems and methods now widely used across tech,

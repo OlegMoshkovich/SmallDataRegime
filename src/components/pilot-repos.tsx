@@ -29,6 +29,7 @@ type Item = {
   icon?: IconKind;
   accent?: boolean;
   later?: boolean;
+  note?: string;
 };
 
 type TipState = RepoBrief & { x: number; y: number };
@@ -433,6 +434,9 @@ function Tile({
             {item.name}
           </p>
           <p className="mt-1 break-words text-[0.65rem] leading-snug text-faint">{item.detail}</p>
+          {item.note ? (
+            <p className="mt-1 break-words text-[0.65rem] leading-snug text-faint">{item.note}</p>
+          ) : null}
         </div>
       </div>
     </button>
@@ -444,6 +448,7 @@ function MachineShell({
   meta,
   brief,
   accent,
+  tag,
   tip,
   children,
   dimmed = false,
@@ -454,6 +459,7 @@ function MachineShell({
   meta: string;
   brief: string;
   accent?: boolean;
+  tag?: string;
   tip: TipHandlers;
   children: ReactNode;
   dimmed?: boolean;
@@ -483,13 +489,20 @@ function MachineShell({
           }
         }}
       >
-        <p
-          className={`font-mono text-[0.75rem] tracking-[-0.015rem] uppercase ${
-            selected ? "text-foreground underline" : "text-accent"
-          }`}
-        >
-          {title}
-        </p>
+        <div className="flex items-start justify-between gap-3">
+          <p
+            className={`font-mono text-[0.75rem] tracking-[-0.015rem] uppercase ${
+              selected ? "text-foreground underline" : "text-accent"
+            }`}
+          >
+            {title}
+          </p>
+          {tag ? (
+            <span className="shrink-0 font-mono text-[0.6rem] tracking-[-0.015rem] text-accent uppercase">
+              {tag}
+            </span>
+          ) : null}
+        </div>
         <p className="mt-1 break-words text-xs leading-snug text-faint">{meta}</p>
       </button>
       {children}
@@ -500,7 +513,7 @@ function MachineShell({
 const platform: Item[] = [
   { name: "Contracts", detail: "Schemas, released as their own package.", icon: "sheet", brief: "contracts" },
   { name: "Access", detail: "SSO proxy, chat UI shell.", icon: "lock", brief: "access" },
-  { name: "Gateway", detail: "Who asks, policy, routing, budgets.", icon: "cube", brief: "gateway" },
+  { name: "Gateway", detail: "Who asks, which agent, policy, routing, budgets.", icon: "cube", brief: "gateway" },
   { name: "Agent runtime", detail: "Steps, limits, approvals; an SDK.", icon: "cube-accent", accent: true, brief: "agent-runtime" },
   { name: "LLM proxy", detail: "LiteLLM, the only path to models.", icon: "cube", brief: "llm-proxy" },
   { name: "Audit", detail: "One log writer for everything.", icon: "sheet", brief: "audit" },
@@ -523,7 +536,7 @@ const code: Item[] = [
 
 const data: Item[] = [
   { name: "Catalog", detail: "Tables, descriptions, grants.", icon: "db", brief: "catalog" },
-  { name: "SQL agent", detail: "Built on agent runtime.", icon: "cube-accent", accent: true, brief: "sql-agent" },
+  { name: "SQL agent", detail: "Built on agent runtime; runs each query as the user's group role.", icon: "cube-accent", accent: true, brief: "sql-agent" },
   { name: "module.yaml", detail: "Registers with the gateway.", icon: "sheet", brief: "module-yaml-data" },
   { name: "Evals", detail: "20 questions, correct SQL.", icon: "cycle", brief: "evals-data" },
   { name: "Ingestion", detail: "CDC from core banking.", icon: "stack", later: true, brief: "ingestion" },
@@ -532,7 +545,7 @@ const data: Item[] = [
 
 const knowledge: Item[] = [
   { name: "Connectors", detail: "SharePoint first.", icon: "stack", brief: "connectors" },
-  { name: "Index", detail: "Text and vectors.", icon: "db", brief: "index" },
+  { name: "Index", detail: "Text and vectors, with each document's access list cached from the documents API.", icon: "db", brief: "index" },
   { name: "Search agent", detail: "Built on agent runtime.", icon: "cube-accent", accent: true, brief: "search-agent" },
   { name: "module.yaml", detail: "Registers with the gateway.", icon: "sheet", brief: "module-yaml-knowledge" },
   { name: "Evals", detail: "30 questions, right sources.", icon: "cycle", brief: "evals-knowledge" },
@@ -543,6 +556,12 @@ const bankSim: Item[] = [
   { name: "Generator", detail: "Seeded customers, accounts, scenarios.", icon: "cycle", brief: "generator" },
   { name: "Core-DB", detail: "1,000 customers, 6 months, TRY.", icon: "db", brief: "core-db" },
   { name: "Identity", detail: "Keycloak staff, groups, branches.", icon: "key", brief: "identity" },
+  {
+    name: "Permissions",
+    detail: "Group roles in core-db, row-level security by branch, document access lists, Gitea repo access.",
+    icon: "lock",
+    brief: "permissions",
+  },
   { name: "Documents", detail: "About 30 policies, SharePoint-like API.", icon: "sheet", brief: "documents" },
   { name: "Gitea", detail: "Payments repo, 10 tickets.", icon: "git", brief: "gitea" },
   { name: "Scenarios", detail: "Planted AML and KYC cases.", icon: "stack", brief: "scenarios" },
@@ -738,6 +757,7 @@ export function PilotRepos() {
                 meta="Platform team · build 1 · AI app VM"
                 brief="air-platform"
                 items={platform}
+                footer="Holds AI-use rules only: who may use which agent, tool approvals, limits, output masking. No copy of data permissions."
                 tip={tipHandlers}
                 dimmed={repoDimmed("air-platform")}
                 selected={activeRepo === "air-platform"}
@@ -831,7 +851,7 @@ export function PilotRepos() {
                 meta="Delivery · simulation VM, laptops, CI"
                 brief="air-bank-sim"
                 items={bankSim}
-                footer="Outside the platform: plays the bank."
+                footer="Outside the platform: plays the bank and owns who may see what."
                 tip={tipHandlers}
                 dimmed={repoDimmed("air-bank-sim")}
                 selected={activeRepo === "air-bank-sim"}
@@ -1059,7 +1079,7 @@ export function PilotRepos() {
               meta="Delivery · simulation VM, laptops, CI"
               brief="air-bank-sim"
               items={bankSim}
-              footer="Outside the platform: plays the bank."
+              footer="Outside the platform: plays the bank and owns who may see what."
               tip={tipHandlers}
               dimmed={repoDimmed("air-bank-sim")}
               selected={activeRepo === "air-bank-sim"}
@@ -1079,18 +1099,19 @@ export function PilotRepos() {
               title="Simulation VM"
               meta="8 vCPU · 32 GB · no GPU · outside the platform: plays the bank"
               brief="simulation-vm"
+              tag="Source of access"
               tip={tipHandlers}
               dimmed={shellDimmed("machine-sim")}
               selected={activeFocus === "machine-sim"}
               onSelectHeader={() => selectFocus("machine-sim")}
             >
               <div className="grid grid-cols-1 gap-2 p-3 sm:grid-cols-2">
-                <Tile item={{ name: "Core-DB", detail: "Customers, transactions.", icon: "db", brief: "sim-core-db" }} tip={tipHandlers} dimmed={tileDimmed("sim-core-db", "machine-sim")} selected={activeFocus === "sim-core-db"} onSelect={() => selectFocus("sim-core-db")} />
-                <Tile item={{ name: "Keycloak", detail: "Staff, groups, branches.", icon: "key", brief: "keycloak" }} tip={tipHandlers} dimmed={tileDimmed("keycloak", "machine-sim")} selected={activeFocus === "keycloak"} onSelect={() => selectFocus("keycloak")} />
-                <Tile item={{ name: "Documents", detail: "Policies.", icon: "sheet", brief: "sim-documents" }} tip={tipHandlers} dimmed={tileDimmed("sim-documents", "machine-sim")} selected={activeFocus === "sim-documents"} onSelect={() => selectFocus("sim-documents")} />
-                <Tile item={{ name: "Gitea", detail: "Repos and tickets.", icon: "git", brief: "sim-gitea" }} tip={tipHandlers} dimmed={tileDimmed("sim-gitea", "machine-sim")} selected={activeFocus === "sim-gitea"} onSelect={() => selectFocus("sim-gitea")} />
+                <Tile item={{ name: "Core-DB", detail: "Customers, transactions.", note: "Group roles; branch staff see own branch; national IDs for KYC only.", icon: "db", brief: "sim-core-db" }} tip={tipHandlers} dimmed={tileDimmed("sim-core-db", "machine-sim")} selected={activeFocus === "sim-core-db"} onSelect={() => selectFocus("sim-core-db")} />
+                <Tile item={{ name: "Keycloak", detail: "Staff, groups, branches.", note: "Source of users, groups and branch.", icon: "key", brief: "keycloak" }} tip={tipHandlers} dimmed={tileDimmed("keycloak", "machine-sim")} selected={activeFocus === "keycloak"} onSelect={() => selectFocus("keycloak")} />
+                <Tile item={{ name: "Documents", detail: "Policies.", note: "Access list per document; hidden documents answer not found.", icon: "sheet", brief: "sim-documents" }} tip={tipHandlers} dimmed={tileDimmed("sim-documents", "machine-sim")} selected={activeFocus === "sim-documents"} onSelect={() => selectFocus("sim-documents")} />
+                <Tile item={{ name: "Gitea", detail: "Repos and tickets.", note: "Read and write per repo; air-code bot writes, people approve.", icon: "git", brief: "sim-gitea" }} tip={tipHandlers} dimmed={tileDimmed("sim-gitea", "machine-sim")} selected={activeFocus === "sim-gitea"} onSelect={() => selectFocus("sim-gitea")} />
                 <Tile item={{ name: "Scenarios", detail: "Planted cases.", icon: "stack", brief: "sim-scenarios" }} tip={tipHandlers} dimmed={tileDimmed("sim-scenarios", "machine-sim")} selected={activeFocus === "sim-scenarios"} onSelect={() => selectFocus("sim-scenarios")} />
-                <Tile item={{ name: "Answer keys", detail: "Eval scoring.", icon: "sheet", brief: "sim-answer-keys" }} tip={tipHandlers} dimmed={tileDimmed("sim-answer-keys", "machine-sim")} selected={activeFocus === "sim-answer-keys"} onSelect={() => selectFocus("sim-answer-keys")} />
+                <Tile item={{ name: "Answer keys", detail: "Eval scoring.", note: "Never reachable by agents.", icon: "sheet", brief: "sim-answer-keys" }} tip={tipHandlers} dimmed={tileDimmed("sim-answer-keys", "machine-sim")} selected={activeFocus === "sim-answer-keys"} onSelect={() => selectFocus("sim-answer-keys")} />
               </div>
             </MachineShell>
           </div>
@@ -1103,18 +1124,19 @@ export function PilotRepos() {
               title="Simulation VM"
               meta="8 vCPU · 32 GB · no GPU · outside the platform: plays the bank"
               brief="simulation-vm"
+              tag="Source of access"
               tip={tipHandlers}
               dimmed={shellDimmed("machine-sim")}
               selected={activeFocus === "machine-sim"}
               onSelectHeader={() => selectFocus("machine-sim")}
             >
               <div className="grid grid-cols-1 gap-2 p-3 sm:grid-cols-2">
-                <Tile item={{ name: "Core-DB", detail: "Customers, transactions.", icon: "db", brief: "sim-core-db" }} tip={tipHandlers} dimmed={tileDimmed("sim-core-db", "machine-sim")} selected={activeFocus === "sim-core-db"} onSelect={() => selectFocus("sim-core-db")} />
-                <Tile item={{ name: "Keycloak", detail: "Staff, groups, branches.", icon: "key", brief: "keycloak" }} tip={tipHandlers} dimmed={tileDimmed("keycloak", "machine-sim")} selected={activeFocus === "keycloak"} onSelect={() => selectFocus("keycloak")} />
-                <Tile item={{ name: "Documents", detail: "Policies.", icon: "sheet", brief: "sim-documents" }} tip={tipHandlers} dimmed={tileDimmed("sim-documents", "machine-sim")} selected={activeFocus === "sim-documents"} onSelect={() => selectFocus("sim-documents")} />
-                <Tile item={{ name: "Gitea", detail: "Repos and tickets.", icon: "git", brief: "sim-gitea" }} tip={tipHandlers} dimmed={tileDimmed("sim-gitea", "machine-sim")} selected={activeFocus === "sim-gitea"} onSelect={() => selectFocus("sim-gitea")} />
+                <Tile item={{ name: "Core-DB", detail: "Customers, transactions.", note: "Group roles; branch staff see own branch; national IDs for KYC only.", icon: "db", brief: "sim-core-db" }} tip={tipHandlers} dimmed={tileDimmed("sim-core-db", "machine-sim")} selected={activeFocus === "sim-core-db"} onSelect={() => selectFocus("sim-core-db")} />
+                <Tile item={{ name: "Keycloak", detail: "Staff, groups, branches.", note: "Source of users, groups and branch.", icon: "key", brief: "keycloak" }} tip={tipHandlers} dimmed={tileDimmed("keycloak", "machine-sim")} selected={activeFocus === "keycloak"} onSelect={() => selectFocus("keycloak")} />
+                <Tile item={{ name: "Documents", detail: "Policies.", note: "Access list per document; hidden documents answer not found.", icon: "sheet", brief: "sim-documents" }} tip={tipHandlers} dimmed={tileDimmed("sim-documents", "machine-sim")} selected={activeFocus === "sim-documents"} onSelect={() => selectFocus("sim-documents")} />
+                <Tile item={{ name: "Gitea", detail: "Repos and tickets.", note: "Read and write per repo; air-code bot writes, people approve.", icon: "git", brief: "sim-gitea" }} tip={tipHandlers} dimmed={tileDimmed("sim-gitea", "machine-sim")} selected={activeFocus === "sim-gitea"} onSelect={() => selectFocus("sim-gitea")} />
                 <Tile item={{ name: "Scenarios", detail: "Planted cases.", icon: "stack", brief: "sim-scenarios" }} tip={tipHandlers} dimmed={tileDimmed("sim-scenarios", "machine-sim")} selected={activeFocus === "sim-scenarios"} onSelect={() => selectFocus("sim-scenarios")} />
-                <Tile item={{ name: "Answer keys", detail: "Eval scoring.", icon: "sheet", brief: "sim-answer-keys" }} tip={tipHandlers} dimmed={tileDimmed("sim-answer-keys", "machine-sim")} selected={activeFocus === "sim-answer-keys"} onSelect={() => selectFocus("sim-answer-keys")} />
+                <Tile item={{ name: "Answer keys", detail: "Eval scoring.", note: "Never reachable by agents.", icon: "sheet", brief: "sim-answer-keys" }} tip={tipHandlers} dimmed={tileDimmed("sim-answer-keys", "machine-sim")} selected={activeFocus === "sim-answer-keys"} onSelect={() => selectFocus("sim-answer-keys")} />
               </div>
             </MachineShell>
           </div>
@@ -1122,7 +1144,7 @@ export function PilotRepos() {
           <div
             className={`order-4 xl:col-span-2 transition-opacity ${chromeDimmed ? "opacity-30" : ""}`}
           >
-            <FlowAcross label="SSO, MCP tools and connectors · network calls only, as with the real bank" />
+            <FlowAcross label="SSO, MCP tools and connectors · every call carries the user's token · the bank system decides" />
           </div>
         </div>
       </div>

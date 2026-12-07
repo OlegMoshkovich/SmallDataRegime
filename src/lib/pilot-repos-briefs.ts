@@ -284,6 +284,13 @@ export const repoBriefs: Record<string, RepoBrief> = {
       "Keycloak with staff users, groups and branches. The access proxy signs users in against it; groups drive every permission check in the gateway.",
     days: "About 40 staff users across the groups used in module.yaml files, with test passwords for the demo.",
   },
+  permissions: {
+    id: "permissions",
+    title: "Permissions",
+    means:
+      "The bank systems are the source of truth for who may see which data: group roles in core-db, row-level security by branch, document access lists, and Gitea repo access. The platform only holds rules about what the AI may do.",
+    how: "Every call carries the user's token; the bank system decides. The platform never keeps a copy of data permissions.",
+  },
   documents: {
     id: "documents",
     title: "Documents",

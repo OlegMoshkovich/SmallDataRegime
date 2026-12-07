@@ -1387,7 +1387,7 @@ export function TtsSwitch() {
               the enterprise until the new copy is trusted.
             </p>
             <p className="mt-4 max-w-xl text-base leading-snug text-faint">
-              On-prem databases need a network path from the cloud first: a VPN or a private line,
+              Air-gapped databases need a network path from the cloud first: a VPN or a private line,
               with no public endpoint. Unity Catalog registers the source before anyone queries it,
               so the grant on the new table matches the grant on the old one.
             </p>

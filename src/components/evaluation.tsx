@@ -135,7 +135,7 @@ export function Evaluation() {
         Evaluation results
       </p>
       <h2 className="mt-3 text-[1.75rem] leading-[1.08] tracking-[-0.04em] lg:text-[2.25rem]">
-        Our on-premise agents outperform today&apos;s leading AI models{" "}
+        Our air-gapped agents outperform today&apos;s leading AI models{" "}
         <span className="lg:block">on expert reasoning tasks at a fraction of the cost.</span>
       </h2>
       <p className="mt-3 text-sm leading-snug lg:text-base">

@@ -48,7 +48,7 @@ export function FeatureArt({ slug }: { slug: string }) {
   if (slug === "machines") {
     return (
       <Frame>
-        <Label>Lab machine · on prem</Label>
+        <Label>Lab machine · air-gapped</Label>
         <div className="mt-8 flex flex-1 items-center justify-center">
           <div className="relative size-36 border border-white/20">
             <div className="absolute inset-3 border border-white/15" />

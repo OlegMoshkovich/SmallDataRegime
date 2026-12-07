@@ -2,7 +2,7 @@
 
 import { Fragment, useEffect, useLayoutEffect, useRef, useState } from "react";
 
-type Placement = "On-prem" | "Frontier" | "Held";
+type Placement = "Air-gapped" | "Frontier" | "Held";
 
 type Doc = {
   title: string;
@@ -123,7 +123,7 @@ const samples: { label: string; query: string; route: Route }[] = [
       documents: ["checklist", "case-file"],
       agent: "Compliance",
       model: "Qwen 30B",
-      placement: "On-prem",
+      placement: "Air-gapped",
       gate: {
         label: "Decision",
         text: "Unsupported items left blank. A human owns the case.",
@@ -139,7 +139,7 @@ const samples: { label: string; query: string; route: Route }[] = [
       documents: ["wire-record"],
       agent: "Customer support",
       model: "Qwen 30B",
-      placement: "On-prem",
+      placement: "Air-gapped",
       gate: {
         label: "Write",
         text: "Read only. No message sent.",
@@ -160,7 +160,7 @@ const samples: { label: string; query: string; route: Route }[] = [
       },
       agent: "AML investigation",
       model: "Qwen 30B",
-      placement: "On-prem",
+      placement: "Air-gapped",
       gate: {
         label: "Draft",
         text: "Narrative drafted. A human owns the disposition. Nothing filed.",
@@ -180,7 +180,7 @@ const samples: { label: string; query: string; route: Route }[] = [
       },
       agent: "SME manager",
       model: "Qwen 30B",
-      placement: "On-prem",
+      placement: "Air-gapped",
       gate: {
         label: "Preview",
         text: "File prepared. Waiting for the owner. Nothing submitted.",
@@ -286,7 +286,7 @@ function OperateDiagram({ route, step }: { route: Route | null; step: number }) 
                 id: "model",
                 label: route.model,
                 note:
-                  route.placement === "On-prem"
+                  route.placement === "Air-gapped"
                     ? "Frontier not allowed. Stays on the enterprise's machines."
                     : route.placement === "Held"
                       ? "The model stays held."
@@ -380,7 +380,7 @@ function routeQuery(text: string): Route {
       documents: ["client-file"],
       agent: "Compliance",
       model: "Qwen 30B",
-      placement: "On-prem",
+      placement: "Air-gapped",
       gate: {
         label: "Decision",
         text: "Read only. A human owns the next step.",
@@ -693,7 +693,7 @@ export function DemoChat({
               <p className={`mt-2 text-sm leading-snug ${step >= 4 ? "" : "text-faint"}`}>
                 {step >= 4 && route ? `${route.model}  ·  ${route.placement}` : "Waiting"}
               </p>
-              {step >= 4 && route?.placement === "On-prem" ? (
+              {step >= 4 && route?.placement === "Air-gapped" ? (
                 <p className="mt-2 text-sm leading-snug text-faint">
                   Frontier not allowed. Stays on the enterprise's machines.
                 </p>

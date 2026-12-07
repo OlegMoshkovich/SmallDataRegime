@@ -306,7 +306,7 @@ function HostingMobile({
       viewBox="0 0 368 1200"
       className="block h-auto w-full"
       role="img"
-      aria-label="On premise hosting. The proxy serves the chat and the gateway. The gateway calls Redis, Postgres, the agent workers, and the model proxy. The model proxy is the only path to the GPU ports and to the egress proxy."
+      aria-label="Air-gapped hosting. The proxy serves the chat and the gateway. The gateway calls Redis, Postgres, the agent workers, and the model proxy. The model proxy is the only path to the GPU ports and to the egress proxy."
     >
       <g
         opacity={fade("humans")}
@@ -820,7 +820,7 @@ export function SummaryHosting() {
           viewBox="0 0 1120 760"
           className="block h-auto w-full min-w-[64rem]"
           role="img"
-          aria-label="On premise hosting. The proxy serves the chat and the gateway. The gateway calls Redis, Postgres, the agent workers, and the model proxy. The model proxy is the only path to the GPU ports and to the egress proxy."
+          aria-label="Air-gapped hosting. The proxy serves the chat and the gateway. The gateway calls Redis, Postgres, the agent workers, and the model proxy. The model proxy is the only path to the GPU ports and to the egress proxy."
         >
           <rect x={frameX} y="156" width={frameW} height="312" fill="#f4f3f2" stroke="#d6d3d2" />
           <rect x={frameX} y="584" width={frameW} height="140" fill="#f4f3f2" stroke="#d6d3d2" />
@@ -1493,7 +1493,7 @@ export function ArchitectureSwitch() {
                 <p className="mt-3 text-base leading-relaxed text-faint">
                   Client files, positions, credit memos, and anything else the enterprise is not free to
                   send out. The orchestrator opens them in place and the agent answers with an
-                  on-prem model. Qwen 30B and DeepSeek are the models for this class.
+                  air-gapped model. Qwen 30B and DeepSeek are the models for this class.
                 </p>
               </article>
               <article className="border border-line bg-surface p-5">
@@ -1503,7 +1503,7 @@ export function ArchitectureSwitch() {
                 <p className="mt-3 text-base leading-relaxed text-faint">
                   A question that opens no such material: wording, a public product, a general
                   method. The orchestrator may call Claude. The frontier model never receives the
-                  file the on-prem path was built to keep.
+                  file the air-gapped path was built to keep.
                 </p>
               </article>
             </div>

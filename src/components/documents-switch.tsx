@@ -98,7 +98,7 @@ const sourceFamilies: {
     use: "What the company told this customer",
   },
   {
-    title: "On-prem stores",
+    title: "Air-gapped stores",
     stores: "File shares and internal apps",
     query: "Crawl over a private network",
     use: "Systems that never moved to the cloud",
@@ -491,7 +491,7 @@ export function DocumentsSwitch() {
           </Section>
           <Section eyebrow="From a file to a result">
             <p className="mt-5 max-w-xl text-base leading-snug text-faint">
-              SaaS sources are reached over HTTPS. An on-prem system is reached over a private network. Either way the connector writes into the tenant, and the source keeps the file.
+              SaaS sources are reached over HTTPS. An air-gapped system is reached over a private network. Either way the connector writes into the tenant, and the source keeps the file.
             </p>
             <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {[

@@ -122,7 +122,7 @@ export function PremisePanel() {
       </section>
 
       <section className="border border-line bg-surface px-4 py-8 lg:px-8 lg:py-10">
-        <Eyebrow>On premise hosting</Eyebrow>
+        <Eyebrow>Air-gapped hosting</Eyebrow>
         <div className="mt-10 grid items-start gap-4 lg:grid-cols-[minmax(0,1.8fr)_minmax(14rem,0.7fr)]">
           <div className="border border-line p-4">
             <p className="font-mono text-[0.75rem] tracking-[-0.015rem] uppercase">

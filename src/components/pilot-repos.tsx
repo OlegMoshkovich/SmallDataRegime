@@ -803,7 +803,7 @@ export function PilotRepos() {
                   />
                 </div>
                 <div
-                  className={`mt-2 flex items-center justify-center gap-2 text-muted transition-opacity ${
+                  className={`mt-2 flex flex-col items-center gap-1.5 text-muted transition-opacity ${
                     restDimmed ? "opacity-30" : ""
                   }`}
                   aria-hidden
@@ -811,8 +811,15 @@ export function PilotRepos() {
                   <p className="text-center text-[0.7rem] leading-snug">
                     Each module releases versioned images, pinned in system/versions.yaml
                   </p>
-                  <svg viewBox="0 0 12 10" className="size-2.5 shrink-0" fill="currentColor">
-                    <path d="M6 10 0 0h12Z" />
+                  <svg
+                    viewBox="0 0 12 36"
+                    className="h-9 w-3 shrink-0"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.4"
+                    strokeLinecap="square"
+                  >
+                    <path d="M6 0v28M2 24l4 8 4-8" />
                   </svg>
                 </div>
               </div>

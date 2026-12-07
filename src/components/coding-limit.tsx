@@ -50,7 +50,7 @@ const steps = [
   },
   {
     title: "9. Review and commit",
-    body: "The agent summarizes the change across all three layers, the edge cases it tested, and the audit trail it added. The developer reviews the diff and, with their OK, it creates a branch and commits. The pull request then goes through the enterprise's normal code review and release process. In the enterprise's own setup, the model call would go to the on-premise LLM proxy, so no code leaves the enterprise.",
+    body: "The agent summarizes the change across all three layers, the edge cases it tested, and the audit trail it added. The developer reviews the diff and, with their OK, it creates a branch and commits. The pull request then goes through the enterprise's normal code review and release process. In the enterprise's own setup, the model call would go to the air-gapped LLM proxy, so no code leaves the enterprise.",
     on: ["you", "ay", "loop", "perm", "at", "tools", "tB", "ar", "repo", "rG", "rD", "rB", "rF"],
   },
 ] as const;

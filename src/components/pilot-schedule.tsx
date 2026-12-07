@@ -72,6 +72,8 @@ function TaskMeta({
   onToggleDeps,
   interactive,
   onOpenTask,
+  complete,
+  onToggleComplete,
 }: {
   task: ScheduleTask;
   kind: ScheduleSection["kind"];
@@ -79,25 +81,53 @@ function TaskMeta({
   onToggleDeps: (kind: "waits" | "others") => void;
   interactive: boolean;
   onOpenTask?: (taskId: string) => void;
+  complete: boolean;
+  onToggleComplete: () => void;
 }) {
   const waits = task.waitsOn?.length ? resolveTasks(task.waitsOn) : [];
   const others = task.othersWait?.length ? resolveTasks(task.othersWait) : [];
 
   return (
-    <div className="min-w-0">
-      {onOpenTask ? (
+    <div className={`min-w-0 ${complete ? "opacity-60" : ""}`}>
+      <div className="flex items-start gap-2">
         <button
           type="button"
-          onClick={() => onOpenTask(task.id)}
-          className="font-mono text-[0.7rem] tracking-[-0.015rem] text-foreground hover:underline"
+          role="switch"
+          aria-checked={complete}
+          aria-label={complete ? `Mark ${task.id} not done` : `Mark ${task.id} done`}
+          onClick={onToggleComplete}
+          className={`mt-0.5 flex size-3.5 shrink-0 items-center justify-center border ${
+            complete ? "border-accent bg-accent text-background" : "border-line-strong bg-surface"
+          }`}
         >
-          <span className="text-muted">{task.id}</span> {task.title}
+          {complete ? (
+            <svg viewBox="0 0 12 12" className="size-2.5" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
+              <path d="M2.5 6.5 5 9l4.5-5.5" />
+            </svg>
+          ) : null}
         </button>
-      ) : (
-        <p className="font-mono text-[0.7rem] tracking-[-0.015rem] text-foreground">
-          <span className="text-muted">{task.id}</span> {task.title}
-        </p>
-      )}
+        <div className="min-w-0 flex-1">
+          {onOpenTask ? (
+            <button
+              type="button"
+              onClick={() => onOpenTask(task.id)}
+              className={`font-mono text-[0.7rem] tracking-[-0.015rem] hover:underline ${
+                complete ? "text-muted line-through" : "text-foreground"
+              }`}
+            >
+              <span className="text-muted">{task.id}</span> {task.title}
+            </button>
+          ) : (
+            <p
+              className={`font-mono text-[0.7rem] tracking-[-0.015rem] ${
+                complete ? "text-muted line-through" : "text-foreground"
+              }`}
+            >
+              <span className="text-muted">{task.id}</span> {task.title}
+            </p>
+          )}
+        </div>
+      </div>
       <p className="mt-1 text-[0.7rem] leading-snug text-faint">{task.detail}</p>
       {task.done ? (
         <p className="mt-1 text-[0.65rem] leading-snug text-muted">Done when: {task.done}</p>
@@ -137,9 +167,20 @@ function TaskMeta({
           </p>
         )
       ) : null}
-      {kind === "wait" ? null : task.critical ? (
-        <p className="mt-1 font-mono text-[0.6rem] tracking-[-0.015rem] text-accent uppercase">Critical path</p>
-      ) : null}
+      <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1">
+        {kind === "wait" ? null : task.critical ? (
+          <p className="font-mono text-[0.6rem] tracking-[-0.015rem] text-accent uppercase">Critical path</p>
+        ) : null}
+        <button
+          type="button"
+          onClick={onToggleComplete}
+          className={`font-mono text-[0.6rem] tracking-[-0.015rem] uppercase ${
+            complete ? "text-accent" : "text-muted hover:text-foreground"
+          }`}
+        >
+          {complete ? "Done" : "Mark done"}
+        </button>
+      </div>
     </div>
   );
 }
@@ -263,6 +304,8 @@ function TaskRow({
   infoOn = false,
   onShowTip,
   onHideTip,
+  doneIds,
+  onToggleComplete,
 }: {
   task: ScheduleTask;
   kind: ScheduleSection["kind"];
@@ -272,9 +315,12 @@ function TaskRow({
   infoOn?: boolean;
   onShowTip?: (event: ReactMouseEvent, taskId: string) => void;
   onHideTip?: () => void;
+  doneIds: Set<string>;
+  onToggleComplete: (taskId: string) => void;
 }) {
   const waiting = kind === "wait";
   const critical = Boolean(task.critical) && !waiting;
+  const complete = doneIds.has(task.id);
   const [openDeps, setOpenDeps] = useState<"waits" | "others" | null>(null);
   const deps =
     openDeps === "waits" && task.waitsOn
@@ -311,19 +357,23 @@ function TaskRow({
           onToggleDeps={(next) => setOpenDeps((current) => (current === next ? null : next))}
           interactive={!nested}
           onOpenTask={nested ? onOpenTask : undefined}
+          complete={complete}
+          onToggleComplete={() => onToggleComplete(task.id)}
         />
         <div className="relative min-h-8 min-w-0 overflow-hidden">
           <DayGrid />
           <div
             className={`absolute top-1/2 h-5 -translate-y-1/2 ${
-              waiting
-                ? "border border-dashed border-foreground/50 bg-transparent"
-                : critical
-                  ? "border border-accent bg-accent"
-                  : "border border-foreground/30 bg-[#d6d3d2]"
+              complete
+                ? "border border-accent/50 bg-accent/25"
+                : waiting
+                  ? "border border-dashed border-foreground/50 bg-transparent"
+                  : critical
+                    ? "border border-accent bg-accent"
+                    : "border border-foreground/30 bg-[#d6d3d2]"
             }`}
             style={barStyle(task)}
-            title={`${task.id} · day ${task.start}–${task.end}`}
+            title={`${task.id} · day ${task.start}–${task.end}${complete ? " · done" : ""}`}
           />
         </div>
       </div>
@@ -339,6 +389,9 @@ function TaskRow({
               kind="own"
               nested
               onOpenTask={onOpenTask}
+              infoOn={infoOn}
+              doneIds={doneIds}
+              onToggleComplete={onToggleComplete}
             />
           ))}
         </div>
@@ -357,6 +410,8 @@ function SectionBlock({
   infoOn,
   onShowTip,
   onHideTip,
+  doneIds,
+  onToggleComplete,
 }: {
   section: ScheduleSection;
   open: boolean;
@@ -367,6 +422,8 @@ function SectionBlock({
   infoOn: boolean;
   onShowTip: (event: ReactMouseEvent, taskId: string) => void;
   onHideTip: () => void;
+  doneIds: Set<string>;
+  onToggleComplete: (taskId: string) => void;
 }) {
   const tasks =
     milestoneDay === null
@@ -407,6 +464,8 @@ function SectionBlock({
               infoOn={infoOn}
               onShowTip={onShowTip}
               onHideTip={onHideTip}
+              doneIds={doneIds}
+              onToggleComplete={onToggleComplete}
             />
           ))}
         </div>
@@ -415,11 +474,28 @@ function SectionBlock({
   );
 }
 
+const DONE_STORAGE_KEY = "pilot-schedule-done";
+
+function readDoneIds() {
+  if (typeof window === "undefined") return new Set<string>();
+  try {
+    const raw = window.localStorage.getItem(DONE_STORAGE_KEY);
+    if (!raw) return new Set<string>();
+    const parsed = JSON.parse(raw) as unknown;
+    if (!Array.isArray(parsed)) return new Set<string>();
+    return new Set(parsed.filter((id): id is string => typeof id === "string"));
+  } catch {
+    return new Set<string>();
+  }
+}
+
 export function PilotSchedule() {
   const sectionRef = useRef<HTMLElement>(null);
   const [boardId, setBoardId] = useState(scheduleBoards[0].id);
   const board = scheduleBoards.find((item) => item.id === boardId) ?? scheduleBoards[0];
   const [openIds, setOpenIds] = useState<Set<string>>(() => new Set());
+  const [doneIds, setDoneIds] = useState<Set<string>>(() => new Set());
+  const [doneReady, setDoneReady] = useState(false);
   const [focusTaskId, setFocusTaskId] = useState<string | null>(null);
   const [milestoneDay, setMilestoneDay] = useState<number | null>(null);
   const [infoOn, setInfoOn] = useState(false);
@@ -437,7 +513,7 @@ export function PilotSchedule() {
     milestoneDay === null
       ? null
       : scheduleMilestones.find((item) => item.day === milestoneDay) ?? null;
-  const showInfo = infoOn && board.id === "overview";
+  const showInfo = infoOn;
 
   function placeTip(event: { clientX: number; clientY: number }, taskId: string) {
     const brief = scheduleBriefs[taskId];
@@ -526,8 +602,27 @@ export function PilotSchedule() {
     setOpenIds(new Set());
   }
 
+  function toggleComplete(taskId: string) {
+    setDoneIds((current) => {
+      const next = new Set(current);
+      if (next.has(taskId)) next.delete(taskId);
+      else next.add(taskId);
+      return next;
+    });
+  }
+
   const allOpen = board.sections.every((section) => openIds.has(section.id));
   const noneOpen = board.sections.every((section) => !openIds.has(section.id));
+
+  useEffect(() => {
+    setDoneIds(readDoneIds());
+    setDoneReady(true);
+  }, []);
+
+  useEffect(() => {
+    if (!doneReady) return;
+    window.localStorage.setItem(DONE_STORAGE_KEY, JSON.stringify([...doneIds]));
+  }, [doneIds, doneReady]);
 
   useEffect(() => {
     if (!focusTaskId) return;
@@ -542,6 +637,25 @@ export function PilotSchedule() {
     };
   }, [focusTaskId, boardId, openIds]);
 
+  useEffect(() => {
+    function onKey(event: KeyboardEvent) {
+      if (event.metaKey || event.ctrlKey || event.altKey) return;
+      if (event.key !== "i" && event.key !== "I") return;
+      const target = event.target as HTMLElement | null;
+      if (target) {
+        const tag = target.tagName;
+        if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || target.isContentEditable) {
+          return;
+        }
+      }
+      event.preventDefault();
+      setInfoOn((value) => !value);
+      setTip(null);
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
   return (
     <section
       ref={sectionRef}
@@ -555,34 +669,34 @@ export function PilotSchedule() {
           <span className="size-1.5 bg-accent" aria-hidden />
           Schedule
         </p>
-        {board.id === "overview" ? (
-          <button
-            type="button"
-            role="switch"
-            aria-checked={infoOn}
-            aria-label="Show hover details"
-            onClick={() => {
-              setInfoOn((value) => !value);
-              setTip(null);
-            }}
-            className="inline-flex h-4 items-center gap-2"
+        <button
+          type="button"
+          role="switch"
+          aria-checked={infoOn}
+          aria-keyshortcuts="i"
+          aria-label="Show task details and mark done. Press I to toggle."
+          title="Press I to toggle"
+          onClick={() => {
+            setInfoOn((value) => !value);
+            setTip(null);
+          }}
+          className="inline-flex h-4 items-center gap-2"
+        >
+          <span
+            className={`relative h-4 w-[34px] shrink-0 rounded-full border border-foreground ${
+              infoOn ? "bg-foreground" : "bg-[#f4f3f2]"
+            }`}
           >
             <span
-              className={`relative h-4 w-[34px] shrink-0 rounded-full border border-foreground ${
-                infoOn ? "bg-foreground" : "bg-[#f4f3f2]"
+              className={`absolute top-1/2 size-2.5 -translate-y-1/2 rounded-full ${
+                infoOn ? "right-[3px] bg-white" : "left-[3px] bg-foreground"
               }`}
-            >
-              <span
-                className={`absolute top-1/2 size-2.5 -translate-y-1/2 rounded-full ${
-                  infoOn ? "right-[3px] bg-white" : "left-[3px] bg-foreground"
-                }`}
-              />
-            </span>
-            <span className="font-mono text-[11px] leading-none tracking-[-0.015rem] text-muted uppercase">
-              Info
-            </span>
-          </button>
-        ) : null}
+            />
+          </span>
+          <span className="font-mono text-[11px] leading-none tracking-[-0.015rem] text-muted uppercase">
+            Info <span className="text-faint">· I</span>
+          </span>
+        </button>
       </div>
       <div className="mt-8 flex flex-wrap gap-2" role="tablist" aria-label="Schedule board">
         {scheduleBoards.map((item) => {
@@ -635,6 +749,8 @@ export function PilotSchedule() {
                 infoOn={showInfo}
                 onShowTip={showTip}
                 onHideTip={hideTip}
+                doneIds={doneIds}
+                onToggleComplete={toggleComplete}
               />
             ))}
           </div>

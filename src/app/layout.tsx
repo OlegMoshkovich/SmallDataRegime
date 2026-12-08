@@ -25,8 +25,8 @@ const archivo = Archivo({
 
 export const metadata: Metadata = {
   title: {
-    default: "The AIR lab",
-    template: "%s | The AIR lab",
+    default: "AIR",
+    template: "AIR | %s",
   },
   description: "Cost Effective. Private. Fully Owned.",
 };

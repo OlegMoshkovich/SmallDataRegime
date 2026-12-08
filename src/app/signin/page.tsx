@@ -3,7 +3,7 @@ import { SignInForm } from "@/components/sign-in-form";
 
 export const metadata: Metadata = {
   title: {
-    absolute: "The AIR lab",
+    absolute: "AIR",
   },
   description: "Cost Effective. Private. Fully Owned.",
 };

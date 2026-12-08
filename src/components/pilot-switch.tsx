@@ -4,7 +4,7 @@ import { use } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { SummaryHosting } from "@/components/architecture-switch";
 import { PilotFlows } from "@/components/pilot-flows";
-import { PilotImplemented, PilotRepos } from "@/components/pilot-repos";
+import { PilotRepos } from "@/components/pilot-repos";
 import { PilotRuntime } from "@/components/pilot-runtime";
 import { PilotSchedule } from "@/components/pilot-schedule";
 import { PremisePanel } from "@/components/premise-panel";
@@ -85,7 +85,6 @@ export function PilotSwitch({
         <div className="grid min-w-0 gap-6">
           <PilotRepos />
           <PilotRuntime />
-          <PilotImplemented />
         </div>
       ) : null}
       {view === "flows" ? <PilotFlows /> : null}

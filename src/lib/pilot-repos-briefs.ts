@@ -68,7 +68,7 @@ export const repoBriefs: Record<string, RepoBrief> = {
     id: "tools",
     title: "Tools",
     means:
-      "Shared MCP servers that more than one module needs. First two: git (clone, branch, diff) and Jira (read ticket, comment).",
+      "Shared MCP servers that more than one module needs. First two: git (clone, branch, diff) and Jira (read ticket, comment). Not built yet — hello-module demo tools only.",
     how: "A tool used by one module only lives in that module's repo; it moves here when a second module needs it.",
     days: "Git and Jira, each with its bank block (side effects, approval, classification).",
   },
@@ -259,70 +259,70 @@ export const repoBriefs: Record<string, RepoBrief> = {
   "air-bank-sim": {
     id: "air-bank-sim",
     title: "air-bank-sim",
-    owner: "Delivery · simulation VM, laptops, CI",
+    owner: "Delivery · simulation VM, laptops, CI · 9 / 9 implemented",
     means:
-      "A fake bank with fake data that plays the real bank's systems. Outside the platform: talked to only over the network, exactly as core banking, SharePoint, directory and Git will be. No real customer data.",
+      "This lab repo only (The-AIR-Bank). Outside the platform: plays the bank and owns who may see what. Talked to only over the network. Also ships the records viewer, db/apply_permissions.sh, and public deploy under the-air-bank.com.",
   },
   generator: {
     id: "generator",
     title: "Generator",
     means:
-      "Creates the whole bank from a fixed seed: customers, accounts, transactions, staff, documents, tickets and planted scenarios. Same seed always gives the same bank.",
+      "Creates the whole bank from a fixed seed (2026): customers, accounts, transactions, staff, documents, tickets and planted scenarios. Same seed always gives the same bank.",
     days: "One seed for the small profile, one for the full profile.",
   },
   "core-db": {
     id: "core-db",
     title: "Core-DB",
     means:
-      "Postgres with about 1,000 customers, accounts, cards and 6 months of TRY transactions, plus branches and products. Turkish names and IBANs look real but are generated.",
+      "Postgres 16 with schema core: about 1,000 customers (full) / 200 (small), accounts, cards and ~6 months of TRY/USD/EUR transactions, plus branches and products.",
     how: "Used by air-data (read-only replica) and the scenarios.",
   },
   identity: {
     id: "identity",
     title: "Identity",
     means:
-      "Keycloak with staff users, groups and branches. The access proxy signs users in against it; groups drive every permission check in the gateway.",
-    days: "About 40 staff users across the groups used in module.yaml files, with test passwords for the demo.",
+      "Keycloak realm bank-sim with 40 staff, 10 groups, and branch claims. Clients: air-access, air-connectors, gitea. The access proxy signs users in against it.",
+    days: "Test passwords for the demo; groups drive every permission check.",
   },
   permissions: {
     id: "permissions",
     title: "Permissions",
     means:
-      "The bank systems are the source of truth for who may see which data: group roles in core-db, row-level security by branch, document access lists, and Gitea repo access. The platform only holds rules about what the AI may do.",
-    how: "Every call carries the user's token; the bank system decides. The platform never keeps a copy of data permissions.",
+      "Source of truth for who may see which data: group roles in core-db (grp_*), RLS by branch, document access lists, Gitea repo access, plus air_app and View-as. The platform only holds AI-use rules.",
+    how: "Every call carries the user's token; the bank system decides. apply_permissions.sh wires the grants.",
   },
   documents: {
     id: "documents",
     title: "Documents",
     means:
-      "About 30 bank policies and procedures, served through a SharePoint-like API with access lists per document.",
+      "About 30 policies, procedures and circulars, served through a SharePoint-like API: /sites, /items, /content, /permissions, /delta.",
     how: "Used by air-knowledge's connectors. Some documents are readable by only one group, to test that search respects access.",
   },
   gitea: {
     id: "gitea",
     title: "Gitea",
     means:
-      "Self-hosted Git with the payments repo and 10 tickets. air-code clones from it and opens pull requests on it.",
+      "Self-hosted Git with payments/transfer-service and 10 tickets (PAY-131–139, PAY-142). air-code clones from it and opens pull requests on it.",
     how: "Behaves like GitHub or GitLab for the agent, runs offline, and resets with the rest of the bank.",
   },
   scenarios: {
     id: "scenarios",
     title: "Scenarios",
     means:
-      "Planted cases agents should find: structuring for AML, missing KYC, a transfer limit bug in the payments repo. Makes demos and evals realistic.",
+      "Planted AML/KYC cases agents should find: structuring, pass-through, dormant-then-active, limit breach, missing KYC.",
   },
   "answer-keys": {
     id: "answer-keys",
     title: "Answer keys",
     means:
-      "Correct answers for every eval: SQL results, documents to cite, expected code changes. Used only by eval scripts — never reachable by agents.",
+      "Correct answers for data, knowledge and code evals. Used only by eval scripts — never mounted into agent-facing services.",
   },
   compose: {
     id: "compose",
     title: "Compose",
     means:
-      "Starts the whole bank with one command (make sim). Small profile fits on a laptop; full profile runs on the simulation VM.",
-    days: "Both profiles, a reset command that rebuilds the bank from the seed.",
+      "Small and full profiles: make sim, make sim-small, make reset, make test, make viewer. Small fits on a laptop; full runs on the simulation VM.",
+    days: "Both profiles; reset rebuilds the bank from the seed.",
   },
   deployments: {
     id: "deployments",

@@ -6,6 +6,7 @@ import { ArrowRight } from "@/components/button";
 import { CodingArchitecture } from "@/components/coding-architecture";
 import { CodingLimit } from "@/components/coding-limit";
 import { useDiagramDraw } from "@/components/diagram-draw";
+import { useInfoShortcut } from "@/lib/use-info-shortcut";
 
 const views = [
   { id: "summary", label: "Summary" },
@@ -517,6 +518,7 @@ export function CursorRunDiagram({ story = "cursor" }: { story?: "cursor" | "gle
   const [examples, setExamples] = useState(false);
   const [picked, setPicked] = useState<RunPick>(null);
   const draw = useDiagramDraw(`coding-run:${story}`);
+  useInfoShortcut(setTips, () => setTip(null));
 
   function pick(id: string) {
     setPicked((current) => (current?.kind === "node" && current.id === id ? null : { kind: "node", id }));
@@ -622,12 +624,15 @@ export function CursorRunDiagram({ story = "cursor" }: { story?: "cursor" | "gle
   }
 
   function toggle(on: boolean, label: string, set: (value: boolean) => void) {
+    const isInfo = label === "Info";
     return (
       <button
         type="button"
         role="switch"
         aria-checked={on}
-        aria-label={label === "Info" ? "Show hover details" : "Show hover examples"}
+        aria-keyshortcuts={isInfo ? "i" : undefined}
+        aria-label={isInfo ? "Show hover details. Press I to toggle." : "Show hover examples"}
+        title={isInfo ? "Press I to toggle" : undefined}
         onClick={() => {
           set(!on);
           setTip(null);
@@ -637,7 +642,10 @@ export function CursorRunDiagram({ story = "cursor" }: { story?: "cursor" | "gle
         <span className={`relative h-4 w-[34px] shrink-0 rounded-full border border-foreground ${on ? "bg-foreground" : "bg-[#f4f3f2]"}`}>
           <span className={`absolute top-1/2 size-2.5 -translate-y-1/2 rounded-full ${on ? "right-[3px] bg-white" : "left-[3px] bg-foreground"}`} />
         </span>
-        <span className="font-mono text-[11px] leading-none tracking-[-0.015rem] text-muted uppercase">{label}</span>
+        <span className="font-mono text-[11px] leading-none tracking-[-0.015rem] text-muted uppercase">
+          {label}
+          {isInfo ? <span className="text-faint"> · I</span> : null}
+        </span>
       </button>
     );
   }

@@ -7,6 +7,7 @@ import {
   type ReactNode,
 } from "react";
 import { repoBriefs, type RepoBrief } from "@/lib/pilot-repos-briefs";
+import { useInfoShortcut } from "@/lib/use-info-shortcut";
 
 type IconKind =
   | "cube"
@@ -29,6 +30,9 @@ type Item = {
   icon?: IconKind;
   accent?: boolean;
   later?: boolean;
+  missing?: boolean;
+  /** Draw a highlight box — only set when implementation status is known. */
+  implemented?: boolean;
   note?: string;
 };
 
@@ -265,11 +269,11 @@ function ItemRow({
       <button
         type="button"
         aria-pressed={selected}
-        className={`grid w-full grid-cols-[auto_minmax(0,1fr)] items-start gap-2.5 rounded-sm px-1 py-0.5 text-left ${
-          onSelect ? "cursor-pointer hover:bg-sunken/50" : ""
-        } ${selected ? "outline outline-1 outline-foreground/40" : ""} ${
-          tip.infoOn && repoBriefs[item.brief] ? "cursor-help" : ""
-        }`}
+        className={`grid w-full grid-cols-[auto_minmax(0,1fr)] items-start gap-2.5 text-left ${
+          item.implemented ? "border border-line bg-sunken px-2 py-2" : "rounded-sm px-1 py-0.5"
+        } ${onSelect ? "cursor-pointer hover:bg-sunken/50" : ""} ${
+          selected ? "outline outline-1 outline-foreground/40" : ""
+        } ${tip.infoOn && repoBriefs[item.brief] ? "cursor-help" : ""}`}
         {...tipProps(item.brief, tip)}
         onClick={(event) => {
           event.stopPropagation();
@@ -287,15 +291,18 @@ function ItemRow({
                 ? "text-foreground underline"
                 : item.accent
                   ? "text-accent"
-                  : item.later
+                  : item.later || item.missing
                     ? "text-muted"
                     : "text-foreground"
             }`}
           >
             {item.name}
-            {item.later ? " · later" : ""}
+            {item.missing ? " · missing" : item.later ? " · later" : ""}
           </p>
           <p className="mt-0.5 text-[0.75rem] leading-snug text-faint">{item.detail}</p>
+          {item.note ? (
+            <p className="mt-0.5 text-[0.7rem] leading-snug text-muted">{item.note}</p>
+          ) : null}
         </div>
       </button>
     </li>
@@ -511,18 +518,27 @@ function MachineShell({
 }
 
 const platform: Item[] = [
-  { name: "Contracts", detail: "Schemas, released as their own package.", icon: "sheet", brief: "contracts" },
-  { name: "Access", detail: "SSO proxy, chat UI shell.", icon: "lock", brief: "access" },
-  { name: "Gateway", detail: "Who asks, which agent, policy, routing, budgets.", icon: "cube", brief: "gateway" },
-  { name: "Agent runtime", detail: "Steps, limits, approvals; an SDK.", icon: "cube-accent", accent: true, brief: "agent-runtime" },
-  { name: "LLM proxy", detail: "LiteLLM, the only path to models.", icon: "cube", brief: "llm-proxy" },
-  { name: "Audit", detail: "One log writer for everything.", icon: "sheet", brief: "audit" },
-  { name: "Tools", detail: "Shared MCP servers: git, Jira.", icon: "git", brief: "tools" },
+  { name: "Contracts", detail: "Schemas, released as their own package.", icon: "sheet", brief: "contracts", implemented: true },
+  { name: "Access", detail: "SSO proxy, chat UI shell.", icon: "lock", brief: "access", implemented: true },
+  { name: "Gateway", detail: "Who asks, which agent, policy, routing, budgets.", icon: "cube", brief: "gateway", implemented: true },
+  { name: "Agent runtime", detail: "Steps, limits, approvals; an SDK.", icon: "cube-accent", accent: true, brief: "agent-runtime", implemented: true },
+  { name: "LLM proxy", detail: "LiteLLM, the only path to models.", icon: "cube", brief: "llm-proxy", implemented: true },
+  { name: "Audit", detail: "One log writer for everything.", icon: "sheet", brief: "audit", implemented: true },
+  {
+    name: "Tools",
+    detail: "Shared MCP servers: git, Jira.",
+    note: "Hello-module demo tools only; shared git/Jira MCP not built",
+    icon: "git",
+    missing: true,
+    brief: "tools",
+  },
   { name: "More tools", detail: "SharePoint, read-only databases.", icon: "stack", later: true, brief: "more-tools" },
-  { name: "System", detail: "versions.yaml, Compose, profiles, tests.", icon: "terminal", brief: "system" },
-  { name: "Devkit", detail: "Core in a box, with the small bank.", icon: "cube", brief: "devkit" },
+  { name: "System", detail: "versions.yaml, Compose, profiles, tests.", icon: "terminal", brief: "system", implemented: true },
+  { name: "Devkit", detail: "Core in a box, with the small bank.", icon: "cube", brief: "devkit", implemented: true },
   { name: "Helm chart", detail: "When moving to Kubernetes.", icon: "stack", later: true, brief: "helm" },
 ];
+
+export const platformImplemented = platform.filter((item) => item.implemented);
 
 const code: Item[] = [
   { name: "Engine", detail: "OpenCode pinned, plugins.", icon: "terminal", brief: "engine" },
@@ -553,21 +569,72 @@ const knowledge: Item[] = [
 ];
 
 const bankSim: Item[] = [
-  { name: "Generator", detail: "Seeded customers, accounts, scenarios.", icon: "cycle", brief: "generator" },
-  { name: "Core-DB", detail: "1,000 customers, 6 months, TRY.", icon: "db", brief: "core-db" },
-  { name: "Identity", detail: "Keycloak staff, groups, branches.", icon: "key", brief: "identity" },
+  {
+    name: "Generator",
+    detail: "Seeded customers, accounts, scenarios (seed 2026; same seed → same bank).",
+    icon: "cycle",
+    brief: "generator",
+    implemented: true,
+  },
+  {
+    name: "Core-DB",
+    detail: "Postgres 16; ~1,000 customers (full) / 200 (small); ~6 months TRY/USD/EUR; schema core.",
+    icon: "db",
+    brief: "core-db",
+    implemented: true,
+  },
+  {
+    name: "Identity",
+    detail: "Keycloak realm bank-sim; 40 staff; 10 groups; branch claims; clients air-access, air-connectors, gitea.",
+    icon: "key",
+    brief: "identity",
+    implemented: true,
+  },
   {
     name: "Permissions",
-    detail: "Group roles in core-db, row-level security by branch, document access lists, Gitea repo access.",
+    detail: "Group roles in core-db (grp_*); RLS by branch; document access lists; Gitea repo access; air_app + View-as.",
     icon: "lock",
     brief: "permissions",
+    implemented: true,
   },
-  { name: "Documents", detail: "About 30 policies, SharePoint-like API.", icon: "sheet", brief: "documents" },
-  { name: "Gitea", detail: "Payments repo, 10 tickets.", icon: "git", brief: "gitea" },
-  { name: "Scenarios", detail: "Planted AML and KYC cases.", icon: "stack", brief: "scenarios" },
-  { name: "Answer keys", detail: "What the evals score against.", icon: "sheet", brief: "answer-keys" },
-  { name: "Compose", detail: "Small and full profiles.", icon: "terminal", brief: "compose" },
+  {
+    name: "Documents",
+    detail: "~30 policies/procedures/circulars; SharePoint-like API (/sites, /items, /content, /permissions, /delta).",
+    icon: "sheet",
+    brief: "documents",
+    implemented: true,
+  },
+  {
+    name: "Gitea",
+    detail: "payments/transfer-service; 10 tickets (PAY-131–139, PAY-142).",
+    icon: "git",
+    brief: "gitea",
+    implemented: true,
+  },
+  {
+    name: "Scenarios",
+    detail: "Planted AML/KYC cases: structuring, pass-through, dormant-then-active, limit breach, missing KYC.",
+    icon: "stack",
+    brief: "scenarios",
+    implemented: true,
+  },
+  {
+    name: "Answer keys",
+    detail: "What the evals score against (data / knowledge / code); never mounted into agent-facing services.",
+    icon: "sheet",
+    brief: "answer-keys",
+    implemented: true,
+  },
+  {
+    name: "Compose",
+    detail: "Small + full profiles (make sim / sim-small / reset / test / viewer).",
+    icon: "terminal",
+    brief: "compose",
+    implemented: true,
+  },
 ];
+
+export const bankSimImplemented = bankSim.filter((item) => item.implemented);
 
 export function PilotRepos() {
   const sectionRef = useRef<HTMLElement>(null);
@@ -575,6 +642,7 @@ export function PilotRepos() {
   const [tip, setTip] = useState<TipState | null>(null);
   const [activeRepo, setActiveRepo] = useState<string | null>(null);
   const [activeFocus, setActiveFocus] = useState<string | null>(null);
+  useInfoShortcut(setInfoOn, () => setTip(null));
 
   const machineTiles: Record<string, string[]> = {
     "machine-laptops": ["laptops", "ci"],
@@ -710,7 +778,9 @@ export function PilotRepos() {
           type="button"
           role="switch"
           aria-checked={infoOn}
-          aria-label="Show hover details"
+          aria-keyshortcuts="i"
+          aria-label="Show hover details. Press I to toggle."
+          title="Press I to toggle"
           onClick={() => {
             setInfoOn((value) => !value);
             setTip(null);
@@ -729,7 +799,7 @@ export function PilotRepos() {
             />
           </span>
           <span className="font-mono text-[11px] leading-none tracking-[-0.015rem] text-muted uppercase">
-            Info
+            Info <span className="text-faint">· I</span>
           </span>
         </button>
       </div>
@@ -754,7 +824,7 @@ export function PilotRepos() {
             <div className="grid gap-4 xl:grid-cols-[minmax(16rem,1fr)_minmax(0,2fr)]">
               <RepoCard
                 title="air-platform"
-                meta="Platform team · build 1 · AI app VM"
+                meta={"Platform team · build 1 · AI app VM\n8 / 11 implemented · 1 missing · 2 later"}
                 brief="air-platform"
                 items={platform}
                 footer="Holds AI-use rules only: who may use which agent, tool approvals, limits, output masking. No copy of data permissions."
@@ -844,10 +914,10 @@ export function PilotRepos() {
             <div className="mt-4 xl:hidden">
               <RepoCard
                 title="air-bank-sim"
-                meta="Delivery · simulation VM, laptops, CI"
+                meta={"Delivery · simulation VM, laptops, CI\n9 / 9 implemented"}
                 brief="air-bank-sim"
                 items={bankSim}
-                footer="Outside the platform: plays the bank and owns who may see what."
+                footer="Outside the platform: plays the bank and owns who may see what. Also: records viewer; db/apply_permissions.sh; public deploy under the-air-bank.com (viewer / auth / git / docs)."
                 tip={tipHandlers}
                 dimmed={repoDimmed("air-bank-sim")}
                 selected={activeRepo === "air-bank-sim"}
@@ -1072,10 +1142,10 @@ export function PilotRepos() {
           <div className="order-2 hidden h-full min-w-0 flex-col xl:flex">
             <RepoCard
               title="air-bank-sim"
-              meta="Delivery · simulation VM, laptops, CI"
+              meta={"Delivery · simulation VM, laptops, CI\n9 / 9 implemented"}
               brief="air-bank-sim"
               items={bankSim}
-              footer="Outside the platform: plays the bank and owns who may see what."
+              footer="Outside the platform: plays the bank and owns who may see what. Also: records viewer; db/apply_permissions.sh; public deploy under the-air-bank.com (viewer / auth / git / docs)."
               tip={tipHandlers}
               dimmed={repoDimmed("air-bank-sim")}
               selected={activeRepo === "air-bank-sim"}
@@ -1178,6 +1248,145 @@ export function PilotRepos() {
           ) : null}
         </div>
       ) : null}
+    </section>
+  );
+}
+
+function StaticItemRow({ item }: { item: Item }) {
+  return (
+    <li
+      className={`grid grid-cols-[auto_minmax(0,1fr)] items-start gap-2.5 ${
+        item.implemented ? "border border-line bg-sunken px-2 py-2" : "px-1 py-0.5"
+      }`}
+    >
+      {item.icon ? <Icon kind={item.icon} /> : <span className="mt-2 size-1.5 shrink-0 bg-line-strong" />}
+      <div className="min-w-0">
+        <p
+          className={`font-mono text-[0.65rem] tracking-[-0.015rem] uppercase ${
+            item.accent ? "text-accent" : item.later || item.missing ? "text-muted" : "text-foreground"
+          }`}
+        >
+          {item.name}
+          {item.missing ? " · missing" : item.later ? " · later" : ""}
+        </p>
+        <p className="mt-0.5 text-[0.75rem] leading-snug text-faint">{item.detail}</p>
+        {item.note ? <p className="mt-0.5 text-[0.7rem] leading-snug text-muted">{item.note}</p> : null}
+      </div>
+    </li>
+  );
+}
+
+function StaticRepoCard({
+  title,
+  meta,
+  items,
+  footer,
+  fill = true,
+}: {
+  title: string;
+  meta: string;
+  items: Item[];
+  footer?: string;
+  fill?: boolean;
+}) {
+  return (
+    <article
+      className={`flex min-w-0 flex-col border border-line bg-surface ${fill ? "h-full" : "shrink-0"}`}
+    >
+      <div className="border-b border-line px-4 py-3">
+        <p className="break-words font-mono text-[0.75rem] leading-snug tracking-[-0.015rem] text-accent uppercase">
+          {title}
+        </p>
+        <p className="mt-1 whitespace-pre-line break-words text-xs leading-snug text-faint">{meta}</p>
+      </div>
+      <ul className="flex flex-1 flex-col gap-3 px-4 py-4">
+        {items.map((item) => (
+          <StaticItemRow key={item.brief} item={item} />
+        ))}
+      </ul>
+      {footer ? (
+        <p className="border-t border-line px-4 py-2.5 text-[0.7rem] leading-snug text-muted">{footer}</p>
+      ) : null}
+    </article>
+  );
+}
+
+export function PilotImplemented() {
+  return (
+    <section className="min-w-0 border border-line bg-surface px-4 py-8 lg:px-8 lg:py-10">
+      <p className="flex items-center gap-2 font-mono text-[0.75rem] tracking-[-0.015rem] text-accent uppercase">
+        <span className="size-1.5 bg-accent" aria-hidden />
+        Implemented
+      </p>
+      <p className="mt-2 max-w-3xl text-sm leading-snug text-faint">
+        Same repos layout. Grey boxes mark components that are implemented.
+      </p>
+
+      <div className="mt-8">
+        <p className="font-mono text-[0.75rem] tracking-[-0.015rem] text-accent uppercase">A. Repos</p>
+
+        <div className="mt-4 grid items-stretch gap-4 xl:grid-cols-[minmax(0,3.2fr)_minmax(14rem,1fr)]">
+          <div className="order-1 min-w-0">
+            <div className="grid gap-4 xl:grid-cols-[minmax(16rem,1fr)_minmax(0,2fr)]">
+              <StaticRepoCard
+                title="air-platform"
+                meta={"Platform team · build 1 · AI app VM\n8 / 11 implemented · 1 missing · 2 later"}
+                items={platform}
+                footer="Holds AI-use rules only: who may use which agent, tool approvals, limits, output masking. No copy of data permissions."
+              />
+
+              <div className="relative min-w-0">
+                <div className="mb-2 flex items-center gap-2 text-muted" aria-hidden>
+                  <span className="hidden h-px grow border-t border-dashed border-line-strong xl:block" />
+                  <p className="shrink-0 text-center text-[0.7rem] leading-snug">
+                    Contracts package and agent-runtime SDK, pinned in each module
+                  </p>
+                  <span className="hidden h-px grow border-t border-dashed border-line-strong xl:block" />
+                </div>
+                <div className="grid grid-cols-1 gap-3 border border-dashed border-line-strong bg-[#f7f6f5]/60 p-3 sm:grid-cols-3 sm:[&>*]:min-w-0">
+                  <StaticRepoCard title="air-code" meta={"Team C · build 2\nAI app VM"} items={code} />
+                  <StaticRepoCard title="air-data" meta={"Team B · build 3\nAI app VM"} items={data} />
+                  <StaticRepoCard
+                    title="air-knowledge"
+                    meta={"Team A · build 3\nAI app VM"}
+                    items={knowledge}
+                  />
+                </div>
+                <div className="mt-2 flex flex-col items-center gap-1.5 text-muted" aria-hidden>
+                  <p className="text-center text-[0.7rem] leading-snug">
+                    Each module releases versioned images, pinned in system/versions.yaml
+                  </p>
+                  <div className="flex h-9 flex-col items-center">
+                    <span className="w-px grow bg-line-strong" />
+                    <svg viewBox="0 0 12 10" className="size-2.5 shrink-0" fill="currentColor">
+                      <path d="M6 10 0 0h12Z" />
+                    </svg>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div className="mt-4 xl:hidden">
+              <StaticRepoCard
+                title="air-bank-sim"
+                meta={"Delivery · simulation VM, laptops, CI\n9 / 9 implemented"}
+                items={bankSim}
+                footer="Outside the platform: plays the bank and owns who may see what. Also: records viewer; db/apply_permissions.sh; public deploy under the-air-bank.com (viewer / auth / git / docs)."
+              />
+            </div>
+          </div>
+
+          <div className="order-2 hidden h-full min-w-0 xl:block">
+            <StaticRepoCard
+              title="air-bank-sim"
+              meta={"Delivery · simulation VM, laptops, CI\n9 / 9 implemented"}
+              items={bankSim}
+              footer="Outside the platform: plays the bank and owns who may see what. Also: records viewer; db/apply_permissions.sh; public deploy under the-air-bank.com (viewer / auth / git / docs)."
+              fill={false}
+            />
+          </div>
+        </div>
+      </div>
     </section>
   );
 }

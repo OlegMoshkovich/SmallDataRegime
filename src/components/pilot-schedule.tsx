@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type MouseEvent as ReactMouseEvent } from "react";
 import {
+  inventoryDoneTaskIds,
   scheduleBoards,
   scheduleDays,
   scheduleMilestones,
@@ -9,6 +10,7 @@ import {
   type ScheduleTask,
 } from "@/lib/pilot-schedule";
 import { scheduleBriefs } from "@/lib/pilot-schedule-briefs";
+import { useInfoShortcut } from "@/lib/use-info-shortcut";
 
 const dayCount = scheduleDays.length;
 
@@ -475,17 +477,28 @@ function SectionBlock({
 }
 
 const DONE_STORAGE_KEY = "pilot-schedule-done";
+const DONE_SEED_VERSION_KEY = "pilot-schedule-done-seed";
+const DONE_SEED_VERSION = "impl-v1";
 
 function readDoneIds() {
   if (typeof window === "undefined") return new Set<string>();
+  const inventory = new Set<string>(inventoryDoneTaskIds);
   try {
     const raw = window.localStorage.getItem(DONE_STORAGE_KEY);
-    if (!raw) return new Set<string>();
-    const parsed = JSON.parse(raw) as unknown;
-    if (!Array.isArray(parsed)) return new Set<string>();
-    return new Set(parsed.filter((id): id is string => typeof id === "string"));
+    const parsed = raw ? (JSON.parse(raw) as unknown) : [];
+    const stored = Array.isArray(parsed)
+      ? new Set(parsed.filter((id): id is string => typeof id === "string"))
+      : new Set<string>();
+    const seeded = window.localStorage.getItem(DONE_SEED_VERSION_KEY);
+    if (seeded !== DONE_SEED_VERSION) {
+      const merged = new Set([...stored, ...inventory]);
+      window.localStorage.setItem(DONE_SEED_VERSION_KEY, DONE_SEED_VERSION);
+      window.localStorage.setItem(DONE_STORAGE_KEY, JSON.stringify([...merged]));
+      return merged;
+    }
+    return stored;
   } catch {
-    return new Set<string>();
+    return inventory;
   }
 }
 
@@ -637,24 +650,7 @@ export function PilotSchedule() {
     };
   }, [focusTaskId, boardId, openIds]);
 
-  useEffect(() => {
-    function onKey(event: KeyboardEvent) {
-      if (event.metaKey || event.ctrlKey || event.altKey) return;
-      if (event.key !== "i" && event.key !== "I") return;
-      const target = event.target as HTMLElement | null;
-      if (target) {
-        const tag = target.tagName;
-        if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || target.isContentEditable) {
-          return;
-        }
-      }
-      event.preventDefault();
-      setInfoOn((value) => !value);
-      setTip(null);
-    }
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, []);
+  useInfoShortcut(setInfoOn, () => setTip(null));
 
   return (
     <section

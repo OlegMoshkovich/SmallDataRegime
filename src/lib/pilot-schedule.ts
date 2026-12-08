@@ -36,6 +36,26 @@ export const scheduleMilestones = [
   { day: 10, label: "demo" },
 ] as const;
 
+/**
+ * Schedule tasks covered by the current Implemented inventory
+ * (air-platform 8/11 + air-bank-sim 9/9). Not included: Tools (2.8),
+ * Output guard (2.9), modules, safety, deploy — still open.
+ */
+export const inventoryDoneTaskIds = [
+  // air-bank-sim (full) → sample world ready for modules
+  "1.3",
+  // air-platform implemented
+  "2.1", // Contracts
+  "2.2", // Devkit
+  "2.3", // Access
+  "2.4", // Gateway
+  "2.5", // Agent runtime SDK
+  "2.6", // LLM proxy
+  "2.7", // Audit
+  "2.10", // System profiles (System)
+  "2.11", // Integration / smoke tests (System)
+] as const;
+
 export const scheduleBoards: ScheduleBoard[] = [
   {
     id: "overview",

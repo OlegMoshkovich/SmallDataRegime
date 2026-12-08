@@ -2,6 +2,7 @@
 
 import { useRef, useState, type MouseEvent as ReactMouseEvent } from "react";
 import { useDiagramDraw } from "@/components/diagram-draw";
+import { useInfoShortcut } from "@/lib/use-info-shortcut";
 
 const caption =
   "How the document platform runs. Connectors crawl the company apps into the knowledge graph. Each pillar is backed by a store. Dataflow joins content, people, and activity into the served index. An employee asks in the assistant. The assistant searches that index and calls the model. The cited answer points back to the source.";
@@ -146,6 +147,7 @@ export function DocumentArchitecture() {
   const [tips, setTips] = useState(false);
   const [examples, setExamples] = useState(false);
   const draw = useDiagramDraw("document-architecture");
+  useInfoShortcut(setTips, () => setTip(null));
 
   const apps = { x: 170, y: 118 };
   const connectors = { x: 360, y: 118 };
@@ -208,12 +210,15 @@ export function DocumentArchitecture() {
   }
 
   function toggle(on: boolean, label: string, set: (value: boolean) => void) {
+    const isInfo = label === "Info";
     return (
       <button
         type="button"
         role="switch"
         aria-checked={on}
-        aria-label={label === "Info" ? "Show hover details" : "Show hover examples"}
+        aria-keyshortcuts={isInfo ? "i" : undefined}
+        aria-label={isInfo ? "Show hover details. Press I to toggle." : "Show hover examples"}
+        title={isInfo ? "Press I to toggle" : undefined}
         onClick={() => {
           set(!on);
           setTip(null);
@@ -223,7 +228,10 @@ export function DocumentArchitecture() {
         <span className={`relative h-4 w-[34px] shrink-0 rounded-full border border-foreground ${on ? "bg-foreground" : "bg-[#f4f3f2]"}`}>
           <span className={`absolute top-1/2 size-2.5 -translate-y-1/2 rounded-full ${on ? "right-[3px] bg-white" : "left-[3px] bg-foreground"}`} />
         </span>
-        <span className="font-mono text-[11px] leading-none tracking-[-0.015rem] text-muted uppercase">{label}</span>
+        <span className="font-mono text-[11px] leading-none tracking-[-0.015rem] text-muted uppercase">
+          {label}
+          {isInfo ? <span className="text-faint"> · I</span> : null}
+        </span>
       </button>
     );
   }

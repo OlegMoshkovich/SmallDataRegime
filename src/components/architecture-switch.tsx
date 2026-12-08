@@ -32,44 +32,47 @@ function viewFromParam(value: string | null): View {
 const hostingLinks: Record<string, string[]> = {
   humans: ["url"],
   apps: ["url"],
-  url: ["humans", "apps", "proxy"],
-  proxy: ["url", "chat", "gateway"],
-  chat: ["proxy", "gateway"],
-  gateway: ["proxy", "chat", "otel", "redis", "worker", "postgres", "model"],
-  otel: ["gateway"],
+  url: ["humans", "apps", "access"],
+  access: ["url", "gateway", "identity"],
+  gateway: ["access", "audit", "redis", "postgres", "code", "data", "knowledge", "model"],
+  audit: ["gateway"],
   redis: ["gateway"],
-  worker: ["gateway", "mcp", "postgres"],
-  mcp: ["worker"],
-  postgres: ["gateway", "worker", "ingestion"],
-  ingestion: ["postgres"],
-  model: ["gateway", "ports", "egress", "qwen", "deepseek", "embeddings", "reranker"],
-  ports: ["model", "qwen", "deepseek", "embeddings", "reranker"],
-  qwen: ["ports", "model"],
-  deepseek: ["ports", "model"],
+  postgres: ["gateway"],
+  code: ["gateway", "gitea"],
+  data: ["gateway", "coredb"],
+  knowledge: ["gateway", "documents"],
+  model: ["gateway", "ports", "egress", "chatcode", "reasoning", "embeddings"],
+  ports: ["model", "chatcode", "reasoning", "embeddings"],
+  chatcode: ["ports", "model"],
+  reasoning: ["ports", "model"],
   embeddings: ["ports", "model"],
-  reranker: ["ports", "model"],
+  identity: ["access", "coredb", "documents", "gitea"],
+  coredb: ["data", "identity"],
+  documents: ["knowledge", "identity"],
+  gitea: ["code", "identity"],
   egress: ["model", "external"],
   external: ["egress"],
 };
 
-const hostingGpus = ["qwen", "deepseek", "embeddings", "reranker"];
+const hostingGpus = ["chatcode", "reasoning", "embeddings"];
 
 const hostingEdgeEnds: Record<string, { ends: string[]; also?: string[] }> = {
-  "proxy-chat": { ends: ["proxy", "chat"] },
-  "chat-gateway": { ends: ["chat", "gateway"] },
-  "proxy-gateway": { ends: ["proxy", "gateway"] },
-  "gateway-otel": { ends: ["gateway", "otel"] },
+  "url-access": { ends: ["url", "access"] },
+  "access-gateway": { ends: ["access", "gateway"] },
+  "gateway-audit": { ends: ["gateway", "audit"] },
   "gateway-redis": { ends: ["gateway", "redis"] },
-  "gateway-worker": { ends: ["gateway", "worker"] },
   "gateway-postgres": { ends: ["gateway", "postgres"] },
-  "worker-mcp": { ends: ["worker", "mcp"] },
-  "worker-postgres": { ends: ["worker", "postgres"] },
-  "ingestion-postgres": { ends: ["ingestion", "postgres"] },
+  "gateway-code": { ends: ["gateway", "code"] },
+  "gateway-data": { ends: ["gateway", "data"] },
+  "gateway-knowledge": { ends: ["gateway", "knowledge"] },
   "gateway-model": { ends: ["gateway", "model"] },
+  "access-identity": { ends: ["access", "identity"] },
+  "data-coredb": { ends: ["data", "coredb"] },
+  "knowledge-documents": { ends: ["knowledge", "documents"] },
+  "code-gitea": { ends: ["code", "gitea"] },
   "model-egress": { ends: ["model", "egress"] },
   "humans-url": { ends: ["humans", "url"] },
   "apps-url": { ends: ["apps", "url"] },
-  "url-proxy": { ends: ["url", "proxy"] },
   "model-ports": { ends: ["model", "ports"], also: hostingGpus },
   "egress-external": { ends: ["egress", "external"] },
 };
@@ -303,10 +306,10 @@ function HostingMobile({
   return (
     <svg
       onClick={onClear}
-      viewBox="0 0 368 1200"
+      viewBox="0 0 368 1380"
       className="block h-auto w-full"
       role="img"
-      aria-label="Air-gapped hosting. The proxy serves the chat and the gateway. The gateway calls Redis, Postgres, the agent workers, and the model proxy. The model proxy is the only path to the GPU ports and to the egress proxy."
+      aria-label="Air-gapped hosting. Access and the gateway sit on the AI app VM with Code, Data, Knowledge, audit, and the LLM proxy. The LLM proxy is the only path to the GPU server. The simulation VM holds identity, core-db, documents, and Gitea."
     >
       <g
         opacity={fade("humans")}
@@ -356,14 +359,14 @@ function HostingMobile({
           onShow(
             event,
             "One URL",
-            "ai.enterprise.internal on TLS 443. A human and enterprise apps both arrive here, and sign in with corporate single sign-on.",
+            "ai.enterprise.internal on TLS 443. A human and enterprise apps both arrive here, and sign in against Keycloak on the simulation VM.",
           )
         }
         onMouseMove={(event) =>
           onShow(
             event,
             "One URL",
-            "ai.enterprise.internal on TLS 443. A human and enterprise apps both arrive here, and sign in with corporate single sign-on.",
+            "ai.enterprise.internal on TLS 443. A human and enterprise apps both arrive here, and sign in against Keycloak on the simulation VM.",
           )
         }
         onMouseLeave={onHide}
@@ -373,7 +376,7 @@ function HostingMobile({
           onPress(
             event,
             "One URL",
-            "ai.enterprise.internal on TLS 443. A human and enterprise apps both arrive here, and sign in with corporate single sign-on.",
+            "ai.enterprise.internal on TLS 443. A human and enterprise apps both arrive here, and sign in against Keycloak on the simulation VM.",
           );
         }}
       >
@@ -382,11 +385,11 @@ function HostingMobile({
           HTTPS · ai.enterprise.internal
         </text>
         <text x={mid} y="143" textAnchor="middle" className="fill-faint font-mono text-[11px] uppercase">
-          Corporate SSO
+          Access · SSO
         </text>
       </g>
 
-      <HostLink {...link("url-proxy", "#101010", 1.25, false, ["humans", "apps"])}>
+      <HostLink {...link("url-access", "#101010", 1.25, false, ["humans", "apps"])}>
         {[L, R].map((x) => (
           <g key={x}>
             <path d={`M${x},160 v16`} />
@@ -396,43 +399,62 @@ function HostingMobile({
         ))}
       </HostLink>
 
-      <rect x={frameX} y="184" width={frameW} height="522" fill="#f4f3f2" stroke="#d6d3d2" />
-      <rect x={frameX} y="782" width={frameW} height="226" fill="#f4f3f2" stroke="#d6d3d2" />
+      <rect x={frameX} y="184" width={frameW} height="430" fill="#f4f3f2" stroke="#d6d3d2" />
+      <text x={frameX + 12} y="202" className="fill-faint font-mono text-[10px] uppercase">
+        AI-app VM
+      </text>
+      <rect x={frameX} y="780" width={frameW} height="210" fill="#f4f3f2" stroke="#d6d3d2" />
+      <text x={frameX + 12} y="798" className="fill-faint font-mono text-[10px] uppercase">
+        GPU server
+      </text>
+      <rect x={frameX} y="1120" width={frameW} height="150" fill="#f4f3f2" stroke="#d6d3d2" />
+      <text x={frameX + 12} y="1138" className="fill-faint font-mono text-[10px] uppercase">
+        Simulation VM · air-bank-sim
+      </text>
 
-      <HostLink {...link("proxy-chat", "#c8c4c2", 1.25, true)}>
+      <HostLink {...link("access-gateway", "#c8c4c2", 1.25, true)}>
         <path d={`M${L + 14},${r0 - 14} H${R - 14}`} />
       </HostLink>
-      <HostLink {...link("proxy-gateway", "#c8c4c2", 1.25, true, ["chat"])}>
-        <path d={`M${mid},${r0 - 14} V${r1 - 22} H${L}`} />
-      </HostLink>
-      <HostLink {...link("gateway-otel", "#c8c4c2", 1.25, true)}>
+      <HostLink {...link("gateway-audit", "#c8c4c2", 1.25, true)}>
         <path d={`M${L + 14},${r1 - 14} H${R - 14}`} />
       </HostLink>
-      <HostLink {...link("gateway-postgres", "#c8c4c2", 1.25, true, ["redis", "worker"])}>
-        <path d={`M${mid},${r1 + 8} V${r3 - 14}`} />
+      <HostLink {...link("gateway-code", "#c8c4c2", 1.25, true, ["data", "knowledge"])}>
+        <path d={`M${mid},${r0 + 8} V${r2 - 22}`} />
       </HostLink>
-      <HostLink {...link("worker-mcp", "#c8c4c2", 1.25, true)}>
+      <HostLink {...link("gateway-data", "#c8c4c2", 1.25, true)}>
         <path d={`M${L + 14},${r2 - 14} H${R - 14}`} />
       </HostLink>
-      <HostLink {...link("gateway-redis", "#c8c4c2", 1.25, true, ["postgres"])}>
+      <HostLink {...link("gateway-postgres", "#c8c4c2", 1.25, true, ["redis"])}>
+        <path d={`M${mid},${r1 + 8} V${r3 - 22}`} />
+      </HostLink>
+      <HostLink {...link("gateway-redis", "#c8c4c2", 1.25, true)}>
         <path d={`M${L + 14},${r3 - 14} H${R - 14}`} />
       </HostLink>
-      <HostLink {...link("ingestion-postgres", "#c8c4c2", 1.25, true)}>
-        <path d={`M${mid},${r3 - 14} V${r4 - 14} H${L + 14}`} />
-      </HostLink>
       <HostLink {...link("gateway-model", "#FF5C00", 1.6)}>
-        <path d={`M${L + 14},${r1 - 8} H176 V${r4 - 22} H${R}`} />
-      </HostLink>
-      <HostLink {...link("model-egress", "#FF5C00", 1.5, true)}>
-        <path d={`M${R + 14},${r4 - 2} H${frameX + frameW + 16} V1030 H${frameX + frameW}`} />
+        <path d={`M${R},${r0 + 8} V${r4 - 22}`} />
       </HostLink>
       <HostLink {...link("model-ports", "#FF5C00", 1.35, false, hostingGpus)}>
-        <path d={`M${R},${r4 + 34} V730`} />
+        <path d={`M${R},${r4 + 34} V720`} />
         <path d={`M${R - 3.5},${r4 + 40} l3.5,-6 l3.5,6`} />
-        <path d={`M${R - 3.5},724 l3.5,6 l3.5,-6`} />
-        <path d={`M${mid},770 V798`} />
-        <path d={`M${mid - 3.5},776 l3.5,-6 l3.5,6`} />
+        <path d={`M${R - 3.5},714 l3.5,6 l3.5,-6`} />
+        <path d={`M${mid},756 V798`} />
+        <path d={`M${mid - 3.5},762 l3.5,-6 l3.5,6`} />
         <path d={`M${mid - 3.5},792 l3.5,6 l3.5,-6`} />
+      </HostLink>
+      <HostLink {...link("model-egress", "#FF5C00", 1.5, true)}>
+        <path d={`M${R + 14},${r4 - 2} H${frameX + frameW + 16} V1048 H${mid}`} />
+      </HostLink>
+      <HostLink {...link("access-identity", "#c8c4c2", 1.25, true)}>
+        <path d={`M${L},${r0 + 34} V1100 H${L}`} />
+      </HostLink>
+      <HostLink {...link("data-coredb", "#c8c4c2", 1.25, true)}>
+        <path d={`M${L},${r2 + 34} V1160 H${R}`} />
+      </HostLink>
+      <HostLink {...link("knowledge-documents", "#c8c4c2", 1.25, true)}>
+        <path d={`M${R},${r2 + 34} V1220`} />
+      </HostLink>
+      <HostLink {...link("code-gitea", "#c8c4c2", 1.25, true)}>
+        <path d={`M${R + 20},${r2 + 8} H${frameX + frameW - 8} V1220 H${R}`} />
       </HostLink>
 
       <g
@@ -441,15 +463,15 @@ function HostingMobile({
         onMouseEnter={(event) =>
           onShow(
             event,
-            "Ports 8001–8004",
-            "The model proxy is the only caller of these ports. 8001 is Qwen, 8002 is DeepSeek, 8003 is the embedding model, and 8004 is the reranker.",
+            "GPU ports",
+            "The LLM proxy is the only caller. Chat/code, reasoning, and embeddings plus reranker listen here.",
           )
         }
         onMouseMove={(event) =>
           onShow(
             event,
-            "Ports 8001–8004",
-            "The model proxy is the only caller of these ports. 8001 is Qwen, 8002 is DeepSeek, 8003 is the embedding model, and 8004 is the reranker.",
+            "GPU ports",
+            "The LLM proxy is the only caller. Chat/code, reasoning, and embeddings plus reranker listen here.",
           )
         }
         onMouseLeave={onHide}
@@ -458,91 +480,51 @@ function HostingMobile({
           onPick("ports");
           onPress(
             event,
-            "Ports 8001–8004",
-            "The model proxy is the only caller of these ports. 8001 is Qwen, 8002 is DeepSeek, 8003 is the embedding model, and 8004 is the reranker.",
+            "GPU ports",
+            "The LLM proxy is the only caller. Chat/code, reasoning, and embeddings plus reranker listen here.",
           );
         }}
       >
-        <rect x={frameX} y="730" width={frameW} height="36" fill="#ffffff" stroke={boxStroke("ports", "#FF5C00")} />
-        <text x={mid} y="752" textAnchor="middle" className="fill-foreground font-mono text-[12px] uppercase">
-          Ports 8001–8004 only
+        <rect x={frameX} y="720" width={frameW} height="36" fill="#ffffff" stroke={boxStroke("ports", "#FF5C00")} />
+        <text x={mid} y="742" textAnchor="middle" className="fill-foreground font-mono text-[12px] uppercase">
+          LLM proxy → GPU ports only
         </text>
       </g>
 
       <PlaneNode
         x={L}
         y={r0}
-        label="Proxy"
-        detail="TLS entry point"
-        info="The single entry point on the internal network. It terminates HTTPS and sends the chat to the chat UI and the API to the gateway."
-        mark={mark("proxy")}
-        onChoose={choose("proxy")}
+        label="Access"
+        detail="SSO + chat shell"
+        info="Front door on the AI app VM. Signs users in against Keycloak and serves the chat UI shell for every module."
+        mark={mark("access")}
+        onChoose={choose("access")}
         {...node}
       />
       <PlaneNode
         x={R}
         y={r0}
-        label="Chat UI"
-        detail="SSO, human interface"
-        info="Where a human signs in with the enterprise’s single sign-on and talks to the system. The chat calls the gateway."
-        mark={mark("chat")}
-        onChoose={choose("chat")}
-        {...node}
-      />
-      <PlaneNode
-        x={L}
-        y={r1}
-        label="Gateway ×2"
+        label="Gateway"
         detail="policy and routing"
-        info="Two Fastify instances on port 8080. They check the request, enforce policy, and route it to a model, an agent, or a search."
+        info="Who asks, which agent, policy, routing, budgets. Every request passes through here before a module or the LLM proxy."
         accent
         mark={mark("gateway")}
         onChoose={choose("gateway")}
         {...node}
       />
       <PlaneNode
+        x={L}
+        y={r1}
+        label="Audit"
+        detail="hash-chained log"
+        info="One log writer for gateway, proxy, modules and tools. Stores hashes and pointers so a run can be replayed."
+        mark={mark("audit")}
+        onChoose={choose("audit")}
+        {...node}
+      />
+      <PlaneNode
         x={R}
         y={r1}
-        label="OTel"
-        detail="telemetry export"
-        info="Sends OpenTelemetry traces out to the monitoring the enterprise already runs."
-        mark={mark("otel")}
-        onChoose={choose("otel")}
-        {...node}
-      />
-      <PlaneNode
-        x={L}
-        y={r2}
-        label="Agent worker ×2"
-        detail="job queue workers"
-        info="Two background workers. They run multi-step tasks from the pg-boss queue in Postgres, and call tools through the MCP servers."
-        mark={mark("worker")}
-        onChoose={choose("worker")}
-        {...node}
-      />
-      <PlaneNode
-        x={R}
-        y={r2}
-        label="MCP servers"
-        detail="tool connectors"
-        info="Three connectors. They are the tools an agent uses to reach SharePoint, a read-only database, and the sanctions list."
-        mark={mark("mcp")}
-        onChoose={choose("mcp")}
-        {...node}
-      />
-      <PlaneNode
-        x={L}
-        y={r3}
-        label="Postgres 16"
-        detail="vectors, jobs, logs"
-        info="Stores document vectors for search, runs the pg-boss job queue, and keeps the logs and the runs."
-        mark={mark("postgres")}
-        onChoose={choose("postgres")}
-        {...node}
-      />
-      <PlaneNode
-        x={R}
-        y={r3}
         label="Redis 7"
         detail="budgets and cache"
         info="Tracks token budgets as they are spent, and caches frequent responses. The gateway is what talks to it."
@@ -552,20 +534,50 @@ function HostingMobile({
       />
       <PlaneNode
         x={L}
-        y={r4}
-        label="Ingestion"
-        detail="SharePoint sync"
-        info="Syncs new and changed SharePoint files, and skips a file that has not changed. The vectors land in Postgres."
-        mark={mark("ingestion")}
-        onChoose={choose("ingestion")}
+        y={r2}
+        label="Code"
+        detail="air-code module"
+        info="OpenCode module on the AI app VM. Clones from Gitea on the simulation VM and opens pull requests there."
+        mark={mark("code")}
+        onChoose={choose("code")}
         {...node}
       />
       <PlaneNode
         x={R}
+        y={r2}
+        label="Data"
+        detail="air-data module"
+        info="SQL agent module. Reads the simulated core-db over the network as the caller’s group role."
+        mark={mark("data")}
+        onChoose={choose("data")}
+        {...node}
+      />
+      <PlaneNode
+        x={L}
+        y={r3}
+        label="Knowledge"
+        detail="air-knowledge module"
+        info="Search agent module. Pulls policies from the simulation documents API and answers with citations."
+        mark={mark("knowledge")}
+        onChoose={choose("knowledge")}
+        {...node}
+      />
+      <PlaneNode
+        x={R}
+        y={r3}
+        label="Postgres 16"
+        detail="runs, vectors, logs"
+        info="Platform database on the AI app VM: runs, budgets settlement, and module indexes — not the bank’s core-db."
+        mark={mark("postgres")}
+        onChoose={choose("postgres")}
+        {...node}
+      />
+      <PlaneNode
+        x={mid}
         y={r4}
-        label="Model proxy"
+        label="LLM proxy"
         detail="sole path to models"
-        info="The only path to the models. No other container calls a model directly. It is also the only service with a route out."
+        info="LiteLLM on the AI app VM. The only path to the GPU server, and the only service with a route out through egress."
         accent
         mark={mark("model")}
         onChoose={choose("model")}
@@ -574,46 +586,35 @@ function HostingMobile({
 
       <PlaneNode
         x={L}
-        y={834}
-        label="vLLM Qwen"
-        detail="GPU 0 · 8001"
+        y={848}
+        label="Chat, code"
+        detail="vLLM · general"
         subdetail="chat and routing"
-        info="Qwen3-30B-A3B in FP8, about 31 GB. It handles chat, answers from retrieved documents, and chooses where a task goes. FP8 is 8-bit floating point, which shrinks the memory it needs."
-        mark={mark("qwen")}
-        onChoose={choose("qwen")}
+        info="General model for chat and code, served by vLLM on the GPU server. Reached only through the LLM proxy."
+        mark={mark("chatcode")}
+        onChoose={choose("chatcode")}
         {...node}
       />
       <PlaneNode
         x={R}
-        y={834}
-        label="vLLM DeepSeek"
-        detail="GPU 1 · 8002"
-        subdetail="compliance reasoning"
-        info="DeepSeek-R1-Distill-Qwen-32B in FP8, about 33 GB. It does the compliance reasoning that needs step-by-step logic."
-        mark={mark("deepseek")}
-        onChoose={choose("deepseek")}
+        y={848}
+        label="Reasoning"
+        detail="vLLM · deep"
+        subdetail="SQL and compliance"
+        info="Reasoning model for SQL and compliance work on the GPU server."
+        mark={mark("reasoning")}
+        onChoose={choose("reasoning")}
         {...node}
       />
       <PlaneNode
-        x={L}
-        y={938}
+        x={mid}
+        y={952}
         label="Embeddings"
-        detail="BGE-M3 · 8003"
-        subdetail="document vectorization"
-        info="BGE-M3, about 2 GB. It turns a document into vectors that can be searched."
+        detail="BGE-M3 + reranker"
+        subdetail="search vectors"
+        info="Embedding model plus reranker for knowledge search. Only the LLM proxy may call it."
         mark={mark("embeddings")}
         onChoose={choose("embeddings")}
-        {...node}
-      />
-      <PlaneNode
-        x={R}
-        y={938}
-        label="Reranker"
-        detail="8004"
-        subdetail="search result scoring"
-        info="bge-reranker-v2-m3, about 2 GB. It scores the search results so the most relevant passages reach the model."
-        mark={mark("reranker")}
-        onChoose={choose("reranker")}
         {...node}
       />
 
@@ -624,14 +625,14 @@ function HostingMobile({
           onShow(
             event,
             "Egress proxy",
-            "The enterprise egress proxy. Only the model proxy is allowed to leave through it, and only when the use case policy allows an external model.",
+            "The enterprise egress proxy. Only the LLM proxy is allowed to leave through it, and only when the use case policy allows an external model.",
           )
         }
         onMouseMove={(event) =>
           onShow(
             event,
             "Egress proxy",
-            "The enterprise egress proxy. Only the model proxy is allowed to leave through it, and only when the use case policy allows an external model.",
+            "The enterprise egress proxy. Only the LLM proxy is allowed to leave through it, and only when the use case policy allows an external model.",
           )
         }
         onMouseLeave={onHide}
@@ -641,18 +642,18 @@ function HostingMobile({
           onPress(
             event,
             "Egress proxy",
-            "The enterprise egress proxy. Only the model proxy is allowed to leave through it, and only when the use case policy allows an external model.",
+            "The enterprise egress proxy. Only the LLM proxy is allowed to leave through it, and only when the use case policy allows an external model.",
           );
         }}
       >
-        <rect x={frameX} y="1030" width={frameW} height="52" fill="#ffffff" stroke={boxStroke("egress", "#101010")} />
-        <text x={mid} y="1060" textAnchor="middle" className="fill-foreground font-mono text-[12px] uppercase">
+        <rect x={frameX} y="1048" width={frameW} height="52" fill="#ffffff" stroke={boxStroke("egress", "#101010")} />
+        <text x={mid} y="1078" textAnchor="middle" className="fill-foreground font-mono text-[12px] uppercase">
           Egress proxy
         </text>
       </g>
       <HostLink {...link("egress-external", "#101010", 1.25)}>
-        <path d={`M${mid},1082 v16`} />
-        <path d={`M${mid - 3.5},1092 l3.5,6 l3.5,-6`} />
+        <path d={`M${mid},1100 v12`} />
+        <path d={`M${mid - 3.5},1106 l3.5,6 l3.5,-6`} />
       </HostLink>
       <g
         opacity={fade("external")}
@@ -682,41 +683,83 @@ function HostingMobile({
           );
         }}
       >
-        <rect x={frameX} y="1106" width={frameW} height="56" fill="#ffffff" stroke={boxStroke("external", "#101010")} strokeDasharray={dash} />
-        <text x={mid} y="1128" textAnchor="middle" className="fill-foreground font-mono text-[12px] uppercase">
-          External API
-        </text>
-        <text x={mid} y="1146" textAnchor="middle" className="fill-faint font-mono text-[11px]">
-          if allowed
+        <text x={mid} y="1114" textAnchor="middle" className="fill-faint font-mono text-[11px]">
+          External API · if allowed
         </text>
       </g>
+
+      <PlaneNode
+        x={L}
+        y={1188}
+        label="Identity"
+        detail="Keycloak"
+        info="Staff, groups and branches on the simulation VM. Access signs users in against it."
+        mark={mark("identity")}
+        onChoose={choose("identity")}
+        {...node}
+      />
+      <PlaneNode
+        x={R}
+        y={1188}
+        label="Core-DB"
+        detail="bank Postgres"
+        info="Simulated customers and transactions. air-data reads it over the network; the platform never hosts bank data."
+        mark={mark("coredb")}
+        onChoose={choose("coredb")}
+        {...node}
+      />
+      <PlaneNode
+        x={L}
+        y={1288}
+        label="Documents"
+        detail="SharePoint-like API"
+        info="Policies and circulars on the simulation VM. air-knowledge connectors talk to this API only."
+        mark={mark("documents")}
+        onChoose={choose("documents")}
+        {...node}
+      />
+      <PlaneNode
+        x={R}
+        y={1288}
+        label="Gitea"
+        detail="repos and tickets"
+        info="Payments repo and tickets on the simulation VM. air-code clones and opens PRs here."
+        mark={mark("gitea")}
+        onChoose={choose("gitea")}
+        {...node}
+      />
     </svg>
   );
 }
 
 export function SummaryHosting() {
-  const frameX = 76;
-  const frameW = 760;
+  const frameX = 40;
+  const frameW = 680;
   const frameCenter = frameX + frameW / 2;
-  const col = [170, 360, 554, 744];
-  const proxy = { x: col[0], y: 230 };
-  const chat = { x: col[1], y: 230 };
-  const gateway = { x: col[2], y: 230 };
-  const otel = { x: col[3], y: 230 };
-  const ingestion = { x: col[0], y: 324 };
-  const mcp = { x: col[1], y: 324 };
-  const worker = { x: col[2], y: 324 };
-  const redis = { x: col[3], y: 324 };
-  const postgres = { x: (col[0] + col[1]) / 2, y: 418 };
-  const model = { x: col[2], y: 418 };
-  const qwen = { x: col[0], y: 640 };
-  const deepseek = { x: col[1], y: 640 };
-  const embeddings = { x: col[2], y: 640 };
-  const reranker = { x: col[3], y: 640 };
+  const col = [120, 280, 440, 600];
+  const access = { x: col[0], y: 230 };
+  const gateway = { x: col[1], y: 230 };
+  const audit = { x: col[2], y: 230 };
+  const redis = { x: col[3], y: 230 };
+  const code = { x: col[0], y: 324 };
+  const data = { x: col[1], y: 324 };
+  const knowledge = { x: col[2], y: 324 };
+  const postgres = { x: col[3], y: 324 };
+  const model = { x: (col[1] + col[2]) / 2, y: 418 };
+  const simX = 780;
+  const simW = 300;
+  const simCol = [850, 990];
+  const identity = { x: simCol[0], y: 250 };
+  const coredb = { x: simCol[1], y: 250 };
+  const documents = { x: simCol[0], y: 360 };
+  const gitea = { x: simCol[1], y: 360 };
+  const chatcode = { x: col[0] + 40, y: 650 };
+  const reasoning = { x: (col[1] + col[2]) / 2, y: 650 };
+  const embeddings = { x: col[3] - 40, y: 650 };
   const humanX = (col[0] + col[1]) / 2;
   const appsX = (col[2] + col[3]) / 2;
-  const egressX = frameX + frameW + 48;
-  const egressCenter = egressX + 80;
+  const egressX = simX;
+  const egressCenter = egressX + simW / 2;
   const dash = "5 4";
   const sectionRef = useRef<HTMLElement>(null);
   const [tip, setTip] = useState<{ title: string; body: string; x: number; y: number } | null>(null);
@@ -817,49 +860,62 @@ export function SummaryHosting() {
             if (coarsePointer()) setTip(null);
             setPicked(null);
           }}
-          viewBox="0 0 1120 760"
+          viewBox="0 0 1120 780"
           className="block h-auto w-full min-w-[64rem]"
           role="img"
-          aria-label="Air-gapped hosting. The proxy serves the chat and the gateway. The gateway calls Redis, Postgres, the agent workers, and the model proxy. The model proxy is the only path to the GPU ports and to the egress proxy."
+          aria-label="Air-gapped hosting. Access and the gateway sit on the AI app VM with Code, Data, Knowledge, audit, and the LLM proxy. The LLM proxy is the only path to the GPU server. The simulation VM holds identity, core-db, documents, and Gitea."
         >
           <rect x={frameX} y="156" width={frameW} height="312" fill="#f4f3f2" stroke="#d6d3d2" />
-          <rect x={frameX} y="584" width={frameW} height="140" fill="#f4f3f2" stroke="#d6d3d2" />
+          <text x={frameX + 14} y="174" className="fill-faint font-mono text-[11px] uppercase">
+            AI-app VM · Compose
+          </text>
+          <rect x={simX} y="156" width={simW} height="312" fill="#f4f3f2" stroke="#d6d3d2" />
+          <text x={simX + 14} y="174" className="fill-faint font-mono text-[11px] uppercase">
+            Simulation VM · air-bank-sim
+          </text>
+          <rect x={frameX} y="584" width={frameW} height="150" fill="#f4f3f2" stroke="#d6d3d2" />
+          <text x={frameX + 14} y="602" className="fill-faint font-mono text-[11px] uppercase">
+            GPU server
+          </text>
 
-          <HostLink {...link("proxy-chat", "#c8c4c2", 1.25, true)}>
-            <path d={`M${proxy.x + 12},${proxy.y - 14} L${chat.x - 12},${chat.y - 14}`} />
+          <HostLink {...link("access-gateway", "#c8c4c2", 1.25, true)}>
+            <path d={`M${access.x + 12},${access.y - 14} L${gateway.x - 12},${gateway.y - 14}`} />
           </HostLink>
-          <HostLink {...link("chat-gateway", "#c8c4c2", 1.25, true)}>
-            <path d={`M${chat.x + 12},${chat.y - 14} L${gateway.x - 12},${gateway.y - 14}`} />
-          </HostLink>
-          <HostLink {...link("proxy-gateway", "#c8c4c2", 1.25, true)}>
-            <path d={`M${proxy.x},${proxy.y - 22} V${proxy.y - 52} H${gateway.x} V${gateway.y - 22}`} />
-          </HostLink>
-          <HostLink {...link("gateway-otel", "#c8c4c2", 1.25, true)}>
-            <path d={`M${gateway.x + 12},${gateway.y - 14} L${otel.x - 12},${otel.y - 14}`} />
+          <HostLink {...link("gateway-audit", "#c8c4c2", 1.25, true)}>
+            <path d={`M${gateway.x + 12},${gateway.y - 14} L${audit.x - 12},${audit.y - 14}`} />
           </HostLink>
           <HostLink {...link("gateway-redis", "#c8c4c2", 1.25, true)}>
-            <path d={`M${gateway.x + 8},${gateway.y + 2} L${redis.x - 8},${redis.y - 18}`} />
+            <path d={`M${gateway.x},${gateway.y - 22} V${gateway.y - 48} H${redis.x} V${redis.y - 22}`} />
           </HostLink>
-          <HostLink {...link("gateway-worker", "#c8c4c2", 1.25, true)}>
-            <path d={`M${gateway.x},${gateway.y + 4} L${worker.x},${worker.y - 20}`} />
+          <HostLink {...link("gateway-code", "#c8c4c2", 1.25, true)}>
+            <path d={`M${gateway.x - 10},${gateway.y + 4} L${code.x + 8},${code.y - 20}`} />
+          </HostLink>
+          <HostLink {...link("gateway-data", "#c8c4c2", 1.25, true)}>
+            <path d={`M${gateway.x},${gateway.y + 4} L${data.x},${data.y - 20}`} />
+          </HostLink>
+          <HostLink {...link("gateway-knowledge", "#c8c4c2", 1.25, true)}>
+            <path d={`M${gateway.x + 10},${gateway.y + 4} L${knowledge.x - 8},${knowledge.y - 20}`} />
           </HostLink>
           <HostLink {...link("gateway-postgres", "#c8c4c2", 1.25, true)}>
-            <path d={`M${gateway.x - 10},${gateway.y + 2} L${postgres.x + 8},${postgres.y - 20}`} />
-          </HostLink>
-          <HostLink {...link("worker-mcp", "#c8c4c2", 1.25, true)}>
-            <path d={`M${worker.x - 12},${worker.y - 10} L${mcp.x + 12},${mcp.y - 10}`} />
-          </HostLink>
-          <HostLink {...link("worker-postgres", "#c8c4c2", 1.25, true)}>
-            <path d={`M${worker.x - 8},${worker.y + 2} L${postgres.x + 10},${postgres.y - 18}`} />
-          </HostLink>
-          <HostLink {...link("ingestion-postgres", "#c8c4c2", 1.25, true)}>
-            <path d={`M${ingestion.x + 6},${ingestion.y + 4} L${postgres.x - 8},${postgres.y - 18}`} />
+            <path d={`M${gateway.x + 16},${gateway.y + 2} L${postgres.x - 8},${postgres.y - 18}`} />
           </HostLink>
           <HostLink {...link("gateway-model", "#FF5C00", 1.6)}>
-            <path d={`M${gateway.x + 14},${gateway.y - 8} H${otel.x + 40} V${model.y - 18} H${model.x + 12}`} />
+            <path d={`M${gateway.x + 8},${gateway.y + 4} V${model.y - 48} H${model.x} V${model.y - 22}`} />
+          </HostLink>
+          <HostLink {...link("access-identity", "#c8c4c2", 1.25, true)}>
+            <path d={`M${access.x + 18},${access.y - 8} H${identity.x} V${identity.y - 22}`} />
+          </HostLink>
+          <HostLink {...link("data-coredb", "#c8c4c2", 1.25, true)}>
+            <path d={`M${data.x + 18},${data.y - 8} H${coredb.x} V${coredb.y - 22}`} />
+          </HostLink>
+          <HostLink {...link("knowledge-documents", "#c8c4c2", 1.25, true)}>
+            <path d={`M${knowledge.x + 18},${knowledge.y - 2} H${documents.x - 18}`} />
+          </HostLink>
+          <HostLink {...link("code-gitea", "#c8c4c2", 1.25, true)}>
+            <path d={`M${code.x + 18},${code.y + 2} H${gitea.x} V${gitea.y - 22}`} />
           </HostLink>
           <HostLink {...link("model-egress", "#FF5C00", 1.5, true)}>
-            <path d={`M${model.x + 18},${model.y - 2} H ${egressCenter} V 548`} />
+            <path d={`M${model.x + 18},${model.y - 2} H${egressCenter} V548`} />
           </HostLink>
           <HostLink {...link("humans-url", "#101010", 1.25)}>
             <path d={`M${humanX},128 v18`} />
@@ -870,6 +926,11 @@ export function SummaryHosting() {
             <path d={`M${appsX},128 v18`} />
             <path d={`M${appsX - 3.5},133 l3.5,-6 l3.5,6`} />
             <path d={`M${appsX - 3.5},141 l3.5,6 l3.5,-6`} />
+          </HostLink>
+          <HostLink {...link("url-access", "#101010", 1.25, false, ["humans", "apps"])}>
+            <path d={`M${access.x},124 V${access.y - 52}`} />
+            <path d={`M${access.x - 3.5},130 l3.5,-6 l3.5,6`} />
+            <path d={`M${access.x - 3.5},168 l3.5,6 l3.5,-6`} />
           </HostLink>
           <HostLink {...link("model-ports", "#FF5C00", 1.35, false, hostingGpus)}>
             <path d={`M${model.x},456 v36`} />
@@ -887,14 +948,14 @@ export function SummaryHosting() {
               showTip(
                 event,
                 "One URL",
-                "ai.enterprise.internal on TLS 443. A human and enterprise apps both arrive here, and sign in with corporate single sign-on.",
+                "ai.enterprise.internal on TLS 443. A human and enterprise apps both arrive here. Access signs them in against Keycloak on the simulation VM.",
               )
             }
             onMouseMove={(event) =>
               showTip(
                 event,
                 "One URL",
-                "ai.enterprise.internal on TLS 443. A human and enterprise apps both arrive here, and sign in with corporate single sign-on.",
+                "ai.enterprise.internal on TLS 443. A human and enterprise apps both arrive here. Access signs them in against Keycloak on the simulation VM.",
               )
             }
             onMouseLeave={hideTip}
@@ -904,7 +965,7 @@ export function SummaryHosting() {
               pressTip(
                 event,
                 "One URL",
-                "ai.enterprise.internal on TLS 443. A human and enterprise apps both arrive here, and sign in with corporate single sign-on.",
+                "ai.enterprise.internal on TLS 443. A human and enterprise apps both arrive here. Access signs them in against Keycloak on the simulation VM.",
               );
             }}
           >
@@ -915,7 +976,7 @@ export function SummaryHosting() {
               textAnchor="middle"
               className="fill-foreground font-mono text-[14px] tracking-[-0.01em] uppercase"
             >
-              HTTPS · ai.enterprise.internal · Corporate SSO
+              HTTPS · ai.enterprise.internal · Access · SSO
             </text>
           </g>
           <g
@@ -924,15 +985,15 @@ export function SummaryHosting() {
             onMouseEnter={(event) =>
               showTip(
                 event,
-                "Ports 8001–8004",
-                "The model proxy is the only caller of these ports. 8001 is Qwen, 8002 is DeepSeek, 8003 is the embedding model, and 8004 is the reranker.",
+                "GPU ports",
+                "The LLM proxy is the only caller. Chat/code, reasoning, and embeddings plus reranker listen on the GPU server.",
               )
             }
             onMouseMove={(event) =>
               showTip(
                 event,
-                "Ports 8001–8004",
-                "The model proxy is the only caller of these ports. 8001 is Qwen, 8002 is DeepSeek, 8003 is the embedding model, and 8004 is the reranker.",
+                "GPU ports",
+                "The LLM proxy is the only caller. Chat/code, reasoning, and embeddings plus reranker listen on the GPU server.",
               )
             }
             onMouseLeave={hideTip}
@@ -941,8 +1002,8 @@ export function SummaryHosting() {
               pick("ports");
               pressTip(
                 event,
-                "Ports 8001–8004",
-                "The model proxy is the only caller of these ports. 8001 is Qwen, 8002 is DeepSeek, 8003 is the embedding model, and 8004 is the reranker.",
+                "GPU ports",
+                "The LLM proxy is the only caller. Chat/code, reasoning, and embeddings plus reranker listen on the GPU server.",
               );
             }}
           >
@@ -953,7 +1014,7 @@ export function SummaryHosting() {
               textAnchor="middle"
               className="fill-foreground font-mono text-[13px] tracking-[-0.01em] uppercase"
             >
-              Model proxy → ports 8001–8004 only
+              LLM proxy → GPU ports only
             </text>
           </g>
 
@@ -1009,32 +1070,21 @@ export function SummaryHosting() {
           </g>
 
           <PlaneNode
-            {...proxy}
-            label="Proxy"
-            detail="TLS entry point"
-            info="The single entry point on the internal network. It terminates HTTPS and sends the chat to the chat UI and the API to the gateway."
+            {...access}
+            label="Access"
+            detail="SSO + chat shell"
+            info="Front door on the AI app VM. Signs users in against Keycloak and serves the chat UI shell for every module."
             onShow={showTip}
             onHide={hideTip}
             onPress={pressTip}
-            mark={mark("proxy")}
-            onChoose={() => pick("proxy")}
-          />
-          <PlaneNode
-            {...chat}
-            label="Chat UI"
-            detail="SSO, human interface"
-            info="Where a human signs in with the enterprise’s single sign-on and talks to the system. The chat calls the gateway."
-            onShow={showTip}
-            onHide={hideTip}
-            onPress={pressTip}
-            mark={mark("chat")}
-            onChoose={() => pick("chat")}
+            mark={mark("access")}
+            onChoose={() => pick("access")}
           />
           <PlaneNode
             {...gateway}
-            label="Gateway ×2"
+            label="Gateway"
             detail="policy and routing"
-            info="Two Fastify instances on port 8080. They check the request, enforce policy, and route it to a model, an agent, or a search."
+            info="Who asks, which agent, policy, routing, budgets. Every request passes through here before a module or the LLM proxy."
             accent
             onShow={showTip}
             onHide={hideTip}
@@ -1043,48 +1093,15 @@ export function SummaryHosting() {
             onChoose={() => pick("gateway")}
           />
           <PlaneNode
-            {...otel}
-            label="OTel"
-            detail="telemetry export"
-            info="Sends OpenTelemetry traces out to the monitoring the enterprise already runs."
+            {...audit}
+            label="Audit"
+            detail="hash-chained log"
+            info="One log writer for gateway, proxy, modules and tools. Stores hashes and pointers so a run can be replayed."
             onShow={showTip}
             onHide={hideTip}
             onPress={pressTip}
-            mark={mark("otel")}
-            onChoose={() => pick("otel")}
-          />
-          <PlaneNode
-            {...ingestion}
-            label="Ingestion"
-            detail="SharePoint sync"
-            info="Syncs new and changed SharePoint files, and skips a file that has not changed. The vectors land in Postgres."
-            onShow={showTip}
-            onHide={hideTip}
-            onPress={pressTip}
-            mark={mark("ingestion")}
-            onChoose={() => pick("ingestion")}
-          />
-          <PlaneNode
-            {...mcp}
-            label="MCP servers"
-            detail="tool connectors"
-            info="Three connectors. They are the tools an agent uses to reach SharePoint, a read-only database, and the sanctions list."
-            onShow={showTip}
-            onHide={hideTip}
-            onPress={pressTip}
-            mark={mark("mcp")}
-            onChoose={() => pick("mcp")}
-          />
-          <PlaneNode
-            {...worker}
-            label="Agent worker ×2"
-            detail="job queue workers"
-            info="Two background workers. They run multi-step tasks from the pg-boss queue in Postgres, and call tools through the MCP servers."
-            onShow={showTip}
-            onHide={hideTip}
-            onPress={pressTip}
-            mark={mark("worker")}
-            onChoose={() => pick("worker")}
+            mark={mark("audit")}
+            onChoose={() => pick("audit")}
           />
           <PlaneNode
             {...redis}
@@ -1098,10 +1115,43 @@ export function SummaryHosting() {
             onChoose={() => pick("redis")}
           />
           <PlaneNode
+            {...code}
+            label="Code"
+            detail="air-code module"
+            info="OpenCode module on the AI app VM. Clones from Gitea on the simulation VM and opens pull requests there."
+            onShow={showTip}
+            onHide={hideTip}
+            onPress={pressTip}
+            mark={mark("code")}
+            onChoose={() => pick("code")}
+          />
+          <PlaneNode
+            {...data}
+            label="Data"
+            detail="air-data module"
+            info="SQL agent module. Reads the simulated core-db over the network as the caller’s group role."
+            onShow={showTip}
+            onHide={hideTip}
+            onPress={pressTip}
+            mark={mark("data")}
+            onChoose={() => pick("data")}
+          />
+          <PlaneNode
+            {...knowledge}
+            label="Knowledge"
+            detail="air-knowledge module"
+            info="Search agent module. Pulls policies from the simulation documents API and answers with citations."
+            onShow={showTip}
+            onHide={hideTip}
+            onPress={pressTip}
+            mark={mark("knowledge")}
+            onChoose={() => pick("knowledge")}
+          />
+          <PlaneNode
             {...postgres}
             label="Postgres 16"
-            detail="vectors, jobs, logs"
-            info="Stores document vectors for search, runs the pg-boss job queue, and keeps the logs and the runs."
+            detail="runs, vectors, logs"
+            info="Platform database on the AI app VM: runs, budgets settlement, and module indexes — not the bank’s core-db."
             onShow={showTip}
             onHide={hideTip}
             onPress={pressTip}
@@ -1110,9 +1160,9 @@ export function SummaryHosting() {
           />
           <PlaneNode
             {...model}
-            label="Model proxy"
+            label="LLM proxy"
             detail="sole path to models"
-            info="The only path to the models. No other container calls a model directly. It is also the only service with a route out."
+            info="LiteLLM on the AI app VM. The only path to the GPU server, and the only service with a route out through egress."
             accent
             onShow={showTip}
             onHide={hideTip}
@@ -1122,52 +1172,85 @@ export function SummaryHosting() {
           />
 
           <PlaneNode
-            {...qwen}
-            label="vLLM Qwen"
-            detail="GPU 0 · 8001"
-            subdetail="chat and routing"
-            info="Qwen3-30B-A3B in FP8, about 31 GB. It handles chat, answers from retrieved documents, and chooses where a task goes. FP8 is 8-bit floating point, which shrinks the memory it needs."
+            {...identity}
+            label="Identity"
+            detail="Keycloak"
+            info="Staff, groups and branches on the simulation VM. Access signs users in against it."
             onShow={showTip}
             onHide={hideTip}
             onPress={pressTip}
-            mark={mark("qwen")}
-            onChoose={() => pick("qwen")}
+            mark={mark("identity")}
+            onChoose={() => pick("identity")}
           />
           <PlaneNode
-            {...deepseek}
-            label="vLLM DeepSeek"
-            detail="GPU 1 · 8002"
-            subdetail="compliance reasoning"
-            info="DeepSeek-R1-Distill-Qwen-32B in FP8, about 33 GB. It does the compliance reasoning that needs step-by-step logic."
+            {...coredb}
+            label="Core-DB"
+            detail="bank Postgres"
+            info="Simulated customers and transactions. air-data reads it over the network; the platform never hosts bank data."
             onShow={showTip}
             onHide={hideTip}
             onPress={pressTip}
-            mark={mark("deepseek")}
-            onChoose={() => pick("deepseek")}
+            mark={mark("coredb")}
+            onChoose={() => pick("coredb")}
+          />
+          <PlaneNode
+            {...documents}
+            label="Documents"
+            detail="SharePoint-like API"
+            info="Policies and circulars on the simulation VM. air-knowledge connectors talk to this API only."
+            onShow={showTip}
+            onHide={hideTip}
+            onPress={pressTip}
+            mark={mark("documents")}
+            onChoose={() => pick("documents")}
+          />
+          <PlaneNode
+            {...gitea}
+            label="Gitea"
+            detail="repos and tickets"
+            info="Payments repo and tickets on the simulation VM. air-code clones and opens PRs here."
+            onShow={showTip}
+            onHide={hideTip}
+            onPress={pressTip}
+            mark={mark("gitea")}
+            onChoose={() => pick("gitea")}
+          />
+
+          <PlaneNode
+            {...chatcode}
+            label="Chat, code"
+            detail="vLLM · general"
+            subdetail="chat and routing"
+            info="General model for chat and code, served by vLLM on the GPU server. Reached only through the LLM proxy."
+            onShow={showTip}
+            onHide={hideTip}
+            onPress={pressTip}
+            mark={mark("chatcode")}
+            onChoose={() => pick("chatcode")}
+          />
+          <PlaneNode
+            {...reasoning}
+            label="Reasoning"
+            detail="vLLM · deep"
+            subdetail="SQL and compliance"
+            info="Reasoning model for SQL and compliance work on the GPU server."
+            onShow={showTip}
+            onHide={hideTip}
+            onPress={pressTip}
+            mark={mark("reasoning")}
+            onChoose={() => pick("reasoning")}
           />
           <PlaneNode
             {...embeddings}
             label="Embeddings"
-            detail="BGE-M3 · 8003"
-            subdetail="document vectorization"
-            info="BGE-M3, about 2 GB. It turns a document into vectors that can be searched."
+            detail="BGE-M3 + reranker"
+            subdetail="search vectors"
+            info="Embedding model plus reranker for knowledge search. Only the LLM proxy may call it."
             onShow={showTip}
             onHide={hideTip}
             onPress={pressTip}
             mark={mark("embeddings")}
             onChoose={() => pick("embeddings")}
-          />
-          <PlaneNode
-            {...reranker}
-            label="Reranker"
-            detail="8004"
-            subdetail="search result scoring"
-            info="bge-reranker-v2-m3, about 2 GB. It scores the search results so the most relevant passages reach the model."
-            onShow={showTip}
-            onHide={hideTip}
-            onPress={pressTip}
-            mark={mark("reranker")}
-            onChoose={() => pick("reranker")}
           />
 
           <g
@@ -1177,14 +1260,14 @@ export function SummaryHosting() {
               showTip(
                 event,
                 "Egress proxy",
-                "The enterprise egress proxy. Only the model proxy is allowed to leave through it, and only when the use case policy allows an external model.",
+                "The enterprise egress proxy. Only the LLM proxy is allowed to leave through it, and only when the use case policy allows an external model.",
               )
             }
             onMouseMove={(event) =>
               showTip(
                 event,
                 "Egress proxy",
-                "The enterprise egress proxy. Only the model proxy is allowed to leave through it, and only when the use case policy allows an external model.",
+                "The enterprise egress proxy. Only the LLM proxy is allowed to leave through it, and only when the use case policy allows an external model.",
               )
             }
             onMouseLeave={hideTip}
@@ -1194,7 +1277,7 @@ export function SummaryHosting() {
               pressTip(
                 event,
                 "Egress proxy",
-                "The enterprise egress proxy. Only the model proxy is allowed to leave through it, and only when the use case policy allows an external model.",
+                "The enterprise egress proxy. Only the LLM proxy is allowed to leave through it, and only when the use case policy allows an external model.",
               );
             }}
           >

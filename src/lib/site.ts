@@ -10,13 +10,13 @@ export const nav = [
     ],
   },
   {
-    href: "/architecture",
+    href: "/modules",
     label: "Modules",
     items: [
-      { href: "/architecture?view=gateway", label: "Gateway" },
-      { href: "/architecture?view=agents", label: "Agents" },
-      { href: "/architecture?view=models", label: "Models" },
-      { href: "/architecture?view=architecture", label: "Architecture" },
+      { href: "/modules?view=gateway", label: "Gateway" },
+      { href: "/modules?view=agents", label: "Agents" },
+      { href: "/modules?view=models", label: "Models" },
+      { href: "/modules?view=architecture", label: "Architecture" },
     ],
   },
   {

@@ -5,6 +5,12 @@ const nextConfig: NextConfig = {
     return [
       { source: "/platform", destination: "/product", permanent: false },
       { source: "/tts", destination: "/data-ecosystem", permanent: false },
+      { source: "/architecture", destination: "/modules", permanent: false },
+      {
+        source: "/architecture/:path*",
+        destination: "/modules/:path*",
+        permanent: false,
+      },
     ];
   },
   cacheComponents: true,

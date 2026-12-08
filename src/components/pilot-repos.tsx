@@ -804,20 +804,19 @@ export function PilotRepos() {
         </button>
       </div>
 
-      {chromeDimmed ? (
-        <div className="mt-5 flex justify-end">
-          <button
-            type="button"
-            onClick={clearIsolation}
-            className="shrink-0 font-mono text-[0.6rem] tracking-[-0.015rem] text-muted uppercase hover:text-foreground"
-          >
-            Clear
-          </button>
-        </div>
-      ) : null}
-
       <div className="mt-10">
-        <p className="font-mono text-[0.75rem] tracking-[-0.015rem] text-accent uppercase">A. Repos</p>
+        <div className="flex items-baseline gap-3">
+          {chromeDimmed ? (
+            <button
+              type="button"
+              onClick={clearIsolation}
+              className="shrink-0 font-mono text-[0.6rem] tracking-[-0.015rem] text-muted uppercase hover:text-foreground"
+            >
+              Clear
+            </button>
+          ) : null}
+          <p className="font-mono text-[0.75rem] tracking-[-0.015rem] text-accent uppercase">A. Repos</p>
+        </div>
 
         <div className="mt-4 grid items-stretch gap-4 xl:grid-cols-[minmax(0,3.2fr)_minmax(14rem,1fr)]">
           <div className="order-1 min-w-0">

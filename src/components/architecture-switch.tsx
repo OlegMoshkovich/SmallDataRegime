@@ -2,9 +2,7 @@
 
 import { useRef, useState, type MouseEvent as ReactMouseEvent, type ReactNode } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { ArrowRight } from "@/components/button";
 import { AgentsPanel } from "@/components/agents-panel";
-import { TtsDemo } from "@/components/tts-demo";
 import { useDiagramDraw } from "@/components/diagram-draw";
 import { GatewayPanel } from "@/components/gateway-panel";
 import { GovernancePanel } from "@/components/governance-panel";
@@ -18,7 +16,6 @@ const views = [
   { id: "models", label: "Models" },
   { id: "gateway", label: "Gateway" },
   { id: "governance", label: "Governance" },
-  { id: "demo", label: "Demo" },
   { id: "architecture", label: "Architecture" },
 ] as const;
 
@@ -1393,32 +1390,12 @@ export function ArchitectureSwitch() {
     <div className="min-w-0">
       <div className="mb-4 flex flex-wrap items-center gap-4">
         <div className="flex w-full max-w-full flex-wrap items-center gap-2 lg:contents">
-          <button
-            type="button"
-            aria-pressed={view === "demo"}
-            onClick={() => select("demo")}
-            className={`group relative order-last inline-flex h-[31px] items-center justify-center overflow-hidden border px-3.5 font-mono text-[0.8125rem] leading-none tracking-[-0.0175rem] capitalize lg:order-none ${
-              view === "demo"
-                ? "border-transparent bg-ink text-paper [--stripe:rgba(255,255,255,0.18)]"
-                : "border-line-strong bg-background text-foreground [--stripe:rgba(0,0,0,0.14)]"
-            }`}
-          >
-            <span className="relative z-10 flex items-center gap-2">
-              Demo <ArrowRight />
-            </span>
-            <span
-              aria-hidden
-              className="stripe-hover pointer-events-none absolute inset-0 opacity-0 group-hover:opacity-100"
-            />
-          </button>
           <div
             className="contents lg:ml-auto lg:flex lg:w-fit lg:max-w-full lg:flex-wrap lg:justify-end lg:gap-0 lg:border lg:border-line"
             role="group"
             aria-label="View"
           >
-            {views
-              .filter((item) => item.id !== "demo")
-              .map((item, index) => {
+            {views.map((item, index) => {
                 const selected = view === item.id;
                 return (
                   <button
@@ -1597,11 +1574,6 @@ export function ArchitectureSwitch() {
       {view === "models" ? <ModelsPanel /> : null}
       {view === "gateway" ? <GatewayPanel /> : null}
       {view === "governance" ? <GovernancePanel /> : null}
-      {view === "demo" ? (
-        <div className="flex min-w-0 flex-col">
-          <TtsDemo label="Demo" />
-        </div>
-      ) : null}
       {view === "architecture" ? <SystemArchitecture /> : null}
     </div>
   );

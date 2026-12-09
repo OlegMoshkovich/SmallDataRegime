@@ -4,6 +4,7 @@ import { ArrowRight, Button } from "@/components/button";
 const columns = [
   {
     title: "Resources",
+    hidden: true,
     links: [
       { href: "/research", label: "Research" },
       { href: "/contact", label: "Contact" },

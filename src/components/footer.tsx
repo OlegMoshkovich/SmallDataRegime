@@ -12,6 +12,7 @@ const columns = [
   },
   {
     title: "Company",
+    hidden: true,
     links: [
       { href: "/company", label: "About" },
       { href: "/product", label: "Product" },
@@ -20,6 +21,7 @@ const columns = [
   },
   {
     title: "Legal",
+    hidden: true,
     links: [
       { href: "/privacy", label: "Privacy" },
       { href: "/terms", label: "Terms" },
@@ -37,7 +39,9 @@ export function Footer() {
           </Button>
         </div>
         <div className="grid grid-cols-2 gap-8 sm:grid-cols-3 lg:col-span-7">
-          {columns.map((column) => (
+          {columns
+            .filter((column) => !column.hidden)
+            .map((column) => (
             <div key={column.title}>
               <p className="font-mono text-[0.75rem] tracking-[-0.015rem] text-muted uppercase">
                 {column.title}

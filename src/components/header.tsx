@@ -176,7 +176,8 @@ export function Header() {
         <div className="relative mx-auto flex h-[72px] max-w-[1440px] items-center justify-between px-4 lg:px-6">
         <Link
           href="/"
-          aria-label="AIR home"
+          aria-label="AIR Lab home"
+          className="flex items-center gap-4"
           onClick={(event) => {
             setOpen(false);
             if (pathname === "/") {
@@ -186,6 +187,10 @@ export function Header() {
           }}
         >
           <Wordmark />
+          <span className="hidden h-4 w-px bg-line sm:block" aria-hidden />
+          <span className="hidden font-mono text-[0.75rem] tracking-[-0.015rem] text-muted uppercase sm:block">
+            Lab
+          </span>
         </Link>
         {bare ? null : (
         <nav

@@ -541,14 +541,47 @@ const platform: Item[] = [
 export const platformImplemented = platform.filter((item) => item.implemented);
 
 const code: Item[] = [
-  { name: "Engine", detail: "OpenCode pinned, plugins.", icon: "terminal", brief: "engine" },
-  { name: "Adapter", detail: "OpenCode to the contract.", icon: "cube-accent", accent: true, brief: "adapter" },
-  { name: "Runner", detail: "One container per task.", icon: "cube", brief: "runner" },
-  { name: "module.yaml", detail: "Registers with the gateway.", icon: "sheet", brief: "module-yaml-code" },
-  { name: "Evals", detail: "10 real tickets.", icon: "cycle", brief: "evals-code" },
+  {
+    name: "Engine",
+    detail: "OpenCode pinned, plugins.",
+    icon: "terminal",
+    brief: "engine",
+    implemented: true,
+  },
+  {
+    name: "Adapter",
+    detail: "OpenCode to the contract.",
+    icon: "cube-accent",
+    accent: true,
+    brief: "adapter",
+    implemented: true,
+  },
+  {
+    name: "Runner",
+    detail: "One container per task.",
+    icon: "cube",
+    brief: "runner",
+    implemented: true,
+  },
+  {
+    name: "module.yaml",
+    detail: "Registers with the gateway.",
+    icon: "sheet",
+    brief: "module-yaml-code",
+    implemented: true,
+  },
+  {
+    name: "Evals",
+    detail: "10 real tickets.",
+    icon: "cycle",
+    brief: "evals-code",
+    implemented: true,
+  },
   { name: "Checks", detail: "Playwright, Keploy, Strix.", icon: "stack", later: true, brief: "checks" },
   { name: "GitHub app", detail: "Ticket to pull request.", icon: "git", later: true, brief: "github-app" },
 ];
+
+export const codeImplemented = code.filter((item) => item.implemented);
 
 const data: Item[] = [
   { name: "Catalog", detail: "Tables, descriptions, grants.", icon: "db", brief: "catalog" },
@@ -856,7 +889,7 @@ export function PilotRepos() {
                 <div className="grid grid-cols-1 gap-3 border border-dashed border-line-strong bg-[#f7f6f5]/60 p-3 sm:grid-cols-3 sm:[&>*]:min-w-0">
                   <RepoCard
                     title="air-code"
-                    meta={"Team C · build 2\nAI app VM"}
+                    meta={"Team C · build 2 · AI app VM\n5 / 7 implemented · 2 later"}
                     brief="air-code"
                     items={code}
                     tip={tipHandlers}
@@ -1343,7 +1376,11 @@ export function PilotImplemented() {
                   <span className="hidden h-px grow border-t border-dashed border-line-strong xl:block" />
                 </div>
                 <div className="grid grid-cols-1 gap-3 border border-dashed border-line-strong bg-[#f7f6f5]/60 p-3 sm:grid-cols-3 sm:[&>*]:min-w-0">
-                  <StaticRepoCard title="air-code" meta={"Team C · build 2\nAI app VM"} items={code} />
+                  <StaticRepoCard
+                    title="air-code"
+                    meta={"Team C · build 2 · AI app VM\n5 / 7 implemented · 2 later"}
+                    items={code}
+                  />
                   <StaticRepoCard title="air-data" meta={"Team B · build 3\nAI app VM"} items={data} />
                   <StaticRepoCard
                     title="air-knowledge"

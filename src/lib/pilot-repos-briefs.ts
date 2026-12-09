@@ -102,7 +102,7 @@ export const repoBriefs: Record<string, RepoBrief> = {
   "air-code": {
     id: "air-code",
     title: "air-code",
-    owner: "Team C · build 2 · runs on AI app VM",
+    owner: "Team C · build 2 · AI app VM · 5 / 7 implemented · 2 later",
     means:
       "The coding agent. Takes a ticket, changes code in an isolated container, runs the tests and opens a pull request. Built on OpenCode, pinned rather than forked.",
   },

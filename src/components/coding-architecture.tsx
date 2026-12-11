@@ -31,8 +31,8 @@ const nodes = {
   },
   model: {
     label: "MODEL",
-    detail: "providers and",
-    more: "Cursor's own models",
+    detail: "model providers",
+    more: "",
     info: "The model call leaves the IDE only through Cursor's server. It can use a provider model or Cursor's own model. The reply streams back into the same window.",
     example: "The model names the migration edit, then the API edit, then the page edit. Each reply streams back into the same window.",
   },
@@ -120,8 +120,8 @@ function Cloud({ x, y }: { x: number; y: number }) {
   return (
     <path
       d={`M${x - 16},${y + 2} C${x - 18},${y - 8} ${x - 8},${y - 12} ${x - 2},${y - 8} C${x + 2},${y - 16} ${x + 16},${y - 12} ${x + 16},${y - 2} C${x + 24},${y} ${x + 20},${y + 10} ${x + 8},${y + 8} C${x + 4},${y + 14} ${x - 12},${y + 14} ${x - 16},${y + 2} Z`}
-      fill="#FF5C00"
-      stroke="#e97858"
+      fill="#e7e4e2"
+      stroke="#101010"
       strokeWidth="1.1"
     />
   );
@@ -201,7 +201,7 @@ function Label({ x, y, id, accent = false }: { x: number; y: number; id: NodeId;
   const copy = nodes[id];
   return (
     <g>
-      <text x={x} y={y + 28} textAnchor="middle" className={`font-mono text-[11px] tracking-tight uppercase ${accent ? "fill-accent" : "fill-foreground"}`}>
+      <text x={x} y={y + 28} textAnchor="middle" className={`font-mono text-[11px] tracking-tight uppercase ${accent ? "fill-accent font-bold" : "fill-foreground"}`}>
         {copy.label}
       </text>
       <text x={x} y={y + 46} textAnchor="middle" className="fill-faint font-mono text-[10px]">
@@ -342,18 +342,18 @@ export function CodingArchitecture() {
             <path stroke="#c8c4c2" strokeDasharray="5 4" d="M112,312 H254" />
             <path stroke="#c8c4c2" strokeDasharray="5 4" d="M256,440 H114" />
             <path stroke="#c8c4c2" strokeDasharray="5 4" d="M112,456 H168 V552 H256" />
-            <path stroke="#FF5C00" d="M80,200 H40 V424 H80" />
-            <path stroke="#FF5C00" d="M112,440 H254" />
-            <path stroke="#FF5C00" d="M254,440 H112" />
+            <path stroke="#c8c4c2" strokeDasharray="5 4" d="M80,200 H40 V424 H80" />
+            <path stroke="#c8c4c2" strokeDasharray="5 4" d="M112,440 H254" />
+            <path stroke="#c8c4c2" strokeDasharray="5 4" d="M254,440 H112" />
           </g>
           <g {...hit("ide")}><rect x="36" y="28" width="120" height="96" fill="transparent" /><Laptop x={96} y={56} /><Label x={96} y={56} id="ide" /></g>
           <g {...hit("chat")}><rect x="212" y="28" width="120" height="96" fill="transparent" /><Bubble x={272} y={56} /><Label x={272} y={56} id="chat" /></g>
-          <g {...hit("server")}><rect x="36" y="156" width="120" height="96" fill="transparent" /><Cube x={96} y={189} accent /><Label x={96} y={184} id="server" accent /></g>
+          <g {...hit("server")}><rect x="36" y="156" width="120" height="96" fill="transparent" /><Cube x={96} y={189} /><Label x={96} y={184} id="server" /></g>
           <g {...hit("cache")}><rect x="212" y="156" width="120" height="96" fill="transparent" /><Lock x={272} y={184} /><Label x={272} y={184} id="cache" /></g>
           <g {...hit("sync")}><rect x="36" y="284" width="120" height="96" fill="transparent" /><Tree x={96} y={312} /><Label x={96} y={312} id="sync" /></g>
           <g {...hit("tools")}><rect x="212" y="284" width="120" height="96" fill="transparent" /><Terminal x={272} y={312} /><Label x={272} y={312} id="tools" /></g>
           <g {...hit("loop")}><rect x="36" y="412" width="120" height="96" fill="transparent" /><Cycle x={96} y={440} accent /><Label x={96} y={440} id="loop" accent /></g>
-          <g {...hit("model")}><rect x="212" y="412" width="120" height="96" fill="transparent" /><Cloud x={272} y={432} /><Label x={272} y={440} id="model" accent /></g>
+          <g {...hit("model")}><rect x="212" y="412" width="120" height="96" fill="transparent" /><Cloud x={272} y={432} /><Label x={272} y={440} id="model" /></g>
           <g {...hit("trace")}><rect x="36" y="540" width="120" height="96" fill="transparent" /><Sheet x={96} y={568} /><Label x={96} y={568} id="trace" /></g>
           <g {...hit("index")}><rect x="212" y="540" width="120" height="96" fill="transparent" /><Stack x={272} y={568} /><Label x={272} y={568} id="index" /></g>
         </svg>
@@ -370,9 +370,9 @@ export function CodingArchitecture() {
             <path stroke="#c8c4c2" strokeDasharray="5 4" d={`M${ide.x + 20},${top} H${chat.x - 18}`} />
             <path stroke="#c8c4c2" strokeDasharray="5 4" d={`M${chat.x + 18},${top} H${server.x - 16}`} />
             <path stroke="#c8c4c2" strokeDasharray="5 4" d={`M${server.x + 16},${top} H${cache.x - 16}`} />
-            <path stroke="#FF5C00" d={`M${server.x + 14},${server.y + 4} H650 V230 H${loop.x} V${loop.y - 18}`} />
-            <path stroke="#FF5C00" d={`M${loop.x + 14},${mid} H${model.x - 22}`} />
-            <path stroke="#FF5C00" d={`M${model.x - 22},${mid} H${loop.x + 14}`} />
+            <path stroke="#c8c4c2" strokeDasharray="5 4" d={`M${server.x + 14},${server.y + 4} H650 V230 H${loop.x} V${loop.y - 18}`} />
+            <path stroke="#c8c4c2" strokeDasharray="5 4" d={`M${loop.x + 14},${mid} H${model.x - 22}`} />
+            <path stroke="#c8c4c2" strokeDasharray="5 4" d={`M${model.x - 22},${mid} H${loop.x + 14}`} />
             <path stroke="#c8c4c2" strokeDasharray="5 4" d={`M${ide.x - 16},${top} H56 V${mid} H${sync.x - 18}`} />
             <path stroke="#c8c4c2" strokeDasharray="5 4" d={`M${sync.x - 18},${mid} H56 V${low} H${trace.x - 16}`} />
             <path stroke="#c8c4c2" strokeDasharray="5 4" d={`M${sync.x + 20},${mid} H200 V${low} H${index.x - 18}`} />
@@ -391,13 +391,13 @@ export function CodingArchitecture() {
           </g>
           <g {...hit("server")}>
             <rect x={server.x - 78} y={server.y - 28} width="156" height="96" fill="transparent" />
-            <Cube x={server.x} y={server.y} accent />
-            <Label x={server.x} y={top} id="server" accent />
+            <Cube x={server.x} y={server.y} />
+            <Label x={server.x} y={top} id="server" />
           </g>
           <g {...hit("model")}>
             <rect x={model.x - 78} y={model.y - 28} width="156" height="96" fill="transparent" />
             <Cloud x={model.x} y={mid} />
-            <Label x={model.x} y={mid} id="model" accent />
+            <Label x={model.x} y={mid} id="model" />
           </g>
           <g {...hit("sync")}>
             <rect x={sync.x - 70} y={sync.y - 28} width="140" height="96" fill="transparent" />

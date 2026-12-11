@@ -62,7 +62,9 @@ export function Footer() {
       </div>
       <div className="mx-auto flex max-w-[1440px] flex-col gap-3 border-t border-line px-4 py-5 text-xs text-muted sm:flex-row sm:items-center sm:justify-between lg:px-9">
         <p>© AIR 2026</p>
-        <p className="hidden font-mono tracking-[-0.01em] uppercase sm:block">Cost Effective</p>
+        <p className="font-mono tracking-[-0.01em] uppercase">
+          Cost Effective. Private. Fully Owned.
+        </p>
       </div>
     </footer>
   );

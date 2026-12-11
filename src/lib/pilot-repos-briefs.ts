@@ -68,7 +68,7 @@ export const repoBriefs: Record<string, RepoBrief> = {
     id: "tools",
     title: "Tools",
     means:
-      "Shared MCP servers that more than one module needs. First two: git (clone, branch, diff) and Jira (read ticket, comment). Not built yet — hello-module demo tools only.",
+      "Shared MCP servers that more than one module needs. First two: git (clone, branch, diff) and Jira (read ticket, comment). Not built yet — air-documents demo tools only.",
     how: "A tool used by one module only lives in that module's repo; it moves here when a second module needs it.",
     days: "Git and Jira, each with its bank block (side effects, approval, classification).",
   },

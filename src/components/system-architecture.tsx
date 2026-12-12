@@ -69,7 +69,7 @@ const steps = [
 
 const modules = [
   {
-    title: "Knowledge",
+    title: "Documents",
     detail: "Like Glean",
     items: ["Connectors", "Index, graph"],
     agent: "Search agent",

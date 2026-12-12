@@ -912,7 +912,7 @@ export function PilotRepos() {
                     onSelectItem={selectFocus}
                   />
                   <RepoCard
-                    title="air-knowledge"
+                    title="air-documents"
                     meta={"Team A · build 3\nAI app VM"}
                     brief="air-knowledge"
                     items={knowledge}
@@ -1139,7 +1139,7 @@ export function PilotRepos() {
                       <div className="grid grid-cols-1 gap-2 min-[880px]:grid-cols-3">
                         <Tile item={{ name: "Code", detail: "air-code module.", icon: "cube", brief: "vm-code" }} tip={tipHandlers} dimmed={tileDimmed("vm-code", "machine-ai-app")} selected={activeFocus === "vm-code"} onSelect={() => selectFocus("vm-code")} />
                         <Tile item={{ name: "Data", detail: "air-data module.", icon: "cube", brief: "vm-data" }} tip={tipHandlers} dimmed={tileDimmed("vm-data", "machine-ai-app")} selected={activeFocus === "vm-data"} onSelect={() => selectFocus("vm-data")} />
-                        <Tile item={{ name: "Knowledge", detail: "air-knowledge module.", icon: "cube", brief: "vm-knowledge" }} tip={tipHandlers} dimmed={tileDimmed("vm-knowledge", "machine-ai-app")} selected={activeFocus === "vm-knowledge"} onSelect={() => selectFocus("vm-knowledge")} />
+                        <Tile item={{ name: "Documents", detail: "air-documents module.", icon: "cube", brief: "vm-knowledge" }} tip={tipHandlers} dimmed={tileDimmed("vm-knowledge", "machine-ai-app")} selected={activeFocus === "vm-knowledge"} onSelect={() => selectFocus("vm-knowledge")} />
                       </div>
                     </div>
                   </MachineShell>
@@ -1383,7 +1383,7 @@ export function PilotImplemented() {
                   />
                   <StaticRepoCard title="air-data" meta={"Team B · build 3\nAI app VM"} items={data} />
                   <StaticRepoCard
-                    title="air-knowledge"
+                    title="air-documents"
                     meta={"Team A · build 3\nAI app VM"}
                     items={knowledge}
                   />

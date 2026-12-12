@@ -43,7 +43,7 @@ const stages = [
 const journeyTracks: FlowTrack[] = [
   {
     id: "knowledge",
-    label: "Knowledge",
+    label: "Documents",
     audience: "for staff",
     steps: [
       { title: "Chat UI", detail: "one URL for every module", icon: "chat" },

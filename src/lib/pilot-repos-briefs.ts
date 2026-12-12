@@ -45,7 +45,7 @@ export const repoBriefs: Record<string, RepoBrief> = {
     title: "Agent runtime",
     means:
       "The loop every non-code agent runs on, shipped as an SDK: call the model, call a tool, read the result, repeat — with limits, approval pauses, and the agent result contract shape.",
-    how: "Data and Knowledge get limits, approvals, audit and retries for free. Code is different: OpenCode has its own loop, so air-code wraps it with an adapter.",
+    how: "Data and Documents get limits, approvals, audit and retries for free. Code is different: OpenCode has its own loop, so air-code wraps it with an adapter.",
     days: "The loop, step and time limits, approval pause, audit events per step.",
   },
   "llm-proxy": {
@@ -76,7 +76,7 @@ export const repoBriefs: Record<string, RepoBrief> = {
     id: "more-tools",
     title: "More tools",
     means:
-      "SharePoint search and read-only database access as shared tools, once Knowledge and Data both need them outside their own modules.",
+      "SharePoint search and read-only database access as shared tools, once Documents and Data both need them outside their own modules.",
     later: "Built after the first 10 days.",
   },
   system: {
@@ -209,10 +209,10 @@ export const repoBriefs: Record<string, RepoBrief> = {
   },
   "air-knowledge": {
     id: "air-knowledge",
-    title: "air-knowledge",
+    title: "air-documents",
     owner: "Team A · build 3 · runs on AI app VM",
     means:
-      "The knowledge agent. Answers from policies, procedures and circulars with exact citations, only from documents the user may read.",
+      "The documents agent (Compose service air-documents). Answers from policies, procedures and circulars with exact citations, only from documents the user may read.",
   },
   connectors: {
     id: "connectors",
@@ -240,7 +240,7 @@ export const repoBriefs: Record<string, RepoBrief> = {
     id: "module-yaml-knowledge",
     title: "module.yaml",
     means:
-      "Knowledge module manifest: policy questions, models reasoning and embeddings, tool search_documents, open to all staff groups, data up to confidential, access checked per document.",
+      "Documents module manifest: policy questions, models reasoning and embeddings, tool search_documents, open to all staff groups, data up to confidential, access checked per document.",
   },
   "evals-knowledge": {
     id: "evals-knowledge",
@@ -401,8 +401,8 @@ export const repoBriefs: Record<string, RepoBrief> = {
   },
   "vm-knowledge": {
     id: "vm-knowledge",
-    title: "Knowledge",
-    means: "air-knowledge module running on the AI app VM under Compose.",
+    title: "Documents",
+    means: "air-documents module running on the AI app VM under Compose.",
   },
   "chat-code": {
     id: "chat-code",

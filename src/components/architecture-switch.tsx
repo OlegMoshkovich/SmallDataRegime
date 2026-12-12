@@ -31,13 +31,13 @@ const hostingLinks: Record<string, string[]> = {
   apps: ["url"],
   url: ["humans", "apps", "access"],
   access: ["url", "gateway", "identity"],
-  gateway: ["access", "audit", "redis", "postgres", "code", "data", "knowledge", "model"],
+  gateway: ["access", "audit", "redis", "postgres", "code", "data", "docsmod", "model"],
   audit: ["gateway"],
   redis: ["gateway"],
   postgres: ["gateway"],
   code: ["gateway", "gitea"],
   data: ["gateway", "coredb"],
-  knowledge: ["gateway", "documents"],
+  docsmod: ["gateway", "documents"],
   model: ["gateway", "ports", "egress", "chatcode", "reasoning", "embeddings"],
   ports: ["model", "chatcode", "reasoning", "embeddings"],
   chatcode: ["ports", "model"],
@@ -45,7 +45,7 @@ const hostingLinks: Record<string, string[]> = {
   embeddings: ["ports", "model"],
   identity: ["access", "coredb", "documents", "gitea"],
   coredb: ["data", "identity"],
-  documents: ["knowledge", "identity"],
+  documents: ["docsmod", "identity"],
   gitea: ["code", "identity"],
   egress: ["model", "external"],
   external: ["egress"],
@@ -61,11 +61,11 @@ const hostingEdgeEnds: Record<string, { ends: string[]; also?: string[] }> = {
   "gateway-postgres": { ends: ["gateway", "postgres"] },
   "gateway-code": { ends: ["gateway", "code"] },
   "gateway-data": { ends: ["gateway", "data"] },
-  "gateway-knowledge": { ends: ["gateway", "knowledge"] },
+  "gateway-docsmod": { ends: ["gateway", "docsmod"] },
   "gateway-model": { ends: ["gateway", "model"] },
   "access-identity": { ends: ["access", "identity"] },
   "data-coredb": { ends: ["data", "coredb"] },
-  "knowledge-documents": { ends: ["knowledge", "documents"] },
+  "docsmod-documents": { ends: ["docsmod", "documents"] },
   "code-gitea": { ends: ["code", "gitea"] },
   "model-egress": { ends: ["model", "egress"] },
   "humans-url": { ends: ["humans", "url"] },
@@ -306,7 +306,7 @@ function HostingMobile({
       viewBox="0 0 368 1380"
       className="block h-auto w-full"
       role="img"
-      aria-label="Air-gapped hosting. Access and the gateway sit on the AI app VM with Code, Data, Knowledge, audit, and the LLM proxy. The LLM proxy is the only path to the GPU server. The simulation VM holds identity, core-db, documents, and Gitea."
+      aria-label="Air-gapped hosting. Access and the gateway sit on the AI app VM with Code, Data, Documents, audit, and the LLM proxy. The LLM proxy is the only path to the GPU server. The simulation VM holds identity, core-db, documents, and Gitea."
     >
       <g
         opacity={fade("humans")}
@@ -415,7 +415,7 @@ function HostingMobile({
       <HostLink {...link("gateway-audit", "#c8c4c2", 1.25, true)}>
         <path d={`M${L + 14},${r1 - 14} H${R - 14}`} />
       </HostLink>
-      <HostLink {...link("gateway-code", "#c8c4c2", 1.25, true, ["data", "knowledge"])}>
+      <HostLink {...link("gateway-code", "#c8c4c2", 1.25, true, ["data", "docsmod"])}>
         <path d={`M${mid},${r0 + 8} V${r2 - 22}`} />
       </HostLink>
       <HostLink {...link("gateway-data", "#c8c4c2", 1.25, true)}>
@@ -447,7 +447,7 @@ function HostingMobile({
       <HostLink {...link("data-coredb", "#c8c4c2", 1.25, true)}>
         <path d={`M${L},${r2 + 34} V1160 H${R}`} />
       </HostLink>
-      <HostLink {...link("knowledge-documents", "#c8c4c2", 1.25, true)}>
+      <HostLink {...link("docsmod-documents", "#c8c4c2", 1.25, true)}>
         <path d={`M${R},${r2 + 34} V1220`} />
       </HostLink>
       <HostLink {...link("code-gitea", "#c8c4c2", 1.25, true)}>
@@ -552,11 +552,11 @@ function HostingMobile({
       <PlaneNode
         x={L}
         y={r3}
-        label="Knowledge"
-        detail="air-knowledge module"
-        info="Search agent module. Pulls policies from the simulation documents API and answers with citations."
-        mark={mark("knowledge")}
-        onChoose={choose("knowledge")}
+        label="Documents"
+        detail="air-documents module"
+        info="Document agent module on the AI app VM. Pulls policies from the simulation documents API and answers with citations."
+        mark={mark("docsmod")}
+        onChoose={choose("docsmod")}
         {...node}
       />
       <PlaneNode
@@ -609,7 +609,7 @@ function HostingMobile({
         label="Embeddings"
         detail="BGE-M3 + reranker"
         subdetail="search vectors"
-        info="Embedding model plus reranker for knowledge search. Only the LLM proxy may call it."
+        info="Embedding model plus reranker for document search. Only the LLM proxy may call it."
         mark={mark("embeddings")}
         onChoose={choose("embeddings")}
         {...node}
@@ -710,7 +710,7 @@ function HostingMobile({
         y={1288}
         label="Documents"
         detail="SharePoint-like API"
-        info="Policies and circulars on the simulation VM. air-knowledge connectors talk to this API only."
+        info="Policies and circulars on the simulation VM. air-documents connectors talk to this API only."
         mark={mark("documents")}
         onChoose={choose("documents")}
         {...node}
@@ -740,7 +740,7 @@ export function SummaryHosting() {
   const redis = { x: col[3], y: 230 };
   const code = { x: col[0], y: 324 };
   const data = { x: col[1], y: 324 };
-  const knowledge = { x: col[2], y: 324 };
+  const docsmod = { x: col[2], y: 324 };
   const postgres = { x: col[3], y: 324 };
   const model = { x: (col[1] + col[2]) / 2, y: 418 };
   const simX = 780;
@@ -860,7 +860,7 @@ export function SummaryHosting() {
           viewBox="0 0 1120 780"
           className="block h-auto w-full min-w-[64rem]"
           role="img"
-          aria-label="Air-gapped hosting. Access and the gateway sit on the AI app VM with Code, Data, Knowledge, audit, and the LLM proxy. The LLM proxy is the only path to the GPU server. The simulation VM holds identity, core-db, documents, and Gitea."
+          aria-label="Air-gapped hosting. Access and the gateway sit on the AI app VM with Code, Data, Documents, audit, and the LLM proxy. The LLM proxy is the only path to the GPU server. The simulation VM holds identity, core-db, documents, and Gitea."
         >
           <rect x={frameX} y="156" width={frameW} height="312" fill="#f4f3f2" stroke="#d6d3d2" />
           <text x={frameX + 14} y="174" className="fill-faint font-mono text-[11px] uppercase">
@@ -890,8 +890,8 @@ export function SummaryHosting() {
           <HostLink {...link("gateway-data", "#c8c4c2", 1.25, true)}>
             <path d={`M${gateway.x},${gateway.y + 4} L${data.x},${data.y - 20}`} />
           </HostLink>
-          <HostLink {...link("gateway-knowledge", "#c8c4c2", 1.25, true)}>
-            <path d={`M${gateway.x + 10},${gateway.y + 4} L${knowledge.x - 8},${knowledge.y - 20}`} />
+          <HostLink {...link("gateway-docsmod", "#c8c4c2", 1.25, true)}>
+            <path d={`M${gateway.x + 10},${gateway.y + 4} L${docsmod.x - 8},${docsmod.y - 20}`} />
           </HostLink>
           <HostLink {...link("gateway-postgres", "#c8c4c2", 1.25, true)}>
             <path d={`M${gateway.x + 16},${gateway.y + 2} L${postgres.x - 8},${postgres.y - 18}`} />
@@ -905,8 +905,8 @@ export function SummaryHosting() {
           <HostLink {...link("data-coredb", "#c8c4c2", 1.25, true)}>
             <path d={`M${data.x + 18},${data.y - 8} H${coredb.x} V${coredb.y - 22}`} />
           </HostLink>
-          <HostLink {...link("knowledge-documents", "#c8c4c2", 1.25, true)}>
-            <path d={`M${knowledge.x + 18},${knowledge.y - 2} H${documents.x - 18}`} />
+          <HostLink {...link("docsmod-documents", "#c8c4c2", 1.25, true)}>
+            <path d={`M${docsmod.x + 18},${docsmod.y - 2} H${documents.x - 18}`} />
           </HostLink>
           <HostLink {...link("code-gitea", "#c8c4c2", 1.25, true)}>
             <path d={`M${code.x + 18},${code.y + 2} H${gitea.x} V${gitea.y - 22}`} />
@@ -1134,15 +1134,15 @@ export function SummaryHosting() {
             onChoose={() => pick("data")}
           />
           <PlaneNode
-            {...knowledge}
-            label="Knowledge"
-            detail="air-knowledge module"
-            info="Search agent module. Pulls policies from the simulation documents API and answers with citations."
+            {...docsmod}
+            label="Documents"
+            detail="air-documents module"
+            info="Document agent module on the AI app VM. Pulls policies from the simulation documents API and answers with citations."
             onShow={showTip}
             onHide={hideTip}
             onPress={pressTip}
-            mark={mark("knowledge")}
-            onChoose={() => pick("knowledge")}
+            mark={mark("docsmod")}
+            onChoose={() => pick("docsmod")}
           />
           <PlaneNode
             {...postgres}
@@ -1194,7 +1194,7 @@ export function SummaryHosting() {
             {...documents}
             label="Documents"
             detail="SharePoint-like API"
-            info="Policies and circulars on the simulation VM. air-knowledge connectors talk to this API only."
+            info="Policies and circulars on the simulation VM. air-documents connectors talk to this API only."
             onShow={showTip}
             onHide={hideTip}
             onPress={pressTip}
@@ -1242,7 +1242,7 @@ export function SummaryHosting() {
             label="Embeddings"
             detail="BGE-M3 + reranker"
             subdetail="search vectors"
-            info="Embedding model plus reranker for knowledge search. Only the LLM proxy may call it."
+            info="Embedding model plus reranker for document search. Only the LLM proxy may call it."
             onShow={showTip}
             onHide={hideTip}
             onPress={pressTip}

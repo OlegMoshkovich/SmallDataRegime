@@ -110,7 +110,7 @@ const agentRepos: {
   },
   {
     id: "rt-repo-knowledge",
-    title: "air-knowledge",
+    title: "air-documents",
     team: "Team A · own repo",
     agentTag: "0.2",
     toolsTag: "0.2",
@@ -657,7 +657,7 @@ const runtimeNodes = [
   },
   {
     id: "rt-run-knowledge",
-    name: "air-knowledge server",
+    name: "air-documents server",
     detail: "private; all staff",
     icon: "server" as const,
   },

@@ -2,7 +2,7 @@ const machines = [
   {
     name: "ai-app VM",
     size: "16 vCPU, 64 GB RAM, 1 TB SSD; RHEL 9 or Ubuntu 24.04; Docker Compose v2",
-    runs: "Access, gateway, LLM proxy, audit, Code / Data / Knowledge modules, Postgres, Redis",
+    runs: "Access, gateway, LLM proxy, audit, Code / Data / Documents modules, Postgres, Redis",
   },
   {
     name: "ai-gpu host",
@@ -28,7 +28,7 @@ const stack = [
   ["Language", "TypeScript 5, Node.js 22 LTS", "One language from API to agents"],
   ["HTTP", "Fastify", "Fast, schema-first"],
   ["Validation", "Zod; OpenAPI from it", "One schema for API, policy, output"],
-  ["Agent runtime", "Shared SDK + OpenCode modules", "Code, Data, Knowledge as containers"],
+  ["Agent runtime", "Shared SDK + OpenCode modules", "Code, Data, Documents as containers"],
   ["Agent tools", "MCP in each module; shared tools later", "Git/Jira shared MCP not built yet"],
   ["Data", "Postgres 16 + pgvector, Redis 7", "Platform runs and indexes — not bank core-db"],
   ["Model access", "LiteLLM proxy", "Only path to GPUs and egress"],
@@ -74,7 +74,7 @@ export function PremisePanel() {
             The system runs on the enterprise’s machines. Access terminates TLS on
             ai.enterprise.internal and serves the chat shell. The gateway sits behind it: policy,
             routing, budgets. The LLM proxy is the only path to models. Audit writes one
-            hash-chained log. Modules — Code, Data, Knowledge — register with the gateway and run
+            hash-chained log. Modules — Code, Data, Documents — register with the gateway and run
             as their own containers under Compose.
           </p>
           <p>
@@ -87,7 +87,7 @@ export function PremisePanel() {
           </p>
           <p>
             Bank data never lives on the AI app VM. Data reads core-db as the caller’s group role.
-            Knowledge pulls documents through the SharePoint-like API. Code clones from Gitea and
+            Documents pulls policies through the SharePoint-like API. Code clones from Gitea and
             opens pull requests there. Access signs users in against Keycloak. Shared MCP tools
             (git, Jira) are still missing; modules ship their own tools for the pilot.
           </p>
@@ -115,7 +115,7 @@ export function PremisePanel() {
               <HostCell title="Audit" body="Hash-chained log" />
               <HostCell title="Code" body="air-code module" />
               <HostCell title="Data" body="air-data module" />
-              <HostCell title="Knowledge" body="air-knowledge module" />
+              <HostCell title="Documents" body="air-documents module" />
               <HostCell title="Postgres 16" body="Runs, indexes, logs" />
               <HostCell title="Redis 7" body="Budgets, cache" />
             </div>

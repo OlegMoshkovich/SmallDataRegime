@@ -4,7 +4,7 @@ import { PilotSwitch } from "@/components/pilot-switch";
 
 export const metadata: Metadata = {
   title: "Implementation",
-  description: "Implementation setup, repositories, schedule, and delivery.",
+  description: "Implementation setup, repositories, schedule, deploy pack, and delivery.",
 };
 
 function PilotFallback() {

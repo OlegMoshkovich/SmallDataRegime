@@ -303,7 +303,7 @@ function HostingMobile({
   return (
     <svg
       onClick={onClear}
-      viewBox="0 0 368 1380"
+      viewBox="0 0 368 1410"
       className="block h-auto w-full"
       role="img"
       aria-label="Air-gapped hosting. Access and the gateway sit on the AI app VM with Code, Data, Documents, audit, and the LLM proxy. The LLM proxy is the only path to the GPU server. The simulation VM holds identity, core-db, documents, and Gitea."
@@ -442,16 +442,16 @@ function HostingMobile({
         <path d={`M${R + 14},${r4 - 2} H${frameX + frameW + 16} V1048 H${mid}`} />
       </HostLink>
       <HostLink {...link("access-identity", "#c8c4c2", 1.25, true)}>
-        <path d={`M${L},${r0 + 34} V1100 H${L}`} />
+        <path d={`M${L},${r0 + 34} V1208 H${L}`} />
       </HostLink>
       <HostLink {...link("data-coredb", "#c8c4c2", 1.25, true)}>
-        <path d={`M${L},${r2 + 34} V1160 H${R}`} />
+        <path d={`M${L},${r2 + 34} V1208 H${R}`} />
       </HostLink>
       <HostLink {...link("docsmod-documents", "#c8c4c2", 1.25, true)}>
-        <path d={`M${R},${r2 + 34} V1220`} />
+        <path d={`M${R},${r2 + 34} V1308`} />
       </HostLink>
       <HostLink {...link("code-gitea", "#c8c4c2", 1.25, true)}>
-        <path d={`M${R + 20},${r2 + 8} H${frameX + frameW - 8} V1220 H${R}`} />
+        <path d={`M${R + 20},${r2 + 8} H${frameX + frameW - 8} V1308 H${R}`} />
       </HostLink>
 
       <g
@@ -643,14 +643,14 @@ function HostingMobile({
           );
         }}
       >
-        <rect x={frameX} y="1048" width={frameW} height="52" fill="#ffffff" stroke={boxStroke("egress", "#101010")} />
+        <rect x={frameX} y="1048" width={frameW} height="48" fill="#ffffff" stroke={boxStroke("egress", "#101010")} />
         <text x={mid} y="1078" textAnchor="middle" className="fill-foreground font-mono text-[12px] uppercase">
           Egress proxy
         </text>
       </g>
       <HostLink {...link("egress-external", "#101010", 1.25)}>
-        <path d={`M${mid},1100 v12`} />
-        <path d={`M${mid - 3.5},1106 l3.5,6 l3.5,-6`} />
+        <path d={`M${mid},1096 v14`} />
+        <path d={`M${mid - 3.5},1104 l3.5,6 l3.5,-6`} />
       </HostLink>
       <g
         opacity={fade("external")}
@@ -680,14 +680,26 @@ function HostingMobile({
           );
         }}
       >
-        <text x={mid} y="1114" textAnchor="middle" className="fill-faint font-mono text-[11px]">
-          External API · if allowed
+        <rect
+          x={frameX}
+          y="1118"
+          width={frameW}
+          height="56"
+          fill="#ffffff"
+          stroke={boxStroke("external", "#101010")}
+          strokeDasharray="5 4"
+        />
+        <text x={mid} y="1142" textAnchor="middle" className="fill-foreground font-mono text-[12px] uppercase">
+          External API
+        </text>
+        <text x={mid} y="1160" textAnchor="middle" className="fill-faint font-mono text-[11px]">
+          if allowed
         </text>
       </g>
 
       <PlaneNode
         x={L}
-        y={1188}
+        y={1208}
         label="Identity"
         detail="Keycloak"
         info="Staff, groups and branches on the simulation VM. Access signs users in against it."
@@ -697,7 +709,7 @@ function HostingMobile({
       />
       <PlaneNode
         x={R}
-        y={1188}
+        y={1208}
         label="Core-DB"
         detail="bank Postgres"
         info="Simulated customers and transactions. air-data reads it over the network; the platform never hosts bank data."
@@ -707,7 +719,7 @@ function HostingMobile({
       />
       <PlaneNode
         x={L}
-        y={1288}
+        y={1308}
         label="Documents"
         detail="SharePoint-like API"
         info="Policies and circulars on the simulation VM. air-documents connectors talk to this API only."
@@ -717,7 +729,7 @@ function HostingMobile({
       />
       <PlaneNode
         x={R}
-        y={1288}
+        y={1308}
         label="Gitea"
         detail="repos and tickets"
         info="Payments repo and tickets on the simulation VM. air-code clones and opens PRs here."
@@ -755,8 +767,15 @@ export function SummaryHosting() {
   const embeddings = { x: col[3] - 40, y: 650 };
   const humanX = (col[0] + col[1]) / 2;
   const appsX = (col[2] + col[3]) / 2;
-  const egressX = simX;
-  const egressCenter = egressX + simW / 2;
+  // Center the egress stack under the sim column (not left-aligned at simX
+  // with a narrower box — that shoved labels and the down-arrow to the right).
+  const egressW = 200;
+  const egressCenter = simX + simW / 2;
+  const egressX = egressCenter - egressW / 2;
+  const egressTop = 548;
+  const egressH = 56;
+  const externalTop = 628;
+  const externalH = 64;
   const dash = "5 4";
   const sectionRef = useRef<HTMLElement>(null);
   const [tip, setTip] = useState<{ title: string; body: string; x: number; y: number } | null>(null);
@@ -912,7 +931,7 @@ export function SummaryHosting() {
             <path d={`M${code.x + 18},${code.y + 2} H${gitea.x} V${gitea.y - 22}`} />
           </HostLink>
           <HostLink {...link("model-egress", "#FF5C00", 1.5, true)}>
-            <path d={`M${model.x + 18},${model.y - 2} H${egressCenter} V548`} />
+            <path d={`M${model.x + 18},${model.y - 2} H${egressCenter} V${egressTop}`} />
           </HostLink>
           <HostLink {...link("humans-url", "#101010", 1.25)}>
             <path d={`M${humanX},128 v18`} />
@@ -1278,27 +1297,28 @@ export function SummaryHosting() {
               );
             }}
           >
-            <rect x={egressX} y="548" width="160" height="72" fill="#ffffff" stroke={boxStroke("egress", "#101010")} />
+            <rect
+              x={egressX}
+              y={egressTop}
+              width={egressW}
+              height={egressH}
+              fill="#ffffff"
+              stroke={boxStroke("egress", "#101010")}
+            />
             <text
               x={egressCenter}
-              y="580"
+              y={egressTop + 34}
               textAnchor="middle"
               className="fill-foreground font-mono text-[13px] tracking-[-0.01em] uppercase"
             >
-              Egress
-            </text>
-            <text
-              x={egressCenter}
-              y="598"
-              textAnchor="middle"
-              className="fill-foreground font-mono text-[13px] tracking-[-0.01em] uppercase"
-            >
-              proxy
+              Egress proxy
             </text>
           </g>
           <HostLink {...link("egress-external", "#101010", 1.25)}>
-            <path d={`M${egressCenter},620 v22`} />
-            <path d={`M${egressCenter - 3.5},636 l3.5,6 l3.5,-6`} />
+            <path d={`M${egressCenter},${egressTop + egressH} v16`} />
+            <path
+              d={`M${egressCenter - 3.5},${egressTop + egressH + 10} l3.5,6 l3.5,-6`}
+            />
           </HostLink>
           <g
             opacity={fade("external")}
@@ -1330,16 +1350,16 @@ export function SummaryHosting() {
           >
             <rect
               x={egressX}
-              y="648"
-              width="160"
-              height="64"
+              y={externalTop}
+              width={egressW}
+              height={externalH}
               fill="#ffffff"
               stroke={boxStroke("external", "#101010")}
               strokeDasharray={dash}
             />
             <text
               x={egressCenter}
-              y="674"
+              y={externalTop + 28}
               textAnchor="middle"
               className="fill-foreground font-mono text-[13px] tracking-[-0.01em] uppercase"
             >
@@ -1347,7 +1367,7 @@ export function SummaryHosting() {
             </text>
             <text
               x={egressCenter}
-              y="692"
+              y={externalTop + 46}
               textAnchor="middle"
               className="fill-faint font-mono text-[12px] tracking-[-0.01em]"
             >

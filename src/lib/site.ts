@@ -37,6 +37,7 @@ export const nav = [
       { href: "/pilot?view=repositories", label: "Repositories" },
       { href: "/pilot?view=schedule", label: "Schedule" },
       { href: "/pilot", label: "Setup" },
+      { href: "/pilot?view=deploy", label: "Deploy" },
     ],
   },
 ] as const;

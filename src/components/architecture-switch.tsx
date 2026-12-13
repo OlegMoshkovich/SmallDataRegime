@@ -5,7 +5,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { AgentsPanel } from "@/components/agents-panel";
 import { useDiagramDraw } from "@/components/diagram-draw";
 import { GatewayPanel } from "@/components/gateway-panel";
-import { GovernancePanel } from "@/components/governance-panel";
+import { GovernanceAuth, GovernancePanel } from "@/components/governance-panel";
 import { ModelsPanel } from "@/components/models-panel";
 import { SystemArchitecture } from "@/components/system-architecture";
 import { SystemPath } from "@/components/system-path";
@@ -1593,7 +1593,12 @@ export function ArchitectureSwitch() {
       {view === "agents" ? <AgentsPanel /> : null}
       {view === "models" ? <ModelsPanel /> : null}
       {view === "gateway" ? <GatewayPanel /> : null}
-      {view === "governance" ? <GovernancePanel /> : null}
+      {view === "governance" ? (
+        <div className="grid min-w-0 gap-6">
+          <GovernancePanel />
+          <GovernanceAuth />
+        </div>
+      ) : null}
       {view === "architecture" ? <SystemArchitecture /> : null}
     </div>
   );

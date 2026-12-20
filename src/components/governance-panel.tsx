@@ -37,10 +37,7 @@ export function GovernancePanel() {
         <span className="size-1.5 bg-accent" aria-hidden />
         Governance
       </p>
-      <h2 className="mt-5 text-2xl tracking-[-0.04em] lg:text-[1.75rem]">
-        Governance is configuration
-      </h2>
-      <p className="mt-4 max-w-3xl text-base leading-relaxed text-faint">
+      <p className="mt-5 max-w-3xl text-base leading-relaxed text-faint">
         Teams, model groups, use cases, budgets, and logging live in versioned files. A file that
         fails validation is rejected, and the last good policy stays active.
       </p>
@@ -84,6 +81,45 @@ export function GovernancePanel() {
           </pre>
         </div>
       </div>
+
+      <div className="mt-12">
+        <p className="font-mono text-[0.75rem] tracking-[-0.015rem] text-muted uppercase">
+          Principles
+        </p>
+        <div className="mt-6 grid gap-px border border-line bg-line sm:grid-cols-2 lg:grid-cols-3">
+          {[
+            [
+              "Single access point",
+              "Every model call, agent run, and document lookup goes through the gateway. Applications call the gateway. The gateway calls the model.",
+            ],
+            [
+              "Local deployment",
+              "A request leaves the enterprise only when policy allows it and the sensitivity check passes. Customer files stay on the enterprise’s machines.",
+            ],
+            [
+              "Governance is configuration",
+              "Teams, model groups, use cases, budgets, and logging live in versioned files. A file that fails validation is rejected, and the last good policy stays active.",
+            ],
+            [
+              "Everything is replayable",
+              "Each request and each agent step is logged with its inputs, model, tools, and output. A run can be replayed against a new model or prompt and compared with the original.",
+            ],
+            [
+              "Modules work alone",
+              "The gateway, the compliance agent, document search, and text-to-SQL can each be piloted on their own.",
+            ],
+            [
+              "Build on what exists",
+              "We keep the enterprise’s single sign-on, document permissions, and Kubernetes.",
+            ],
+          ].map(([title, body]) => (
+            <article key={title} className="bg-surface p-5">
+              <p className="font-mono text-[0.75rem] tracking-[-0.015rem] uppercase">{title}</p>
+              <p className="mt-3 text-sm leading-relaxed text-faint">{body}</p>
+            </article>
+          ))}
+        </div>
+      </div>
     </section>
   );
 }
@@ -111,10 +147,7 @@ export function GovernanceAuth() {
         <span className="size-1.5 bg-accent" aria-hidden />
         Identity
       </p>
-      <h2 className="mt-5 text-2xl tracking-[-0.04em] lg:text-[1.75rem]">
-        Keycloak authenticates. AIR authorizes.
-      </h2>
-      <p className="mt-4 max-w-3xl text-base leading-relaxed text-faint">
+      <p className="mt-5 max-w-3xl text-base leading-relaxed text-faint">
         AIR never stores staff passwords. Keycloak (or the bank’s real OIDC directory later) proves
         who the person is. Access keeps the session. The gateway trusts only a signed token that
         includes groups. Swap the issuer URL, client, and callback — Access and Gateway stay.

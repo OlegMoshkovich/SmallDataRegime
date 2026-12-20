@@ -235,7 +235,6 @@ export function AlertReview() {
             <p className={`font-mono text-[0.65rem] tracking-[-0.015rem] uppercase ${lit("agc") ? "text-accent" : "text-muted"}`}>
               Compliance agent v1.x
             </p>
-            <p className="mt-1 text-xs leading-snug text-faint">Code fixes the steps, the model reasons</p>
           </div>
           <span className="hidden lg:block" />
           <p className={`font-mono text-[0.65rem] tracking-[-0.015rem] text-muted uppercase ${quiet ? "opacity-40" : ""}`}>

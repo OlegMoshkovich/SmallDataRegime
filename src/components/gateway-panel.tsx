@@ -1,3 +1,5 @@
+import { SystemPath } from "@/components/system-path";
+
 function Eyebrow({ children }: { children: string }) {
   return (
     <p className="flex items-center gap-2 font-mono text-[0.75rem] tracking-[-0.015rem] text-accent uppercase">
@@ -160,6 +162,34 @@ export function GatewayPanel() {
           })}
         </ol>
         <RequestLifecycle />
+        <div className="mt-12">
+          <SystemPath />
+        </div>
+      </section>
+      <section className="border border-line bg-surface px-4 py-8 lg:px-8 lg:py-10">
+        <Eyebrow>The privacy rule</Eyebrow>
+        <div className="mt-6 grid gap-4 lg:grid-cols-2">
+          <article className="border border-line bg-surface p-5">
+            <p className="font-mono text-[0.75rem] tracking-[-0.015rem] uppercase">
+              Stays on the enterprise’s machines
+            </p>
+            <p className="mt-3 text-base leading-relaxed text-faint">
+              Client files, positions, credit memos, and anything else the enterprise is not free to
+              send out. The orchestrator opens them in place and the agent answers with an
+              air-gapped model. Qwen 30B and DeepSeek are the models for this class.
+            </p>
+          </article>
+          <article className="border border-line bg-surface p-5">
+            <p className="font-mono text-[0.75rem] tracking-[-0.015rem] uppercase">
+              May leave
+            </p>
+            <p className="mt-3 text-base leading-relaxed text-faint">
+              A question that opens no such material: wording, a public product, a general
+              method. The orchestrator may call Claude. The frontier model never receives the
+              file the air-gapped path was built to keep.
+            </p>
+          </article>
+        </div>
       </section>
     </div>
   );

@@ -805,7 +805,7 @@ export function PilotRepos() {
       <div className="flex min-h-4 flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-x-6">
         <p className="flex items-center gap-2 font-mono text-[0.75rem] tracking-[-0.015rem] text-accent uppercase">
           <span className="size-1.5 bg-accent" aria-hidden />
-          Repositories
+          Components
         </p>
         <button
           type="button"

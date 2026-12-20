@@ -45,6 +45,12 @@ export function ModelsPanel() {
         and check it against the evals you wrote. The weights never leave: they stay on a lab
         machine and serve from these local GPUs.
       </p>
+      <p className="mt-4 max-w-3xl text-base leading-relaxed text-faint">
+        Each model runs in its own container on the GPU machine, and only the gateway calls those
+        containers. Weights are mirrored into the enterprise’s artifact store and mounted
+        read-only, so nothing downloads at runtime. Interactive requests go first; batch work,
+        nightly evaluations, and re-indexing wait for off-hours.
+      </p>
 
       <div className="mt-10 max-w-full min-w-0 overflow-x-auto border border-line">
         <table className="w-full min-w-[40rem] text-left text-sm">

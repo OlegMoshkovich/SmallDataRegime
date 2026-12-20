@@ -47,7 +47,7 @@ const nodes = {
     label: "ASSISTANT",
     detail: "seven steps",
     more: "code runs them",
-    info: "Code runs the steps. The assistant understands the question, plans the searches, searches the index, checks permissions, ranks with graph signals, checks the results, and writes the cited answer.",
+    info: "The assistant understands the question, plans the searches, searches the index, checks permissions, ranks with graph signals, checks the results, and writes the cited answer.",
     example: "You ask about the travel policy. The assistant searches the index, drops a passage you cannot open, and writes the answer from the pages that remain.",
   },
   index: {

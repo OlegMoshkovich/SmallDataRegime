@@ -6,16 +6,12 @@ import { SummaryHosting } from "@/components/architecture-switch";
 import { PilotFlows } from "@/components/pilot-flows";
 import { PilotRepos } from "@/components/pilot-repos";
 import { PilotRuntime } from "@/components/pilot-runtime";
-import { PilotSchedule } from "@/components/pilot-schedule";
-import { PilotDeploy } from "@/components/pilot-deploy";
 import { PremisePanel } from "@/components/premise-panel";
 
 const views = [
   { id: "flows", label: "Flows" },
-  { id: "setup", label: "Repositories" },
-  { id: "schedule", label: "Schedule" },
+  { id: "setup", label: "Components" },
   { id: "hosting", label: "Setup" },
-  { id: "deploy", label: "Deploy" },
 ] as const;
 
 type View = (typeof views)[number]["id"];
@@ -90,8 +86,6 @@ export function PilotSwitch({
         </div>
       ) : null}
       {view === "flows" ? <PilotFlows /> : null}
-      {view === "schedule" ? <PilotSchedule /> : null}
-      {view === "deploy" ? <PilotDeploy /> : null}
     </div>
   );
 }

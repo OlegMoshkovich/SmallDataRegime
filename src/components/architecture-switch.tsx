@@ -8,10 +8,8 @@ import { GatewayPanel } from "@/components/gateway-panel";
 import { GovernanceAuth, GovernancePanel } from "@/components/governance-panel";
 import { ModelsPanel } from "@/components/models-panel";
 import { SystemArchitecture } from "@/components/system-architecture";
-import { SystemPath } from "@/components/system-path";
 
 const views = [
-  { id: "summary", label: "Summary" },
   { id: "agents", label: "Agents" },
   { id: "models", label: "Models" },
   { id: "gateway", label: "Gateway" },
@@ -23,7 +21,7 @@ type View = (typeof views)[number]["id"];
 
 function viewFromParam(value: string | null): View {
   const match = views.find((item) => item.label.toLowerCase() === value);
-  return match?.id ?? "summary";
+  return match?.id ?? "agents";
 }
 
 const hostingLinks: Record<string, string[]> = {
@@ -1400,7 +1398,7 @@ export function ArchitectureSwitch() {
 
   function select(next: View) {
     const params = new URLSearchParams(searchParams.toString());
-    if (next === "summary") params.delete("view");
+    if (next === "agents") params.delete("view");
     else params.set("view", views.find((item) => item.id === next)!.label.toLowerCase());
     const query = params.toString();
     router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false });
@@ -1434,162 +1432,6 @@ export function ArchitectureSwitch() {
           </div>
         </div>
       </div>
-      {view === "summary" ? (
-        <div className="grid min-w-0 gap-16 *:min-w-0">
-          <section className="w-full border border-line bg-surface px-4 py-8 lg:px-8 lg:py-10">
-            <p className="flex items-center gap-2 font-mono text-[0.75rem] tracking-[-0.015rem] text-accent uppercase">
-              <span className="size-1.5 bg-accent" aria-hidden />
-              Modules
-            </p>
-            <div className="mt-8 grid gap-10 lg:grid-cols-2">
-              <div>
-                <p className="font-mono text-[0.75rem] tracking-[-0.015rem] text-muted uppercase">
-                  Gateway
-                </p>
-                <p className="mt-3 text-base leading-relaxed text-faint">
-                  The gateway is an agentic system. It is the door for every model call, agent
-                  run, and document lookup. Applications call the gateway. The gateway calls the
-                  model. It checks the sign-in,
-                  the person and their team, the policy for that use case, and how sensitive the
-                  request is. It then picks a model, an agent, or a search, reserves the budget, and
-                  runs the call. It blocks an answer that leaks an identifier or breaks its schema,
-                  and it logs the route, the model, the cost, and the latency.
-                </p>
-              </div>
-              <div>
-                <p className="font-mono text-[0.75rem] tracking-[-0.015rem] text-muted uppercase">
-                  Agent
-                </p>
-                <p className="mt-3 text-base leading-relaxed text-faint">
-                  An agent is a versioned, bounded program for one task. Code fixes the steps. A
-                  model reasons inside each step, within limits, with the caller’s permissions. It
-                  returns a typed result that a person can check. The compliance agent turns an
-                  alert into an evidence pack that an analyst approves. It reads the checklist,
-                  screens names against the sanctions list without a model, pulls recent
-                  transactions from a read-only view, searches case notes, and reasons on a local
-                  model. The pack holds findings, citations, a recommended action, and open
-                  questions. Escalation, filing, and contacting a customer wait for that person.
-                </p>
-                <p className="mt-3 text-base leading-relaxed text-faint">
-                  An agent calls models only through the gateway, and its tools act with the
-                  original human’s permissions. A run is a durable job. It survives a restart,
-                  can wait for a human, and can be replayed step by step. Text-to-SQL comes after
-                  the pilot and writes against named definitions, so the same question returns the
-                  same number.
-                </p>
-              </div>
-            </div>
-            <div className="mt-12">
-              <p className="font-mono text-[0.75rem] tracking-[-0.015rem] text-muted uppercase">
-                Models
-              </p>
-              <p className="mt-3 max-w-3xl text-base leading-relaxed text-faint">
-                Qwen serves chat, retrieval answers, and the router. DeepSeek serves the
-                compliance agent’s reasoning. A small embedding model and a reranker share a GPU
-                or run on CPU. Each model is its own container on the GPU machine, and only the
-                gateway calls those containers. Weights are mirrored into the enterprise’s
-                artifact store and mounted read-only, so nothing downloads at runtime.
-                Interactive requests go first. Batch work, nightly evaluations, and re-indexing
-                wait for off-hours.
-              </p>
-            </div>
-            <div className="mt-12">
-              <p className="font-mono text-[0.75rem] tracking-[-0.015rem] text-muted uppercase">
-                Principles
-              </p>
-              <div className="mt-6 grid gap-px border border-line bg-line sm:grid-cols-2 lg:grid-cols-3">
-              {[
-                [
-                  "Single access point",
-                  "Every model call, agent run, and document lookup goes through the gateway. Applications call the gateway. The gateway calls the model.",
-                ],
-                [
-                  "Local deployment",
-                  "A request leaves the enterprise only when policy allows it and the sensitivity check passes. Customer files stay on the enterprise’s machines.",
-                ],
-                [
-                  "Governance is configuration",
-                  "Teams, model groups, use cases, budgets, and logging live in versioned files. A file that fails validation is rejected, and the last good policy stays active.",
-                ],
-                [
-                  "Everything is replayable",
-                  "Each request and each agent step is logged with its inputs, model, tools, and output. A run can be replayed against a new model or prompt and compared with the original.",
-                ],
-                [
-                  "Modules work alone",
-                  "The gateway, the compliance agent, document search, and text-to-SQL can each be piloted on their own.",
-                ],
-                [
-                  "Build on what exists",
-                  "We keep the enterprise’s single sign-on, document permissions, and Kubernetes.",
-                ],
-              ].map(([title, body]) => (
-                <article key={title} className="bg-surface p-5">
-                  <p className="font-mono text-[0.75rem] tracking-[-0.015rem] uppercase">{title}</p>
-                  <p className="mt-3 text-sm leading-relaxed text-faint">{body}</p>
-                </article>
-              ))}
-              </div>
-            </div>
-
-            <div className="mt-12">
-              <p className="font-mono text-[0.75rem] tracking-[-0.015rem] text-muted uppercase">
-                A request
-              </p>
-              <ol className="mt-6 grid gap-px border border-line bg-line sm:grid-cols-2 lg:grid-cols-3">
-                {[
-                  ["01 Authenticate", "The human’s sign-in token, or the application’s credentials."],
-                  ["02 Identity", "The human, their team, their groups, and the use case."],
-                  ["03 Policy", "The compiled rules for that team and use case."],
-                  ["04 Sensitivity", "Identifiers, account numbers, card numbers, names, and document labels set how sensitive the request is."],
-                  ["05 Route", "A model group, an agent, or a search. The match cannot override where the data is allowed to run."],
-                  ["06 Budget", "The estimated tokens are reserved against the team and the use case. At the limit, the request waits until the reset."],
-                  ["07 Execute", "Call the model, start an agent, or search. If a model fails, the next in the chain answers. A local route stays local."],
-                  ["08 Guard", "Leaked identifiers and claims the policy does not allow are blocked. Structured output is checked against its schema."],
-                  ["09 Record", "Request, route, model, tokens, cost, latency, policy version, and a content hash. The budget is settled."],
-                ].map(([title, body]) => (
-                  <li key={title} className="bg-surface p-5">
-                    <p className="font-mono text-[0.75rem] tracking-[-0.015rem] text-accent uppercase">
-                      {title}
-                    </p>
-                    <p className="mt-3 text-sm leading-relaxed text-faint">{body}</p>
-                  </li>
-                ))}
-              </ol>
-            </div>
-            <div className="mt-12">
-              <SystemPath />
-            </div>
-          </section>
-          <section className="border-t border-line pt-8">
-            <p className="font-mono text-[0.75rem] tracking-[-0.015rem] text-muted uppercase">
-              The privacy rule
-            </p>
-            <div className="mt-5 grid gap-4 lg:grid-cols-2">
-              <article className="border border-line bg-surface p-5">
-                <p className="font-mono text-[0.75rem] tracking-[-0.015rem] uppercase">
-                  Stays on the enterprise’s machines
-                </p>
-                <p className="mt-3 text-base leading-relaxed text-faint">
-                  Client files, positions, credit memos, and anything else the enterprise is not free to
-                  send out. The orchestrator opens them in place and the agent answers with an
-                  air-gapped model. Qwen 30B and DeepSeek are the models for this class.
-                </p>
-              </article>
-              <article className="border border-line bg-surface p-5">
-                <p className="font-mono text-[0.75rem] tracking-[-0.015rem] uppercase">
-                  May leave
-                </p>
-                <p className="mt-3 text-base leading-relaxed text-faint">
-                  A question that opens no such material: wording, a public product, a general
-                  method. The orchestrator may call Claude. The frontier model never receives the
-                  file the air-gapped path was built to keep.
-                </p>
-              </article>
-            </div>
-          </section>
-        </div>
-      ) : null}
       {view === "agents" ? <AgentsPanel /> : null}
       {view === "models" ? <ModelsPanel /> : null}
       {view === "gateway" ? <GatewayPanel /> : null}

@@ -9,12 +9,7 @@ import { useDiagramDraw } from "@/components/diagram-draw";
 import { useInfoShortcut } from "@/lib/use-info-shortcut";
 
 const views = [
-  { id: "summary", label: "Summary" },
-  { id: "sources", label: "Sources" },
-  { id: "platform", label: "Platform" },
-  { id: "agent", label: "Agent" },
-  { id: "review", label: "Review" },
-  { id: "implementation", label: "Implementation" },
+  { id: "definition", label: "Definition" },
   { id: "cases", label: "Use Cases" },
   { id: "setup", label: "Architecture" },
 ] as const;
@@ -261,7 +256,7 @@ const gleanNodes: Record<string, { label: string; detail: string; more: string; 
     label: "ASSISTANT",
     detail: "seven steps",
     more: "code runs them",
-    info: "Code runs the steps. The assistant understands the question, plans the searches, searches the index, checks permissions, ranks with graph signals, checks the results, and writes the cited answer.",
+    info: "The assistant understands the question, plans the searches, searches the index, checks permissions, ranks with graph signals, checks the results, and writes the cited answer.",
     example: "You ask about the travel policy. The assistant searches the index, drops a passage you cannot open, and writes the answer from the pages that remain.",
   },
   index: {
@@ -830,11 +825,11 @@ export function CodingSwitch() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const requested = searchParams.get("view");
-  const view: View = isView(requested) ? requested : "summary";
+  const view: View = isView(requested) ? requested : "definition";
 
   function select(next: View) {
     const params = new URLSearchParams(searchParams.toString());
-    if (next === "summary") params.delete("view");
+    if (next === "definition") params.delete("view");
     else params.set("view", next);
     const query = params.toString();
     router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false });
@@ -889,143 +884,60 @@ export function CodingSwitch() {
         </div>
       </div>
 
-      {view === "summary" ? (
+      {view === "definition" ? (
         <div className="grid min-w-0 gap-6 *:min-w-0">
           <Section eyebrow="Coding">
             <p className="mt-5 max-w-xl text-base leading-snug text-faint">
               A coding agent takes a task, works in a repository, and returns a change a person
-              can review. Code fixes the steps. A model reasons inside each step, in a sandbox,
-              with that person’s permissions.
+              can review.
             </p>
             <Table
-              columns={["Layer", "What runs"]}
+              columns={["Layer", "What runs", "Why an enterprise cares"]}
               rows={[
-                ["Task", "A ticket, a message, or a written job"],
-                ["Plan", "An ordered list the person can edit before the run"],
-                ["Workspace", "A sandbox with the repo, a shell, an editor, and a browser"],
-                ["Tools", "Read, edit, test, and search, as that person"],
-                ["Review", "Tests, a diff, and a pull request"],
-                ["Record", "The session, kept so it can be replayed"],
+                ["Task intake", "Turns a ticket, message, or written job into one session", "Work starts from the tracker the team already uses"],
+                ["Plan", "Writes an ordered list of steps and waits when required", "A person sees and edits the plan before files change"],
+                ["Workspace", "Clones the repo into a sandbox with shell, editor, and browser", "The agent does not get the person’s laptop"],
+                ["Tools", "Read, edit, test, and search as the signed-in person", "Every call runs under that person’s permissions and is logged"],
+                ["Review", "Runs tests, produces a branch diff, and opens a pull request", "Nothing merges without a person"],
+                ["Record & replay", "Stores every tool call and model turn step by step", "A failed run can be read and replayed, not guessed at"],
               ]}
             />
           </Section>
-          <Section eyebrow="Products">
+          <Section eyebrow="Sandbox & VM">
             <p className="mt-5 max-w-xl text-base leading-snug text-faint">
-              The pieces of a coding platform, and why an enterprise cares.
+              Each coding session runs in its own isolated sandbox on the AI app VM, never on the
+              developer’s laptop. Parallel tasks get separate sandboxes and branches, and session
+              tokens are discarded when the run ends.
             </p>
             <Table
-              columns={["Product", "What it does", "Why an enterprise cares"]}
+              columns={["Boundary", "Where it runs", "What stays isolated"]}
               rows={[
-                ["Task intake", "Turns a ticket or a message into one job", "Work starts from the tracker the team already uses"],
-                ["Planner", "Writes the steps and waits when the task says so", "A person sees the plan before the files change"],
-                ["Workspace", "Clones the repo into a sandbox", "The agent does not get the person’s laptop"],
-                ["Tools", "Shell, editor, browser, and search", "Every call is as that person, and is stored"],
-                ["Review", "Runs tests and opens a pull request", "Nothing merges without a person"],
-                ["Replay", "Keeps the session step by step", "A failed run can be read, not guessed at"],
+                ["Sandbox", "One isolated container / microVM per task", "Cloned repo, shell, editor, and test runs never touch the person’s laptop"],
+                ["Parallel runs", "A separate sandbox per active session", "Concurrent tasks do not share a filesystem, process space, or branch"],
+                ["Secrets", "Scoped to the sandbox for one session", "Git and tracker tokens exist only for that run, then are discarded"],
+                ["AI app VM", "Hosts the coding module behind Access and Gateway", "Policy, budgets, and audit sit on the VM; model traffic goes only through the LLM proxy"],
+              ]}
+            />
+          </Section>
+          <Section eyebrow="Implementation">
+            <p className="mt-5 max-w-xl text-base leading-snug text-faint">
+              Use OpenCode as the runtime in the IDE, and send the model call to OpenRouter.
+            </p>
+            <Table
+              columns={["Step", "What you do", "What it connects"]}
+              rows={[
+                ["1. The runtime", "Use the OpenCode runtime. The extension is a branded package around it, under its own publisher.", "VS Code stays the editor. OpenCode owns the session."],
+                ["2. The license", "Ship the MIT license and the notices OpenCode requires, including bundled dependencies and assets.", "The package can carry its own name on the Marketplace."],
+                ["3. The IDE", "Add OpenCode as a terminal command or a sidebar. The OpenCode CLI is the dependency either way.", "The person types the task in the window already open."],
+                ["4. The session", "OpenCode opens one session in that folder, on the build agent. Allow edit. Refuse shell until the program allows it.", "Code answers permissions. The model does not."],
+                ["5. OpenRouter", "Set the OpenCode provider to OpenRouter. Pick a model id it publishes, such as openai/gpt-4.1.", "The editor does not open a port on the GPU."],
+                ["6. Sign-in", "The person signs in with the enterprise account. Keep OPENROUTER_API_KEY on the machine that runs OpenCode.", "The key goes to OpenRouter only, as a bearer token."],
+                ["7. Ship", "Publish the extension to the VS Code Marketplace and Open VSX. Install and update the OpenCode CLI with it.", "Cursor and Windsurf are checked on their own."],
+                ["8. The diff", "OpenCode edits the open files and streams text, tool, status, and error events back. Accept writes the file. Reject leaves it.", "OpenCode does not commit or push."],
               ]}
             />
           </Section>
         </div>
-      ) : null}
-
-      {view === "sources" ? (
-        <Section eyebrow="Sources">
-          <p className="mt-5 max-w-xl text-base leading-snug text-faint">
-            The agent does not start from a blank editor. It reads the repository, the ticket, the
-            docs, and the last test run. The file stays where the team keeps it.
-          </p>
-          <Table
-            columns={["Source", "What it holds", "How the agent uses it"]}
-            rows={[
-              ["Repository", "The branch, the files, and the history", "Reads the code it is allowed to change"],
-              ["Ticket", "The job, the acceptance notes, and the comments", "The task is the ticket, not a fresh prompt"],
-              ["Docs", "The spec, the wiki, and the decisions already written", "A change follows the note the team maintains"],
-              ["CI", "The last failure and the test command", "A red check is part of the task"],
-              ["Knowledge", "Notes kept about this codebase", "The next session does not relearn the layout"],
-            ]}
-          />
-        </Section>
-      ) : null}
-
-      {view === "platform" ? (
-        <Section eyebrow="Platform">
-          <p className="mt-5 max-w-xl text-base leading-snug text-faint">
-            One task is one session. The session gets a sandbox, the person’s permissions, and a
-            record. Several sessions can run. They do not share a machine.
-          </p>
-          <Table
-            columns={["Piece", "What it is", "The rule"]}
-            rows={[
-              ["Session", "One run of one task", "It can wait, restart, and be replayed"],
-              ["Sandbox", "The machine the tools run on", "Shell, editor, and browser stay inside it"],
-              ["Identity", "The person who started the task", "Tools act with that person’s access"],
-              ["Secrets", "Tokens for the git host and the tracker", "They exist for this session, then they go"],
-              ["Parallel", "Several sessions at once", "Each one has its own sandbox and its own branch"],
-              ["Audit", "Every tool call and model call", "The company can read what the agent did"],
-            ]}
-          />
-        </Section>
-      ) : null}
-
-      {view === "agent" ? (
-        <Section eyebrow="Agent">
-          <p className="mt-5 max-w-xl text-base leading-snug text-faint">
-            The agent is the program you open in the IDE. It runs in that window, on your machine,
-            in the folder already open. Code fixes the steps. A model reasons inside each step,
-            through the gateway, on your machines. The diff stays in the editor until you accept it.
-          </p>
-          <Table
-            columns={["Part", "What it is", "What it is not"]}
-            rows={[
-              ["The agent", "The program in the IDE for one task", "A person, or a second computer"],
-              ["Where it runs", "That window, on your machine, in the open folder", "A clone on another host"],
-              ["Steps", "Read, plan, edit, check", "A free loop the model invents"],
-              ["The model", "Called through the gateway, on your machines", "A GPU inside the editor"],
-              ["The result", "A diff you accept in the IDE", "A commit or a push the agent makes"],
-            ]}
-          />
-        </Section>
-      ) : null}
-
-      {view === "review" ? (
-        <Section eyebrow="Review">
-          <p className="mt-5 max-w-xl text-base leading-snug text-faint">
-            The agent proposes. A person accepts. Tests run before the pull request, and the
-            session can be read after the fact.
-          </p>
-          <Table
-            columns={["Check", "What happens", "Who decides"]}
-            rows={[
-              ["Plan", "The steps are shown before files change", "The person can edit or stop them"],
-              ["Tests", "The sandbox runs the suite the repo already has", "A red check stays on the session"],
-              ["Diff", "The change is a branch, not a silent write", "The person reads the diff"],
-              ["Pull request", "The agent opens it and names the ticket", "Review uses the team’s existing rules"],
-              ["Replay", "Each tool call and model call is kept", "A later reader can follow the run"],
-              ["Merge", "The request waits", "A person merges. The agent does not"],
-            ]}
-          />
-        </Section>
-      ) : null}
-
-      {view === "implementation" ? (
-        <Section eyebrow="Implementation">
-          <p className="mt-5 max-w-xl text-base leading-snug text-faint">
-            Use OpenCode as the runtime in the IDE, and send the model call to OpenRouter.
-          </p>
-          <Table
-            columns={["Step", "What you do", "What it connects"]}
-            rows={[
-              ["1. The runtime", "Use the OpenCode runtime. The extension is a branded package around it, under its own publisher.", "VS Code stays the editor. OpenCode owns the session."],
-              ["2. The license", "Ship the MIT license and the notices OpenCode requires, including bundled dependencies and assets.", "The package can carry its own name on the Marketplace."],
-              ["3. The IDE", "Add OpenCode as a terminal command or a sidebar. The OpenCode CLI is the dependency either way.", "The person types the task in the window already open."],
-              ["4. The session", "OpenCode opens one session in that folder, on the build agent. Allow edit. Refuse shell until the program allows it.", "Code answers permissions. The model does not."],
-              ["5. OpenRouter", "Set the OpenCode provider to OpenRouter. Pick a model id it publishes, such as openai/gpt-4.1.", "The editor does not open a port on the GPU."],
-              ["6. Sign-in", "The person signs in with the enterprise account. Keep OPENROUTER_API_KEY on the machine that runs OpenCode.", "The key goes to OpenRouter only, as a bearer token."],
-              ["7. Ship", "Publish the extension to the VS Code Marketplace and Open VSX. Install and update the OpenCode CLI with it.", "Cursor and Windsurf are checked on their own."],
-              ["8. The diff", "OpenCode edits the open files and streams text, tool, status, and error events back. Accept writes the file. Reject leaves it.", "OpenCode does not commit or push."],
-            ]}
-          />
-        </Section>
       ) : null}
 
       {view === "cases" ? <CodingLimit /> : null}

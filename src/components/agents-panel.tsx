@@ -19,7 +19,31 @@ export function AgentsPanel() {
       <div className="mt-8 grid min-w-0 items-start gap-10 *:min-w-0 lg:grid-cols-2 lg:gap-16">
         <div className="grid gap-8">
           <p className="max-w-xl text-base leading-relaxed text-faint">
-            We use the word agent narrowly. An agent is a versioned, bounded program for one task. Code fixes the steps. A model reasons inside each step, within limits, with the caller’s permissions. It returns a typed result that a person can check.
+            We use the word agent narrowly. An agent is a versioned, bounded program for one task. It returns a typed result that a person can check.
+          </p>
+          <p className="max-w-xl text-base leading-relaxed text-faint">
+            The compliance agent turns an alert into an evidence pack that an analyst approves. It
+            reads the checklist, screens names against the sanctions list without a model, pulls
+            recent transactions from a read-only view, searches case notes, and reasons on a local
+            model. The pack holds findings, citations, a recommended action, and open questions.
+            Escalation, filing, and contacting a customer wait for that person.
+          </p>
+          <p className="max-w-xl text-base leading-relaxed text-faint">
+            A run is a durable job: it survives a restart, can wait for a human, and can be
+            replayed step by step. Text-to-SQL comes after the pilot and writes against named
+            definitions, so the same question returns the same number.
+          </p>
+          <p className="max-w-xl text-base leading-relaxed text-faint">
+            The compliance agent turns an alert into an evidence pack that an analyst approves. It
+            reads the checklist, screens names against the sanctions list without a model, pulls
+            recent transactions from a read-only view, searches case notes, and reasons on a local
+            model. The pack holds findings, citations, a recommended action, and open questions.
+            Escalation, filing, and contacting a customer wait for that person.
+          </p>
+          <p className="max-w-xl text-base leading-relaxed text-faint">
+            A run is a durable job: it survives a restart, can wait for a human, and can be
+            replayed step by step. Text-to-SQL comes after the pilot and writes against named
+            definitions, so the same question returns the same number.
           </p>
           <div className="border border-line-strong px-4 py-4">
             <p className="font-mono text-[0.75rem] tracking-[-0.015rem] uppercase">Two rules</p>

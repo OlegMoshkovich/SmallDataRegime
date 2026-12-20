@@ -159,6 +159,7 @@ type OperatorDetail = {
   stack: string;
   problems: readonly string[];
   aiValue: readonly string[];
+  simulationValue: readonly string[];
 };
 
 const operators: readonly OperatorDetail[] = [
@@ -181,6 +182,11 @@ const operators: readonly OperatorDetail[] = [
       "Maintenance agents that correlate vibration/thermal alerts with SAP PM history and draft work orders with the right spares.",
       "Automated carbon-accounting agents that trace power mix, anode consumption, and alumina origin to each casthouse batch.",
     ],
+    simulationValue: [
+      "Multi-cell AP potline digital twins that simulate amperage boosts, anode-quality shifts, and bath-chemistry changes before rolling out new setpoints across sites.",
+      "Relining and outage scenario simulators that stress-test potline capacity, spares inventory, and hydro-power allocation across multi-year capital plans.",
+      "Scope 1–3 decarbonization simulators modeling Elysis inert-anode adoption, power-contract mixes, and bauxite-source swaps on per-cast carbon intensity.",
+    ],
   },
   {
     company: "Alcoa",
@@ -200,6 +206,11 @@ const operators: readonly OperatorDetail[] = [
       "Refinery process-copilots that combine DCS trends, liquor lab assays, and operator logs to recommend digestion/caustic setpoints.",
       "Energy-dispatch agents that model power-price curves against potline thermal limits to guide load-shedding decisions.",
       "Mass-balance and metal-accounting agents that reconcile historian totals, LIMS assays, and SAP inventory automatically.",
+    ],
+    simulationValue: [
+      "Bayer-circuit process simulators that run what-if bauxite-grade blends to predict caustic soda consumption, precipitation yield, and heat-exchanger scaling.",
+      "Thermal-inertia potline simulators that test rapid power-modulation and load-shedding schedules against pot freeze-up risk under volatile EU/US electricity prices.",
+      "Red-mud residue and water-balance simulators modeling long-term storage capacity, filtration changes, and environmental compliance scenarios.",
     ],
   },
   {
@@ -221,6 +232,11 @@ const operators: readonly OperatorDetail[] = [
       "Extrusion scheduling agents that sequence die changes, billet alloys, and customer delivery dates across presses.",
       "Read-only DMZ analytics agents that summarize plant historian and MES data for IT planners without touching OT control.",
     ],
+    simulationValue: [
+      "Multi-plant extrusion network simulators that test press allocation, die-changeover sequences, and urgent customer orders across European and US sites.",
+      "Remelt and scrap-mix simulators that model CIRCAL/REDUXA recycled-content targets against fluctuating scrap availability, alloy specs, and LME spreads.",
+      "IT/OT resilience simulators that rehearse manual-fallback and DMZ-isolation scenarios so plants can maintain throughput during cyber or network disruptions.",
+    ],
   },
   {
     company: "EGA (Emirates Global Aluminium)",
@@ -240,6 +256,11 @@ const operators: readonly OperatorDetail[] = [
       "Potline optimization agents that monitor thousands of DX+ cells to predict anode effects, bath-temperature drift, and potlife end.",
       "Supply-chain agents linking vessel arrivals, bauxite moisture/grade, and refinery blending schedules.",
       "Casthouse quality agents that correlate spectrometer readings, furnace logs, and ultrasonic inspection to cut off-spec casts.",
+    ],
+    simulationValue: [
+      "Coupled power-desalination-potline simulators that stress-test summer ambient-heat peaks, gas-turbine maintenance, and DX+ amperage profiles together.",
+      "Guinea-to-UAE ocean-logistics simulators modeling vessel delays, monsoon bauxite-moisture swings, and Al Taweelah refinery stockpile buffers.",
+      "DX+ cell-design and PFC-mitigation simulators that evaluate magnetic, thermal, and alumina-feeding tweaks before licensing or deploying potroom upgrades.",
     ],
   },
   {
@@ -261,6 +282,11 @@ const operators: readonly OperatorDetail[] = [
       "Shift-handover agents that turn unstructured operator logs and potroom alarms into structured daily action lists.",
       "Predictive maintenance agents for cranes, rectifiers, and fume-treatment plants where downtime directly cuts potline output.",
     ],
+    simulationValue: [
+      "Siberian rail-and-port supply simulators that stress-test alumina, coke, and pitch routing under winter congestion, port disruptions, and inventory-buffer constraints.",
+      "Mixed-fleet potline simulators comparing RA-series upgrade paths and operating regimes across legacy and modern Siberian smelters.",
+      "Critical-asset outage simulators modeling rectifier, crane, and fume-treatment downtime impacts on potline stability and casthouse output.",
+    ],
   },
   {
     company: "Hindalco and Novelis",
@@ -280,6 +306,11 @@ const operators: readonly OperatorDetail[] = [
       "Coil-quality agents that fuse surface-inspection defects, Level 2 mill parameters, and slab chemistry to find root causes fast.",
       "Closed-loop recycling agents that optimize scrap-pile blending and furnace additions to minimize primary-metal sweetening.",
       "Customer-claim and certificate agents that trace any coil complaint back through rolling passes, cast drop, and LIMS tests in seconds.",
+    ],
+    simulationValue: [
+      "High-speed rolling-mill pass-schedule simulators that test roll-force, coolant, and tension changes to minimize gauge drift and flatness rejections before running new alloys.",
+      "Closed-loop UBC and automotive-scrap recycling simulators modeling impurity buildup, sorting accuracy, and primary-metal sweetening costs.",
+      "Global order-book and mill-capacity simulators balancing automotive, can-body, and aerospace demand across North American, European, Asian, and Brazilian plants.",
     ],
   },
   {
@@ -301,6 +332,11 @@ const operators: readonly OperatorDetail[] = [
       "Energy-intensity agents benchmarking kWh/tonne and anode consumption across hundreds of pots and shifts.",
       "Procurement and blending agents optimizing imported vs. domestic bauxite mixes for refinery yield.",
     ],
+    simulationValue: [
+      "Seasonal Yunnan hydro-curtailment simulators modeling potline ramp-down, hibernation, and restart costs against provincial power-allocation forecasts.",
+      "Ultra-high-amperage (400–600 kA) potline simulators testing energy-intensity reductions and carbon-trading exposure under tightening emissions caps.",
+      "Multi-refinery bauxite-blending simulators optimizing Guinea vs. domestic ore mixes across coastal and inland plants as freight and ore grades shift.",
+    ],
   },
   {
     company: "Eti Alüminyum (Cengiz Holding)",
@@ -320,6 +356,11 @@ const operators: readonly OperatorDetail[] = [
       "Cross-stage mass-balance and cost agents connecting bauxite grade, refinery steam/caustic, potline kWh, and casthouse yield into live cost-per-tonne.",
       "EU CBAM and ASI reporting agents that automatically assemble verified emissions data per cast and coil from historian and ERP records.",
       "Potroom and refinery anomaly-triage agents that read DCS/historian trends and shift notes to catch drift early.",
+    ],
+    simulationValue: [
+      "Mine-to-rolling single-site digital twins simulating how Seydişehir bauxite grade, refinery steam, and potline load ripple into casthouse and rolling margins.",
+      "Captive renewable and grid-tariff simulators testing solar/hydro generation intermittency against smelter load flexibility and Turkish power-market prices.",
+      "EU CBAM carbon-cost simulators modeling how energy-mix shifts, anode efficiency, and recycling share change landed export competitiveness in Europe.",
     ],
   },
   {
@@ -341,6 +382,11 @@ const operators: readonly OperatorDetail[] = [
       "Defect-investigation agents correlating foil pinholes or flatness issues with caster speed, alloy chemistry, and rolling-mill tags.",
       "Automated order-to-certificate agents that validate LIMS tests, coil genealogy, and CBAM emissions before shipment.",
     ],
+    simulationValue: [
+      "End-to-end Tuzla/Dilovası plant-flow simulators testing twin-roll caster, cold-mill, foil-mill, and slitter schedules against rush European orders and roll-changeover bottlenecks.",
+      "Thin-gauge foil and edge-trim yield simulators evaluating alloy/width nesting and caster-speed tweaks to cut scrap and pinhole rates before trial runs.",
+      "LME-hedging, scrap-remelt, and CBAM margin simulators stress-testing metal-price volatility and recycled-content targets on export order profitability.",
+    ],
   },
   {
     company: "ASAŞ Alüminyum",
@@ -360,6 +406,11 @@ const operators: readonly OperatorDetail[] = [
       "Press-scheduling and die-lifecycle agents that optimize extrusion sequences and predict die wear before profile tolerances drift.",
       "WIP and lead-time agents that combine SAP orders with live MES press/coating status to give sales realistic delivery promises.",
       "Scrap-recovery agents that track extrusion butts and painted/anodized scrap back into billet-casting furnace recipes.",
+    ],
+    simulationValue: [
+      "Multi-press campus simulators modeling die changeovers, billet-casting campaigns, and anodizing/powder-coating queues to eliminate WIP bottlenecks at Akyazı.",
+      "Lead-time and order-promising simulators that test incoming architectural/industrial quotes against live press and surface-treatment capacity.",
+      "Billet-furnace scrap-loop simulators optimizing extrusion-butt and coated-scrap return ratios to lower primary-ingot spend without risking profile defects.",
     ],
   },
 ];
@@ -509,7 +560,7 @@ function Operators() {
     <Section kicker="Integrated producers">
       <div className="mt-5 flex flex-wrap items-end justify-between gap-4">
         <p className="max-w-3xl text-base leading-relaxed text-faint">
-          The largest producers that run all or most of the chain, plus major Turkish operators. Select any row to inspect operations, technology stack, likely bottlenecks, and where AI agents can deliver value. Public system notes are a starting point and should be confirmed against current sources.
+          The largest producers that run all or most of the chain, plus major Turkish operators. Select any row to inspect operations, technology stack, likely bottlenecks, where AI agents deliver value, and where AI simulation provides value. Public system notes are a starting point and should be confirmed against current sources.
         </p>
         <button
           type="button"
@@ -598,6 +649,20 @@ function Operators() {
                             </p>
                             <ul className="mt-2 grid gap-2">
                               {op.aiValue.map((item) => (
+                                <li key={item} className="flex gap-2 text-sm leading-relaxed text-faint">
+                                  <span className="mt-2 size-1 shrink-0 bg-accent" aria-hidden />
+                                  <span>{item}</span>
+                                </li>
+                              ))}
+                            </ul>
+                          </div>
+                          <div className="border border-accent/40 bg-surface p-4 md:col-span-2">
+                            <p className="flex items-center gap-2 font-mono text-[0.7rem] tracking-[-0.015rem] text-accent uppercase">
+                              <span className="size-1.5 bg-accent" aria-hidden />
+                              Simulation · where AI systems provide value
+                            </p>
+                            <ul className="mt-2 grid gap-2">
+                              {op.simulationValue.map((item) => (
                                 <li key={item} className="flex gap-2 text-sm leading-relaxed text-faint">
                                   <span className="mt-2 size-1 shrink-0 bg-accent" aria-hidden />
                                   <span>{item}</span>

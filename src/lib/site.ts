@@ -7,6 +7,7 @@ export const nav = [
       { href: "/research?group=hrm", label: "Hierarchical reasoning" },
       { href: "/research/market", label: "Market cases" },
       { href: "/research/knowledge", label: "Market composition" },
+      { href: "/research/industry", label: "Industry" },
     ],
   },
   {

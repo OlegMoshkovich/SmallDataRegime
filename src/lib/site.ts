@@ -7,7 +7,6 @@ export const nav = [
       { href: "/research?group=hrm", label: "Hierarchical reasoning" },
       { href: "/research/market", label: "Market cases" },
       { href: "/research/knowledge", label: "Market composition" },
-      { href: "/research/industry", label: "Industry" },
     ],
   },
   {
@@ -27,7 +26,14 @@ export const nav = [
       { href: "/data-ecosystem?view=setup", label: "Data" },
       { href: "/documents?view=setup", label: "Documents" },
       { href: "/coder?view=setup", label: "Coding" },
-      { href: "/inference?view=setup", label: "Inference" },
+    ],
+  },
+  {
+    href: "/verticals/manufacturing",
+    label: "Verticals",
+    items: [
+      { href: "/verticals/manufacturing", label: "Manufacturing" },
+      { href: "/verticals/banking", label: "Banking" },
     ],
   },
   {
@@ -35,10 +41,8 @@ export const nav = [
     label: "Implementation",
     items: [
       { href: "/pilot?view=flows", label: "Flows" },
-      { href: "/pilot?view=repositories", label: "Repositories" },
-      { href: "/pilot?view=schedule", label: "Schedule" },
+      { href: "/pilot?view=components", label: "Components" },
       { href: "/pilot", label: "Setup" },
-      { href: "/pilot?view=deploy", label: "Deploy" },
     ],
   },
 ] as const;

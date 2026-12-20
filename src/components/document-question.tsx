@@ -231,7 +231,6 @@ export function DocumentQuestion() {
               <p className={`font-mono text-[0.65rem] tracking-[-0.015rem] uppercase ${lit("as") ? "text-accent" : "text-muted"}`}>
                 Assistant
               </p>
-              <p className="mt-1 text-xs leading-snug text-faint">Code runs the steps, the model reasons</p>
               <ol className="mt-3">
                 {assistantSteps.map((item) => (
                   <li key={item.id}>

@@ -112,7 +112,7 @@ export const scheduleBriefs: Record<string, ScheduleBrief> = {
     title: "Agent runtime SDK",
     glance: "Platform, days 2–3. Depends on 2.1. Needed by 4.3, 5.3, 6.2.",
     means:
-      "Shared engine for knowledge and data agents: code sets the steps; the model reasons inside each step. Released as an SDK.",
+      "Shared engine for knowledge and data agents, released as an SDK.",
     built:
       "Declare steps; tool allowlist; step/tool/token limits; approval points; typed result from 2.1; run as the calling user.",
     done: "SDK published; a small sample agent passes its tests.",
@@ -282,7 +282,7 @@ export const scheduleBriefs: Record<string, ScheduleBrief> = {
     title: "SQL agent",
     glance: "Data, days 3–5. Depends on 2.5 and 4.2.",
     means:
-      "Data module agent on the platform runtime SDK. Code fixes the steps; the model reasons inside each one.",
+      "Data module agent on the platform runtime SDK.",
     built:
       "Six steps: understand → map via catalog → write SQL → run read-only with user grants → check/retry → explain with SQL shown.",
     done: "It answers 5 sample questions correctly.",

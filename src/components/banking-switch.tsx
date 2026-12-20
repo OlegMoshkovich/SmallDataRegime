@@ -1,5 +1,6 @@
 "use client";
 
+import { Fragment, useState } from "react";
 import { Caption, Cards, DomainShell, Facts, GlossaryList, Lede, Section, Table } from "@/components/domain-ui";
 import {
   AuthorizationDiagram,
@@ -150,18 +151,270 @@ const paymentSchedule = [
   ["Monthly to quarterly", "Finance, risk, reporting", "Close the books, capital and liquidity returns, stress tests"],
 ] as const;
 
-const operators = [
-  ["Ziraat Bankası", "Türkiye's largest bank by assets, state-owned, with a large branch network and subsidiaries abroad", "In-house", "Technology is run by its subsidiary Ziraat Teknoloji."],
-  ["Türkiye İş Bankası", "One of Türkiye's largest private banks, with a large retail and corporate franchise", "In-house", "Software is built by its subsidiary Softtech."],
-  ["Garanti BBVA", "Large Turkish private bank, majority-owned by BBVA", "In-house", "Long known for in-house development of its core and digital platforms."],
-  ["DenizBank", "Turkish bank owned by Emirates NBD", "In-house", "Technology is run by its subsidiary Intertech."],
-  ["Kuveyt Türk", "Participation (Islamic) bank in Türkiye", "In-house", "Software is built by its subsidiary Architecht."],
-  ["JPMorgan Chase", "The largest US bank, with retail, card, commercial, and investment banking", "Moving to cloud-native core", "Chase UK launched in 2021 on Thought Machine's Vault core."],
-  ["Lloyds Banking Group", "The largest UK retail bank", "Modernizing core", "Has publicly partnered with and invested in Thought Machine."],
-  ["Commonwealth Bank of Australia", "Australia's largest bank", "Packaged core", "Replaced its core with SAP in a multi-year program completed in the early 2010s."],
-  ["Santander", "Global bank across Europe and the Americas", "Core moved to cloud", "Has publicly described moving its core banking off the mainframe to the cloud (Gravity)."],
-  ["TSB", "UK retail bank", "Migrated platform", "Its 2018 migration from Lloyds systems to Sabadell's platform caused weeks of outages and became a reference case for regulators."],
-] as const;
+type BankOperatorDetail = {
+  bank: string;
+  footprint: string;
+  coreApproach: string;
+  notes: string;
+  operations: string;
+  stack: string;
+  problems: readonly string[];
+  aiValue: readonly string[];
+  simulationValue: readonly string[];
+};
+
+const operators: readonly BankOperatorDetail[] = [
+  {
+    bank: "Ziraat Bankası",
+    footprint: "Türkiye's largest bank by assets, state-owned, with a large branch network and subsidiaries abroad",
+    coreApproach: "In-house",
+    notes: "Technology is run by its subsidiary Ziraat Teknoloji.",
+    operations:
+      "Runs Türkiye's largest retail, agricultural, SME, and corporate banking franchise across thousands of domestic branches, digital channels, and international subsidiaries across Europe, Central Asia, and the Middle East.",
+    stack:
+      "In-house core banking, branch, and digital platforms built and operated by Ziraat Teknoloji; domestic payment rails (EFT, FAST, Troy) alongside Visa/Mastercard card hosts; BRSA (BDDK)-compliant local data centers, enterprise data warehouse, and regulatory reporting.",
+    problems: [
+      "Managing massive agricultural and SME loan portfolios with seasonal cash flows, state-subsidized credit programs, and high branch-level document volume.",
+      "Operating 24/7 FAST instant payments and card authorizations at national scale while keeping nightly EOD and BRSA/CBRT reporting airtight.",
+      "Coordinating compliance, AML, and credit policies across domestic branches and diverse foreign banking subsidiaries.",
+    ],
+    aiValue: [
+      "SME and agricultural credit-underwriting agents that extract financials, land/collateral registries, and subsidy eligibility into structured credit memos.",
+      "Compliance and regulatory-reporting agents that reconcile core postings, sub-ledgers, and BRSA/CBRT return templates automatically.",
+      "AML and FAST fraud-triage agents that summarize suspicious transaction chains and draft MASAK case narratives for analysts.",
+    ],
+    simulationValue: [
+      "Agricultural and SME portfolio stress simulators modeling drought, inflation, and policy-rate shifts across regional loan books and collateral values.",
+      "Liquidity and ALM simulators testing deposit repricing, FX-protected deposit rollovers, and reserve-requirement changes under CBRT scenarios.",
+      "Peak-load payment simulators stress-testing FAST, EFT, and branch/mobile channels during tax deadlines, holiday payrolls, and subsidy disbursements.",
+    ],
+  },
+  {
+    bank: "Türkiye İş Bankası",
+    footprint: "One of Türkiye's largest private banks, with a large retail and corporate franchise",
+    coreApproach: "In-house",
+    notes: "Software is built by its subsidiary Softtech.",
+    operations:
+      "Flagship private universal bank in Türkiye spanning retail, commercial, corporate, trade finance, and wealth management, supported by a broad group ecosystem (insurance, brokerage, payments, and digital ventures).",
+    stack:
+      "In-house core banking and mobile/digital platforms developed by Softtech; high-volume card issuing/acquiring (Maximum) and payment switches; enterprise data platform, risk/ALM engines, and local on-prem/private-cloud infrastructure.",
+    problems: [
+      "Maintaining release velocity and operational resilience across a huge in-house codebase serving millions of mobile users and corporate treasuries.",
+      "Reducing false positives in card-fraud and AML monitoring without slowing down real-time authorizations or instant payments.",
+      "Delivering timely corporate credit reviews and trade-finance document checks under tight FX and macro volatility.",
+    ],
+    aiValue: [
+      "Trade-finance and corporate-credit agents that verify letters of credit, invoices, and financial statements against internal credit policy.",
+      "Fraud and dispute-resolution agents that correlate card-host alerts, device telemetry, and customer history to clear false positives fast.",
+      "Engineering and ops copilots for Softtech teams that trace incident logs across microservices, core batches, and payment switches.",
+    ],
+    simulationValue: [
+      "Card-authorization and fraud-rule simulators replaying historical transaction streams to measure approval-rate vs. fraud-loss trade-offs before deploying new rules.",
+      "Macro-credit and FX-volatility simulators testing corporate and retail default migration, RWA, and CET1 ratios under Turkish rate and currency paths.",
+      "Core-batch and release-impact simulators modeling EOD window duration and downstream data-warehouse effects before major Softtech deployments.",
+    ],
+  },
+  {
+    bank: "Garanti BBVA",
+    footprint: "Large Turkish private bank, majority-owned by BBVA",
+    coreApproach: "In-house",
+    notes: "Long known for in-house development of its core and digital platforms.",
+    operations:
+      "Leading Turkish private bank with strong digital adoption, consumer and SME lending, Bonus card franchise, corporate/investment banking, and alignment with BBVA Group's global risk, data, and reporting standards.",
+    stack:
+      "In-house core banking and digital channels (Garanti BBVA Technology); real-time card and payment engines; modern data/analytics stack synchronized with BBVA Group risk, capital, and ESG reporting.",
+    problems: [
+      "Reconciling local BRSA/TFRS regulatory reporting with BBVA Group IFRS, BCBS 239 lineage, and consolidated capital requirements.",
+      "Personalizing credit offers and pricing across millions of retail and SME customers while staying within strict risk-appetite guardrails.",
+      "Keeping 24/7 digital channels and high-volume Bonus card campaigns resilient during peak retail events.",
+    ],
+    aiValue: [
+      "Dual-reporting lineage agents that trace discrepancies between local BRSA/TFRS books and BBVA Group IFRS/RWA submissions.",
+      "Relationship-manager copilots preparing SME and corporate client briefs from account flows, POS turnover, and sector news.",
+      "Customer-service and chargeback agents that assemble card-scheme evidence and resolve routine disputes end to end.",
+    ],
+    simulationValue: [
+      "Pricing and campaign elasticity simulators testing retail loan, credit-card installment, and deposit-rate offers against net interest margin and churn.",
+      "Dual-regime capital simulators modeling how portfolio shifts affect both local BRSA ratios and BBVA Group consolidated CET1/LCR.",
+      "Digital-channel and Bonus-campaign load simulators stress-testing authorization hosts and mobile APIs ahead of Black Friday and holiday peaks.",
+    ],
+  },
+  {
+    bank: "DenizBank",
+    footprint: "Turkish bank owned by Emirates NBD",
+    coreApproach: "In-house",
+    notes: "Technology is run by its subsidiary Intertech.",
+    operations:
+      "Universal Turkish bank with strong positions in agriculture, tourism, maritime, SME, and retail banking, plus international presence (including DenizBank AG in Europe) and parent reporting to Emirates NBD.",
+    stack:
+      "In-house core banking (inter-Vision) and digital platforms built and licensed by Intertech; card and payment switches; enterprise data warehouse and risk/reporting systems aligned with both BRSA and Emirates NBD.",
+    problems: [
+      "Managing sector-concentrated credit books (tourism, agriculture, maritime) with sharp seasonal cash-flow swings and FX exposure.",
+      "Supporting Intertech's dual role of running DenizBank's production bank while licensing and upgrading its platform for external banks.",
+      "Maintaining consistent AML, sanctions screening, and cross-border payment controls across Türkiye, Europe, and UAE corridors.",
+    ],
+    aiValue: [
+      "Sector-specialist credit agents analyzing seasonal cash flows, booking/harvest data, and collateral for tourism and agribusiness borrowers.",
+      "Cross-border sanctions and SWIFT-screening agents that resolve name-match alerts with audit-ready rationale across Turkish and European entities.",
+      "Platform-upgrade agents for Intertech that map schema changes, API contracts, and regression tests across core releases.",
+    ],
+    simulationValue: [
+      "Seasonal sector-shock simulators stress-testing tourism occupancy drops, agricultural yield swings, and FX moves on NPLs and provisioning.",
+      "Cross-border liquidity and funding simulators modeling treasury flows and nostro balances across Türkiye, Europe, and Emirates NBD corridors.",
+      "Core-platform release simulators validating Intertech upgrades against synthetic multi-currency transaction volumes before customer cutovers.",
+    ],
+  },
+  {
+    bank: "Kuveyt Türk",
+    footprint: "Participation (Islamic) bank in Türkiye",
+    coreApproach: "In-house",
+    notes: "Software is built by its subsidiary Architecht.",
+    operations:
+      "Türkiye's largest participation (interest-free / Islamic) bank, offering murabaha financing, profit-and-loss sharing accounts, precious-metals banking, digital banking (Senin Bankan), and fintech/BaaS platforms.",
+    stack:
+      "In-house participation core banking (BOA) and open-banking/BaaS stack built by Architecht; Sharia-compliant product and profit-distribution engines; domestic payment rails (FAST/EFT/Troy) and gold/FX trading systems.",
+    problems: [
+      "Enforcing Sharia compliance (underlying asset verification, invoice matching, murabaha sequencing) on every financing transaction without slowing down digital origination.",
+      "Calculating accurate profit-sharing pool distributions across thousands of participation accounts with varying maturities and currencies.",
+      "Managing high-frequency gold/precious-metals and FX trading volumes alongside open-banking BaaS partners.",
+    ],
+    aiValue: [
+      "Murabaha and Sharia-audit agents that verify invoices, goods-delivery proofs, and contract sequencing automatically before disbursement.",
+      "Profit-pool reconciliation agents that check asset-pool allocations, weightings, and payout calculations against accounting and regulatory rules.",
+      "BaaS and open-banking onboarding agents that review partner API integrations, compliance docs, and transaction-monitoring rules.",
+    ],
+    simulationValue: [
+      "Profit-sharing pool simulators modeling how financing-yield changes, early withdrawals, and currency shifts affect depositor profit rates and liquidity.",
+      "Precious-metals and FX volatility simulators stress-testing gold-account hedging, spread pricing, and intraday liquidity buffers.",
+      "New participation-product simulators testing Sharia contract flows and BOA ledger postings before launching retail or BaaS offerings.",
+    ],
+  },
+  {
+    bank: "JPMorgan Chase",
+    footprint: "The largest US bank, with retail, card, commercial, and investment banking",
+    coreApproach: "Moving to cloud-native core",
+    notes: "Chase UK launched in 2021 on Thought Machine's Vault core.",
+    operations:
+      "Global systemically important bank spanning US consumer/card banking, Chase UK digital retail, commercial banking, asset/wealth management, and global markets/payments moving trillions of dollars daily.",
+    stack:
+      "Multi-core estate combining legacy mainframe deposit/card ledgers with cloud-native cores (Thought Machine Vault for Chase UK and next-gen retail); massive AWS/private-cloud data platforms, real-time fraud/payments, and proprietary risk/trading systems.",
+    problems: [
+      "Running parallel legacy mainframes and cloud-native cores while keeping customer views, GL rollups, and regulatory reporting unified.",
+      "Combating real-time card, Zelle/instant-payment, and check fraud at unmatched transaction scale.",
+      "Meeting continuous Fed CCAR, GSIB capital, and BCBS 239 data-lineage scrutiny across hundreds of product systems.",
+    ],
+    aiValue: [
+      "Cross-core reconciliation and lineage agents tracing GL variances and CCAR/regulatory figures across mainframe and Vault sub-ledgers.",
+      "Real-time fraud-investigation and dispute agents synthesizing transaction graphs, merchant history, and call transcripts.",
+      "Commercial-banking and treasury copilots drafting credit reviews, covenant checks, and liquidity proposals from internal and market data.",
+    ],
+    simulationValue: [
+      "Core-migration shadow-run simulators replaying millions of production retail postings on cloud-native cores to catch ledger drift before customer cutover.",
+      "Intraday liquidity and Fed/CCAR stress simulators modeling deposit-flight speed, collateral haircuts, and wholesale-funding shocks.",
+      "Adversarial fraud and scam simulators generating synthetic attack patterns to test real-time card and instant-payment defenses before losses hit.",
+    ],
+  },
+  {
+    bank: "Lloyds Banking Group",
+    footprint: "The largest UK retail bank",
+    coreApproach: "Modernizing core",
+    notes: "Has publicly partnered with and invested in Thought Machine.",
+    operations:
+      "UK's largest domestic retail and commercial banking group (Lloyds, Halifax, Bank of Scotland, Scottish Widows), serving tens of millions of UK households and SMEs across mortgages, current accounts, cards, and insurance.",
+    stack:
+      "Heritage multi-brand mainframe cores undergoing progressive modernization with cloud-native components (including Thought Machine Vault); UK Faster Payments/BACS/CHAPS rails; Google Cloud/Azure data platforms and PRA/FCA regulatory reporting.",
+    problems: [
+      "Migrating millions of heritage current-account, savings, and mortgage products off legacy mainframes without customer disruption.",
+      "Managing UK mortgage-book refinancing waves, Consumer Duty compliance, and vulnerable-customer affordability checks.",
+      "Preventing authorized push payment (APP) scams under UK mandatory reimbursement rules.",
+    ],
+    aiValue: [
+      "Consumer Duty and complaint-handling agents auditing product communications, fee outcomes, and remediation cases at scale.",
+      "APP-scam and fraud-triage agents analyzing Faster Payments journeys, payee history, and behavioral signals in real time.",
+      "Mortgage-underwriting and arrears-support agents summarizing income proofs, affordability checks, and forbearance options.",
+    ],
+    simulationValue: [
+      "Phased mainframe-to-Vault migration simulators testing product-by-product cutover sequences, batch windows, and rollback thresholds.",
+      "UK mortgage-refinancing and rate-shock simulators modeling payment-shock arrears, LTV shifts, and capital impact across regional housing markets.",
+      "APP-scam reimbursement and friction simulators evaluating payment-warning interventions against customer drop-off and fraud-loss savings.",
+    ],
+  },
+  {
+    bank: "Commonwealth Bank of Australia",
+    footprint: "Australia's largest bank",
+    coreApproach: "Packaged core",
+    notes: "Replaced its core with SAP in a multi-year program completed in the early 2010s.",
+    operations:
+      "Australia's leading retail, business, and institutional bank with dominant home-loan, deposit, and merchant-acquiring franchises, plus ASB in New Zealand, known for real-time banking and heavy digital engagement.",
+    stack:
+      "SAP Core Banking (real-time ledger) surrounded by cloud-hosted digital channels, real-time decisioning (Customer Engagement Engine), NPP/PayID instant payments, and APRA-compliant risk/data platforms.",
+    problems: [
+      "Keeping a heavily customized SAP core and surrounding real-time decisioning estate agile as instant-payment scams and open-banking rules evolve.",
+      "Managing high Australian household debt and variable-rate mortgage sensitivity to RBA rate moves.",
+      "Maintaining strict APRA operational-resilience (CPS 230) and AML/CTF (AUSTRAC) compliance across all channels and third parties.",
+    ],
+    aiValue: [
+      "Real-time scam and AUSTRAC AML agents correlating PayID/NPP transfers, behavioral biometrics, and mule-account networks.",
+      "Business-banking credit agents automating financial spreading, cash-flow analysis, and annual facility reviews.",
+      "APRA CPS 230 resilience agents mapping critical-operation dependencies, vendor SLAs, and incident impact automatically.",
+    ],
+    simulationValue: [
+      "RBA rate-path and housing-market simulators stress-testing variable-to-fixed mortgage cliffs, offset-account buffers, and expected credit losses.",
+      "CPS 230 operational-resilience simulators modeling third-party cloud, payment-rail, or SAP-interface outages against recovery tolerances.",
+      "Real-time decisioning simulators testing next-best-action and scam-friction policies on historical customer journeys before production rollout.",
+    ],
+  },
+  {
+    bank: "Santander",
+    footprint: "Global bank across Europe and the Americas",
+    coreApproach: "Core moved to cloud",
+    notes: "Has publicly described moving its core banking off the mainframe to the cloud (Gravity).",
+    operations:
+      "Global universal bank operating major retail, commercial, auto-finance, and corporate franchises across Spain, UK, Brazil, Mexico, US, Poland, and other markets under a shared global platform strategy.",
+    stack:
+      "Proprietary cloud-native core banking platform (Gravity) replacing regional mainframes across countries; global payments (PagoNxt) and Openbank digital stack; multi-cloud infrastructure and local/ECB/Fed/BCB regulatory reporting.",
+    problems: [
+      "Rolling out Gravity across diverse countries with different local payment rails, tax rules, and regulatory regimes without breaking live operations.",
+      "Consolidating risk, liquidity, and AML visibility across European, Latin American, and US subsidiaries.",
+      "Managing consumer auto-finance and retail credit quality across divergent inflation and interest-rate cycles.",
+    ],
+    aiValue: [
+      "Country-rollout migration agents comparing legacy mainframe outputs against Gravity cloud postings to isolate parity defects fast.",
+      "Multi-jurisdiction regulatory agents translating local ledger feeds into ECB, PRA, Fed, and local central-bank reporting packs.",
+      "Auto-finance and retail collections agents personalizing restructuring offers based on local affordability and recovery history.",
+    ],
+    simulationValue: [
+      "Gravity parallel-run simulators replaying full country-level transaction days in the cloud to prove balance, interest, and fee parity before mainframe retirement.",
+      "Multi-currency capital and FX-contagion simulators modeling simultaneous macro shocks across Eurozone, UK, Brazil, Mexico, and US subsidiaries.",
+      "Global cloud-cost and latency simulators optimizing Gravity workload placement and peak EOD scaling across regions.",
+    ],
+  },
+  {
+    bank: "TSB",
+    footprint: "UK retail bank",
+    coreApproach: "Migrated platform",
+    notes: "Its 2018 migration from Lloyds systems to Sabadell's platform caused weeks of outages and became a reference case for regulators.",
+    operations:
+      "UK retail and SME bank serving millions of current-account, mortgage, and savings customers across branches and digital channels, operating under heightened UK regulatory focus on operational resilience.",
+    stack:
+      "Migrated core platform (Proteo4UK / Sabadell heritage) with UK payment rails (Faster Payments, BACS, Visa), cloud-modernized digital channels, and strict PRA/FCA operational-resilience monitoring.",
+    problems: [
+      "Ensuring rock-solid operational resilience, change management, and disaster recovery under intense PRA/FCA scrutiny post-2018.",
+      "Competing on mortgage and savings margins against much larger UK ring-fenced banks while keeping cost-to-income tight.",
+      "Managing fraud, APP scams, and high customer-service expectations with lean operations teams.",
+    ],
+    aiValue: [
+      "Change-risk and release-readiness agents that inspect deployment plans, dependency graphs, and test coverage before any core or channel change.",
+      "Customer-operations copilots that resolve routine account, mortgage, and fraud-claim queries without long call-center queues.",
+      "Continuous-reconciliation agents monitoring core-to-channel balance consistency and payment-rail queues in real time.",
+    ],
+    simulationValue: [
+      "Migration and major-change rehearsal simulators stress-testing data-cutover volumes, concurrency bottlenecks, and automated rollback paths before go-live.",
+      "Operational-resilience chaos simulators modeling payment-rail, mobile-app, and core-database failures against PRA impact tolerances.",
+      "Retail deposit and mortgage-pricing simulators testing net-interest-margin sensitivity and customer retention under UK base-rate changes.",
+    ],
+  },
+];
 
 const glossary = [
   ["Core banking", "The system of record for customers, accounts, balances, and postings."],
@@ -292,12 +545,143 @@ function Payments() {
 }
 
 function Operators() {
+  const [expanded, setExpanded] = useState<Set<string>>(() => new Set());
+
+  function toggle(bank: string) {
+    setExpanded((prev) => {
+      const next = new Set(prev);
+      if (next.has(bank)) next.delete(bank);
+      else next.add(bank);
+      return next;
+    });
+  }
+
+  const allOpen = expanded.size === operators.length;
+
   return (
     <Section kicker="Banks">
-      <Lede>
-        Large banks in Türkiye and abroad, with what they have made public about their systems. Treat it as a starting point and confirm it against current sources before relying on it.
-      </Lede>
-      <Table head={["Bank", "Footprint", "Core approach", "Public systems notes"]} rows={operators} mono={1} />
+      <div className="mt-5 flex flex-wrap items-end justify-between gap-4">
+        <p className="max-w-3xl text-base leading-relaxed text-faint">
+          Large banks in Türkiye and abroad, with what they have made public about their systems. Select any row to inspect operations, technology stack, likely bottlenecks, where AI agents deliver value, and where AI simulation provides value. Treat public system notes as a starting point and confirm against current sources.
+        </p>
+        <button
+          type="button"
+          onClick={() => setExpanded(allOpen ? new Set() : new Set(operators.map((op) => op.bank)))}
+          className="h-[31px] shrink-0 border border-line px-3 font-mono text-[0.75rem] tracking-[-0.015rem] text-muted uppercase hover:border-foreground hover:text-foreground"
+        >
+          {allOpen ? "Collapse all" : "Expand all"}
+        </button>
+      </div>
+      <div className="mt-8 overflow-x-auto border border-line">
+        <table className="w-full min-w-[48rem] border-collapse text-left">
+          <thead className="bg-[#f4f3f2] font-mono text-[0.75rem] tracking-[-0.015rem] uppercase">
+            <tr>
+              <th className="w-10 px-3 py-3 font-normal text-muted" aria-label="Expand" />
+              <th className="px-4 py-3 font-normal text-muted">Bank</th>
+              <th className="px-4 py-3 font-normal text-muted">Footprint</th>
+              <th className="px-4 py-3 font-normal text-muted">Core approach</th>
+              <th className="px-4 py-3 font-normal text-muted">Public systems notes</th>
+            </tr>
+          </thead>
+          <tbody>
+            {operators.map((op) => {
+              const open = expanded.has(op.bank);
+              return (
+                <Fragment key={op.bank}>
+                  <tr
+                    onClick={() => toggle(op.bank)}
+                    className={`cursor-pointer border-t border-line align-top transition-colors hover:bg-[#f4f3f2]/60 ${
+                      open ? "bg-[#f4f3f2]/60" : ""
+                    }`}
+                  >
+                    <td className="px-3 py-3 text-center">
+                      <button
+                        type="button"
+                        aria-expanded={open}
+                        aria-label={open ? `Collapse ${op.bank}` : `Expand ${op.bank}`}
+                        onClick={(event) => {
+                          event.stopPropagation();
+                          toggle(op.bank);
+                        }}
+                        className="inline-flex size-5 items-center justify-center border border-line bg-surface font-mono text-[0.75rem] text-foreground"
+                      >
+                        {open ? "−" : "+"}
+                      </button>
+                    </td>
+                    <td className="px-4 py-3 font-mono text-[0.75rem] tracking-[-0.015rem] whitespace-nowrap uppercase">
+                      {op.bank}
+                    </td>
+                    <td className="px-4 py-3 text-sm text-faint">{op.footprint}</td>
+                    <td className="px-4 py-3 text-sm text-faint">{op.coreApproach}</td>
+                    <td className="px-4 py-3 text-sm text-faint">{op.notes}</td>
+                  </tr>
+                  {open ? (
+                    <tr className="border-t border-line bg-background">
+                      <td colSpan={5} className="px-4 py-6 lg:px-8">
+                        <div className="grid gap-6 md:grid-cols-2">
+                          <div className="border border-line bg-surface p-4">
+                            <p className="font-mono text-[0.7rem] tracking-[-0.015rem] text-muted uppercase">
+                              Operations
+                            </p>
+                            <p className="mt-2 text-sm leading-relaxed text-faint">{op.operations}</p>
+                          </div>
+                          <div className="border border-line bg-surface p-4">
+                            <p className="font-mono text-[0.7rem] tracking-[-0.015rem] text-muted uppercase">
+                              Technology stack
+                            </p>
+                            <p className="mt-2 text-sm leading-relaxed text-faint">{op.stack}</p>
+                          </div>
+                          <div className="border border-line bg-surface p-4">
+                            <p className="font-mono text-[0.7rem] tracking-[-0.015rem] text-muted uppercase">
+                              Potential problems
+                            </p>
+                            <ul className="mt-2 grid gap-2">
+                              {op.problems.map((problem) => (
+                                <li key={problem} className="flex gap-2 text-sm leading-relaxed text-faint">
+                                  <span className="mt-2 size-1 shrink-0 bg-muted" aria-hidden />
+                                  <span>{problem}</span>
+                                </li>
+                              ))}
+                            </ul>
+                          </div>
+                          <div className="border border-accent/40 bg-surface p-4">
+                            <p className="flex items-center gap-2 font-mono text-[0.7rem] tracking-[-0.015rem] text-accent uppercase">
+                              <span className="size-1.5 bg-accent" aria-hidden />
+                              Where AI agents deliver value
+                            </p>
+                            <ul className="mt-2 grid gap-2">
+                              {op.aiValue.map((item) => (
+                                <li key={item} className="flex gap-2 text-sm leading-relaxed text-faint">
+                                  <span className="mt-2 size-1 shrink-0 bg-accent" aria-hidden />
+                                  <span>{item}</span>
+                                </li>
+                              ))}
+                            </ul>
+                          </div>
+                          <div className="border border-accent/40 bg-surface p-4 md:col-span-2">
+                            <p className="flex items-center gap-2 font-mono text-[0.7rem] tracking-[-0.015rem] text-accent uppercase">
+                              <span className="size-1.5 bg-accent" aria-hidden />
+                              Simulation · where AI systems provide value
+                            </p>
+                            <ul className="mt-2 grid gap-2">
+                              {op.simulationValue.map((item) => (
+                                <li key={item} className="flex gap-2 text-sm leading-relaxed text-faint">
+                                  <span className="mt-2 size-1 shrink-0 bg-accent" aria-hidden />
+                                  <span>{item}</span>
+                                </li>
+                              ))}
+                            </ul>
+                          </div>
+                        </div>
+                      </td>
+                    </tr>
+                  ) : null}
+                </Fragment>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
     </Section>
   );
 }

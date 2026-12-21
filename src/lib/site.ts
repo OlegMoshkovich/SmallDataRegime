@@ -29,10 +29,12 @@ export const nav = [
     ],
   },
   {
-    href: "/verticals/manufacturing",
+    href: "/verticals/aluminum",
     label: "Verticals",
     items: [
-      { href: "/verticals/manufacturing", label: "Manufacturing" },
+      { href: "/verticals/aluminum", label: "Aluminum" },
+      { href: "/verticals/steel", label: "Steel" },
+      { href: "/verticals/glass", label: "Glass" },
       { href: "/verticals/banking", label: "Banking" },
     ],
   },

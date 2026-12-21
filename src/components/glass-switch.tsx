@@ -3,6 +3,7 @@
 import { Fragment, useState } from "react";
 import { Cards, DomainShell, Facts, GlossaryList, Lede, Section, Table } from "@/components/domain-ui";
 import { GlassSlides } from "@/components/glass-slides";
+import { GlassSystemMap } from "@/components/glass-system-map";
 import { GlassTwin } from "@/components/glass-twin";
 import {
   FurnaceControlDiagram,
@@ -17,6 +18,7 @@ const views = [
   { id: "glossary", label: "Glossary" },
   { id: "systems", label: "Systems" },
   { id: "flow", label: "Data flow" },
+  { id: "map", label: "System map" },
   { id: "furnace", label: "Furnace" },
   { id: "operators", label: "Operators" },
   { id: "twin", label: "Digital twin" },
@@ -548,6 +550,21 @@ function Twin() {
   );
 }
 
+function SystemMap() {
+  return (
+    <div className="grid gap-6">
+      <Section kicker="System map · who touches what, and how data moves">
+        <Lede>
+          One picture of a float-glass plant’s software. Columns follow the glass from batch house to shipping; rows go from ERP, which thinks in days, down to sensors, which think in milliseconds. Every box spans the stages that system touches, and every numbered arrow is a real interface with its data, protocol, and cadence. Switch the lens to see only the systems and flows used for planning, operations, or maintenance.
+        </Lede>
+        <div className="mt-8">
+          <GlassSystemMap />
+        </div>
+      </Section>
+    </div>
+  );
+}
+
 export function GlassSwitch() {
   return (
     <DomainShell
@@ -560,6 +577,7 @@ export function GlassSwitch() {
         glossary: <GlossaryList items={glossary} />,
         systems: <Systems />,
         flow: <Flow />,
+        map: <SystemMap />,
         furnace: <Furnace />,
         operators: <Operators />,
         twin: <Twin />,

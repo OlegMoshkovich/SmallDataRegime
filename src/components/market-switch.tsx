@@ -1,22 +1,26 @@
 "use client";
 
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { OracleAgentStudy, SapAgentStudy } from "@/components/vendor-agent-study";
 
 const views = [
   { id: "databricks", label: "Databricks" },
   { id: "glean", label: "Glean" },
   { id: "baseten", label: "Baseten" },
   { id: "cognition", label: "Cognition" },
+  { id: "sap", label: "SAP" },
+  { id: "oracle", label: "Oracle" },
 ] as const;
 
 type View = (typeof views)[number]["id"];
+type CaseView = Exclude<View, "sap" | "oracle">;
 
 function isView(value: string | null): value is View {
   return views.some((item) => item.id === value);
 }
 
 const cases: Record<
-  View,
+  CaseView,
   {
     name: string;
     href: string;
@@ -88,8 +92,6 @@ export function MarketSwitch() {
   const searchParams = useSearchParams();
   const requested = searchParams.get("view");
   const view: View = isView(requested) ? requested : "databricks";
-  const current = cases[view];
-
   function select(next: View) {
     const params = new URLSearchParams(searchParams.toString());
     if (next === "databricks") params.delete("view");
@@ -124,50 +126,56 @@ export function MarketSwitch() {
           })}
         </div>
       </div>
-      <section className="w-full border border-line bg-surface px-4 py-8 lg:px-8 lg:py-10">
-        <p className="flex items-center gap-2 font-mono text-[0.75rem] tracking-[-0.015rem] text-accent uppercase">
-          <span className="size-1.5 bg-accent" aria-hidden />
-          Market case
-        </p>
-        <p className="mt-5 max-w-3xl text-base leading-relaxed text-faint">
-          <a href={current.href} target="_blank" rel="noreferrer" className="text-foreground underline">
-            {current.name}
-          </a>{" "}
-          {current.lede}
-          {current.analysis ? (
-            <>
-              {" "}
-              <a href={current.analysis} target="_blank" rel="noreferrer" className="text-foreground underline">
-                analysis
-              </a>
-              .
-            </>
-          ) : null}
-        </p>
-        <div className="mt-8 overflow-x-auto border border-line">
-          <table className="w-full min-w-[40rem] border-collapse text-left">
-            <thead className="bg-[#f4f3f2] font-mono text-[0.75rem] tracking-[-0.015rem] uppercase">
-              <tr>
-                <th className="px-4 py-3 font-normal text-muted">Piece</th>
-                <th className="px-4 py-3 font-normal text-muted">What it is</th>
-                <th className="px-4 py-3 font-normal text-muted">The job</th>
-              </tr>
-            </thead>
-            <tbody>
-              {current.rows.map(([piece, what, job]) => (
-                <tr key={piece} className="border-t border-line">
-                  <td className="px-4 py-3 font-mono text-[0.75rem] tracking-[-0.015rem] whitespace-nowrap uppercase">
-                    {piece}
-                  </td>
-                  <td className="px-4 py-3 text-sm text-faint">{what}</td>
-                  <td className="px-4 py-3 text-sm text-faint">{job}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-        <p className="mt-8 max-w-3xl text-base leading-relaxed text-faint">{current.close}</p>
-      </section>
+      {view === "sap" ? <SapAgentStudy /> : view === "oracle" ? <OracleAgentStudy /> : <MarketCase current={cases[view]} />}
     </div>
+  );
+}
+
+function MarketCase({ current }: { current: (typeof cases)[CaseView] }) {
+  return (
+    <section className="w-full border border-line bg-surface px-4 py-8 lg:px-8 lg:py-10">
+      <p className="flex items-center gap-2 font-mono text-[0.75rem] tracking-[-0.015rem] text-accent uppercase">
+        <span className="size-1.5 bg-accent" aria-hidden />
+        Market case
+      </p>
+      <p className="mt-5 max-w-3xl text-base leading-relaxed text-faint">
+        <a href={current.href} target="_blank" rel="noreferrer" className="text-foreground underline">
+          {current.name}
+        </a>{" "}
+        {current.lede}
+        {current.analysis ? (
+          <>
+            {" "}
+            <a href={current.analysis} target="_blank" rel="noreferrer" className="text-foreground underline">
+              analysis
+            </a>
+            .
+          </>
+        ) : null}
+      </p>
+      <div className="mt-8 overflow-x-auto border border-line">
+        <table className="w-full min-w-[40rem] border-collapse text-left">
+          <thead className="bg-[#f4f3f2] font-mono text-[0.75rem] tracking-[-0.015rem] uppercase">
+            <tr>
+              <th className="px-4 py-3 font-normal text-muted">Piece</th>
+              <th className="px-4 py-3 font-normal text-muted">What it is</th>
+              <th className="px-4 py-3 font-normal text-muted">The job</th>
+            </tr>
+          </thead>
+          <tbody>
+            {current.rows.map(([piece, what, job]) => (
+              <tr key={piece} className="border-t border-line">
+                <td className="px-4 py-3 font-mono text-[0.75rem] tracking-[-0.015rem] whitespace-nowrap uppercase">
+                  {piece}
+                </td>
+                <td className="px-4 py-3 text-sm text-faint">{what}</td>
+                <td className="px-4 py-3 text-sm text-faint">{job}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p className="mt-8 max-w-3xl text-base leading-relaxed text-faint">{current.close}</p>
+    </section>
   );
 }

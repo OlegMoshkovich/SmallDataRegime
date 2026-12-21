@@ -694,6 +694,7 @@ export function BankingSwitch() {
       title="Banking · retail and commercial bank"
       label="Banking view"
       views={views}
+      glossary={glossary}
       panels={{
         overview: <Overview />,
         glossary: <GlossaryList items={glossary} />,

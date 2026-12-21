@@ -1,4 +1,7 @@
+"use client";
+
 import type { ReactNode } from "react";
+import { SvgGlossaryText } from "@/components/glossary-tooltip";
 
 export const ink = "#101010";
 export const paper = "#f4f3f2";
@@ -30,7 +33,7 @@ export function Lines({ x, y, lines, step = 16, anchor = "start" }: { x: number;
     <>
       {lines.map((text, index) => (
         <text key={text} x={x} y={y + index * step} textAnchor={anchor} className="fill-faint font-mono text-[10px]">
-          {text}
+          <SvgGlossaryText text={text} />
         </text>
       ))}
     </>
@@ -40,7 +43,7 @@ export function Lines({ x, y, lines, step = 16, anchor = "start" }: { x: number;
 export function Kicker({ x, y, children, color = "fill-muted", anchor = "start" }: { x: number; y: number; children: string; color?: string; anchor?: "start" | "middle" | "end" }) {
   return (
     <text x={x} y={y} textAnchor={anchor} className={`${color} font-mono text-[10px] tracking-tight uppercase`}>
-      {children}
+      <SvgGlossaryText text={children} />
     </text>
   );
 }
@@ -50,10 +53,10 @@ export function Box({ x, y, w, h, title, sub, accentBox = false }: { x: number; 
     <g>
       <rect x={x} y={y} width={w} height={h} fill={accentBox ? soft : "#ffffff"} stroke={accentBox ? accent : ink} />
       <text x={x + 14} y={y + 24} className={`${accentBox ? "fill-accent" : "fill-foreground"} font-mono text-[11px] tracking-tight uppercase`}>
-        {title}
+        <SvgGlossaryText text={title} />
       </text>
       <text x={x + 14} y={y + 42} className="fill-faint font-mono text-[10px]">
-        {sub}
+        <SvgGlossaryText text={sub} />
       </text>
     </g>
   );

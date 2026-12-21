@@ -1,4 +1,7 @@
+"use client";
+
 import { Arrow, Box, Frame, Kicker, Lines, accent, dash, ink, line, paper, soft } from "@/components/diagram-kit";
+import { SvgGlossaryText } from "@/components/glossary-tooltip";
 
 const stages = [
   {
@@ -66,10 +69,10 @@ export function SteelValueChainDiagram() {
                 {stage.name}
               </text>
               <text x={x + 14} y={144} className="fill-faint font-mono text-[10px]">
-                {stage.sub}
+                <SvgGlossaryText text={stage.sub} />
               </text>
               <text x={x + 14} y={170} className="fill-accent font-mono text-[10px]">
-                {stage.out}
+                <SvgGlossaryText text={stage.out} />
               </text>
               {i < stages.length - 1 ? (
                 <path d={`M${x + w + 4},143 H${colX(i + 1) - 4}`} stroke={ink} strokeWidth="1.6" fill="none" markerEnd="url(#svc-arrow)" />

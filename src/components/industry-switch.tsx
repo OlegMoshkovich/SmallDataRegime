@@ -692,6 +692,7 @@ export function IndustrySwitch() {
       title="Aluminum · integrated producer"
       label="Aluminum view"
       views={views}
+      glossary={glossary}
       panels={{
         overview: <Overview />,
         glossary: <GlossaryList items={glossary} />,

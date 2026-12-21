@@ -2,6 +2,7 @@
 
 import type { ReactNode } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { GlossaryProvider, GlossaryText, type GlossaryEntry } from "@/components/glossary-tooltip";
 
 export function Section({ kicker, children }: { kicker: string; children: ReactNode }) {
   return (
@@ -16,11 +17,19 @@ export function Section({ kicker, children }: { kicker: string; children: ReactN
 }
 
 export function Lede({ children }: { children: ReactNode }) {
-  return <p className="mt-5 max-w-3xl text-base leading-relaxed text-faint">{children}</p>;
+  return (
+    <p className="mt-5 max-w-3xl text-base leading-relaxed text-faint">
+      <GlossaryText>{children}</GlossaryText>
+    </p>
+  );
 }
 
 export function Caption({ children }: { children: ReactNode }) {
-  return <p className="mt-3 max-w-3xl text-sm leading-relaxed text-muted">{children}</p>;
+  return (
+    <p className="mt-3 max-w-3xl text-sm leading-relaxed text-muted">
+      <GlossaryText>{children}</GlossaryText>
+    </p>
+  );
 }
 
 export function Table({ head, rows, mono = 0 }: { head: string[]; rows: readonly (readonly string[])[]; mono?: number }) {
@@ -48,7 +57,7 @@ export function Table({ head, rows, mono = 0 }: { head: string[]; rows: readonly
                       : "px-4 py-3 text-sm text-faint"
                   }
                 >
-                  {cell}
+                  <GlossaryText>{cell}</GlossaryText>
                 </td>
               ))}
             </tr>
@@ -64,8 +73,12 @@ export function Cards({ items }: { items: readonly { title: string; body: string
     <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
       {items.map((item) => (
         <div key={item.title} className="border border-line px-4 py-4">
-          <p className="font-mono text-[0.75rem] tracking-[-0.015rem] uppercase">{item.title}</p>
-          <p className="mt-2 text-sm leading-relaxed text-faint">{item.body}</p>
+          <p className="font-mono text-[0.75rem] tracking-[-0.015rem] uppercase">
+            <GlossaryText>{item.title}</GlossaryText>
+          </p>
+          <p className="mt-2 text-sm leading-relaxed text-faint">
+            <GlossaryText>{item.body}</GlossaryText>
+          </p>
         </div>
       ))}
     </div>
@@ -78,7 +91,9 @@ export function Facts({ items }: { items: readonly (readonly [string, string])[]
       {items.map(([value, label]) => (
         <div key={label} className="bg-surface px-4 py-4">
           <dt className="text-2xl tracking-[-0.03em]">{value}</dt>
-          <dd className="mt-1 text-sm leading-snug text-faint">{label}</dd>
+          <dd className="mt-1 text-sm leading-snug text-faint">
+            <GlossaryText>{label}</GlossaryText>
+          </dd>
         </div>
       ))}
     </dl>
@@ -105,11 +120,13 @@ export function DomainShell<T extends string>({
   label,
   views,
   panels,
+  glossary,
 }: {
   title: string;
   label: string;
   views: readonly { id: T; label: string }[];
   panels: Record<T, ReactNode>;
+  glossary?: readonly GlossaryEntry[];
 }) {
   const router = useRouter();
   const pathname = usePathname();
@@ -153,7 +170,7 @@ export function DomainShell<T extends string>({
           })}
         </div>
       </div>
-      {panels[view]}
+      <GlossaryProvider items={glossary}>{panels[view]}</GlossaryProvider>
     </div>
   );
 }

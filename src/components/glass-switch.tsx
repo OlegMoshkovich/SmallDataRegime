@@ -537,6 +537,7 @@ export function GlassSwitch() {
       title="Glass · float, container, and specialty"
       label="Glass view"
       views={views}
+      glossary={glossary}
       panels={{
         overview: <Overview />,
         glossary: <GlossaryList items={glossary} />,

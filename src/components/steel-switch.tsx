@@ -2,7 +2,9 @@
 
 import { Fragment, useState } from "react";
 import { Cards, DomainShell, Facts, GlossaryList, Lede, Section, Table } from "@/components/domain-ui";
+import { GlossaryText } from "@/components/glossary-tooltip";
 import { SteelSlides } from "@/components/steel-slides";
+import { SteelTwin } from "@/components/steel-twin";
 import {
   MeltshopControlDiagram,
   SteelGenealogyDiagram,
@@ -18,6 +20,7 @@ const views = [
   { id: "flow", label: "Data flow" },
   { id: "meltshop", label: "Meltshop" },
   { id: "operators", label: "Operators" },
+  { id: "twin", label: "Digital twin" },
   { id: "slides", label: "Slides" },
 ] as const;
 
@@ -489,9 +492,9 @@ function Operators() {
                     <td className="px-4 py-3 font-mono text-[0.75rem] tracking-[-0.015rem] whitespace-nowrap uppercase">
                       {op.company}
                     </td>
-                    <td className="px-4 py-3 text-sm text-faint">{op.footprint}</td>
-                    <td className="px-4 py-3 text-sm text-faint">{op.route}</td>
-                    <td className="px-4 py-3 text-sm text-faint">{op.notes}</td>
+                    <td className="px-4 py-3 text-sm text-faint"><GlossaryText>{op.footprint}</GlossaryText></td>
+                    <td className="px-4 py-3 text-sm text-faint"><GlossaryText>{op.route}</GlossaryText></td>
+                    <td className="px-4 py-3 text-sm text-faint"><GlossaryText>{op.notes}</GlossaryText></td>
                   </tr>
                   {open ? (
                     <tr className="border-t border-line bg-background">
@@ -499,11 +502,11 @@ function Operators() {
                         <div className="grid gap-6 md:grid-cols-2">
                           <div className="border border-line bg-surface p-4">
                             <p className="font-mono text-[0.7rem] tracking-[-0.015rem] text-muted uppercase">Operations</p>
-                            <p className="mt-2 text-sm leading-relaxed text-faint">{op.operations}</p>
+                            <p className="mt-2 text-sm leading-relaxed text-faint"><GlossaryText>{op.operations}</GlossaryText></p>
                           </div>
                           <div className="border border-line bg-surface p-4">
                             <p className="font-mono text-[0.7rem] tracking-[-0.015rem] text-muted uppercase">Technology stack</p>
-                            <p className="mt-2 text-sm leading-relaxed text-faint">{op.stack}</p>
+                            <p className="mt-2 text-sm leading-relaxed text-faint"><GlossaryText>{op.stack}</GlossaryText></p>
                           </div>
                           <div className="border border-line bg-surface p-4">
                             <p className="font-mono text-[0.7rem] tracking-[-0.015rem] text-muted uppercase">Potential problems</p>
@@ -511,7 +514,7 @@ function Operators() {
                               {op.problems.map((problem) => (
                                 <li key={problem} className="flex gap-2 text-sm leading-relaxed text-faint">
                                   <span className="mt-2 size-1 shrink-0 bg-muted" aria-hidden />
-                                  <span>{problem}</span>
+                                  <span><GlossaryText>{problem}</GlossaryText></span>
                                 </li>
                               ))}
                             </ul>
@@ -525,7 +528,7 @@ function Operators() {
                               {op.aiValue.map((item) => (
                                 <li key={item} className="flex gap-2 text-sm leading-relaxed text-faint">
                                   <span className="mt-2 size-1 shrink-0 bg-accent" aria-hidden />
-                                  <span>{item}</span>
+                                  <span><GlossaryText>{item}</GlossaryText></span>
                                 </li>
                               ))}
                             </ul>
@@ -539,7 +542,7 @@ function Operators() {
                               {op.simulationValue.map((item) => (
                                 <li key={item} className="flex gap-2 text-sm leading-relaxed text-faint">
                                   <span className="mt-2 size-1 shrink-0 bg-accent" aria-hidden />
-                                  <span>{item}</span>
+                                  <span><GlossaryText>{item}</GlossaryText></span>
                                 </li>
                               ))}
                             </ul>
@@ -558,12 +561,28 @@ function Operators() {
   );
 }
 
+function Twin() {
+  return (
+    <div className="grid gap-6">
+      <Section kicker="Digital twin · EAF flat-steel mini-mill">
+        <Lede>
+          An abstracted 24-hour model of one plant: scrap is melted in the EAF, refined in two ladle furnaces, cast into slabs, reheated, and rolled into coils that ship as hot band or go on to the cold mill and galvanizing line. Live operations replays the shift; Planning lets you change the levers and see the new schedule, unit loading, and bottleneck.
+        </Lede>
+        <div className="mt-8">
+          <SteelTwin />
+        </div>
+      </Section>
+    </div>
+  );
+}
+
 export function SteelSwitch() {
   return (
     <DomainShell
       title="Steel · integrated and EAF producer"
       label="Steel view"
       views={views}
+      glossary={glossary}
       panels={{
         overview: <Overview />,
         glossary: <GlossaryList items={glossary} />,
@@ -571,6 +590,7 @@ export function SteelSwitch() {
         flow: <Flow />,
         meltshop: <Meltshop />,
         operators: <Operators />,
+        twin: <Twin />,
         slides: <SteelSlides />,
       }}
     />

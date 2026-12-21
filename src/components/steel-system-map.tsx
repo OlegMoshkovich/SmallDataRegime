@@ -68,6 +68,7 @@ type Iface = {
   to: string;
   x: number;
   both?: boolean;
+  reach?: string[];
   activities: Activity[];
   data: string;
   protocol: string;
@@ -95,7 +96,7 @@ const ifaces: Iface[] = [
   { n: 18, from: "qms", to: "erp", x: 6.55, activities: ["ops"], data: "Usage decisions, mill test certificates", protocol: "SAP QM · IDoc", cadence: "Per coil" },
   { n: 19, from: "cyard", to: "erp", x: 7.65, activities: ["ops"], data: "Goods issue, deliveries, shipping docs", protocol: "IDoc · EDI", cadence: "Per truck / railcar" },
   { n: 20, from: "hist", to: "air", x: 4.0, activities: ["plan", "ops", "maint"], data: "Time-series context for any heat, slab, or asset", protocol: "PI Web API · SQL", cadence: "On demand" },
-  { n: 21, from: "air", to: "rmes", x: 6.85, both: true, activities: ["plan", "ops", "maint"], data: "Reads MES, CMMS, ERP; returns draft plans and work orders for approval", protocol: "Read APIs · drafts", cadence: "On demand" },
+  { n: 21, from: "air", to: "erp", reach: ["erp", "aps", "cmms", "mmes", "rmes", "cyard", "lims", "qms", "ems"], x: 6.85, both: true, activities: ["plan", "ops", "maint"], data: "Reads ERP, APS, CMMS, both MES, yard, LIMS, QMS, and energy; returns draft plans and work orders for approval", protocol: "Read APIs · drafts", cadence: "On demand" },
   { n: 22, from: "sens", to: "plc", x: 6.2, activities: ["ops", "maint"], data: "Raw measurements: weights, temperatures, gauges, vibration", protocol: "4–20 mA · IO-Link · Profinet", cadence: "Milliseconds" },
 ];
 
@@ -115,21 +116,28 @@ const boxX = (s: System) => X0 + s.span[0] * COL + PAD;
 const boxW = (s: System) => (s.span[1] - s.span[0] + 1) * COL - PAD * 2;
 const rowY = (r: number) => TOP + r * ROW;
 
+const ends = (f: Iface) => [f.from, ...(f.reach ?? [f.to])];
+const toLabel = (f: Iface) => (f.reach ? `${f.reach.length} systems` : byId[f.to].name.split(" · ")[0]);
+
 function geometry(f: Iface) {
   const a = byId[f.from];
+  if (f.reach) {
+    const y = rowY(a.row) - GAP / 2;
+    return { x1: 0, y1: 0, x2: 0, y2: 0, bx: X0 + f.x * COL, by: y, fan: true };
+  }
   const b = byId[f.to];
   if (a.row === b.row) {
     const leftToRight = a.span[1] < b.span[0];
     const x1 = leftToRight ? boxX(a) + boxW(a) : boxX(a);
     const x2 = leftToRight ? boxX(b) : boxX(b) + boxW(b);
     const y = rowY(a.row) + BOX / 2;
-    return { x1, y1: y, x2, y2: y, bx: (x1 + x2) / 2, by: y };
+    return { x1, y1: y, x2, y2: y, bx: (x1 + x2) / 2, by: y, fan: false };
   }
   const x = X0 + f.x * COL;
   const down = a.row < b.row;
   const y1 = down ? rowY(a.row) + BOX : rowY(a.row);
   const y2 = down ? rowY(b.row) : rowY(b.row) + BOX;
-  return { x1: x, y1, x2: x, y2, bx: x, by: down ? y1 + GAP / 2 : y1 - GAP / 2 };
+  return { x1: x, y1, x2: x, y2, bx: x, by: down ? y1 + GAP / 2 : y1 - GAP / 2, fan: false };
 }
 
 export function SteelSystemMap() {
@@ -142,12 +150,12 @@ export function SteelSystemMap() {
 
   const related = useMemo(() => {
     if (focusSystem) {
-      const list = ifaces.filter((f) => f.from === focusSystem || f.to === focusSystem);
-      return { ifaces: new Set(list.map((f) => f.n)), systems: new Set([focusSystem, ...list.flatMap((f) => [f.from, f.to])]) };
+      const list = ifaces.filter((f) => ends(f).includes(focusSystem));
+      return { ifaces: new Set(list.map((f) => f.n)), systems: new Set([focusSystem, ...list.flatMap(ends)]) };
     }
     if (focusIface) {
       const f = ifaces.find((i) => i.n === focusIface)!;
-      return { ifaces: new Set([f.n]), systems: new Set([f.from, f.to]) };
+      return { ifaces: new Set([f.n]), systems: new Set(ends(f)) };
     }
     return null;
   }, [focusSystem, focusIface]);
@@ -223,6 +231,7 @@ export function SteelSystemMap() {
 
           {ifaces.map((f) => {
             const g = geometry(f);
+            if (g.fan) return null;
             const hot = related?.ifaces.has(f.n) ?? false;
             return (
               <line
@@ -243,6 +252,7 @@ export function SteelSystemMap() {
           {systems.map((s) => {
             const on = systemOn(s);
             const picked = focusSystem === s.id;
+            const linked = !picked && (related?.systems.has(s.id) ?? false);
             const w = boxW(s);
             return (
               <g key={s.id} opacity={on ? 1 : 0.22} className="cursor-pointer" onClick={() => setSelected(picked ? null : { kind: "system", id: s.id })}>
@@ -253,9 +263,9 @@ export function SteelSystemMap() {
                   height={BOX}
                   fill={s.air ? "#fff1e8" : picked ? "#101010" : "#ffffff"}
                   fillOpacity={picked ? 1 : 0.9}
-                  stroke={s.air || picked ? "#FF5C00" : "#bdb8b5"}
+                  stroke={s.air || picked || linked ? "#FF5C00" : "#bdb8b5"}
                   strokeDasharray={s.air ? "4 3" : undefined}
-                  strokeWidth={picked ? 1.6 : 1}
+                  strokeWidth={picked || linked ? 1.6 : 1}
                 />
                 <text x={boxX(s) + 8} y={rowY(s.row) + 13} className={`text-[10.5px] ${picked ? "fill-white" : "fill-foreground"}`}>
                   {s.name}
@@ -331,8 +341,11 @@ export function SteelSystemMap() {
             <>
               <p className="font-mono text-[0.7rem] tracking-[-0.015rem] text-muted uppercase">Interface {detailIface.n}</p>
               <h3 className="mt-1 text-xl tracking-[-0.03em] text-foreground">
-                {byId[detailIface.from].name.split(" · ")[0]} {detailIface.both ? "↔" : "→"} {byId[detailIface.to].name.split(" · ")[0]}
+                {byId[detailIface.from].name.split(" · ")[0]} {detailIface.both ? "↔" : "→"} {toLabel(detailIface)}
               </h3>
+              {detailIface.reach ? (
+                <p className="mt-1 text-sm text-muted">{detailIface.reach.map((id) => byId[id].name.split(" · ")[0]).join(" · ")}</p>
+              ) : null}
               <dl className="mt-3 grid gap-2 text-sm">
                 {(
                   [
@@ -393,7 +406,7 @@ export function SteelSystemMap() {
                     <span className="inline-flex size-5 items-center justify-center rounded-full bg-foreground font-mono text-[0.6rem] text-white">{f.n}</span>
                   </td>
                   <td className="px-3 py-2 align-top text-foreground">
-                    {byId[f.from].name.split(" · ")[0]} {f.both ? "↔" : "→"} {byId[f.to].name.split(" · ")[0]}
+                    {byId[f.from].name.split(" · ")[0]} {f.both ? "↔" : "→"} {toLabel(f)}
                     <span className="mt-1 flex gap-1">
                       {f.activities.map((a) => (
                         <span key={a} className="size-2 rounded-full" style={{ background: activityColor[a] }} title={activityLabel[a]} />

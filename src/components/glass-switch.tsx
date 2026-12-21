@@ -3,6 +3,7 @@
 import { Fragment, useState } from "react";
 import { Cards, DomainShell, Facts, GlossaryList, Lede, Section, Table } from "@/components/domain-ui";
 import { GlassSlides } from "@/components/glass-slides";
+import { GlassTwin } from "@/components/glass-twin";
 import {
   FurnaceControlDiagram,
   GlassGenealogyDiagram,
@@ -18,6 +19,7 @@ const views = [
   { id: "flow", label: "Data flow" },
   { id: "furnace", label: "Furnace" },
   { id: "operators", label: "Operators" },
+  { id: "twin", label: "Digital twin" },
   { id: "slides", label: "Slides" },
 ] as const;
 
@@ -531,6 +533,21 @@ function Operators() {
   );
 }
 
+function Twin() {
+  return (
+    <div className="grid gap-6">
+      <Section kicker="Digital twin · float-glass line">
+        <Lede>
+          An abstracted 24-hour model of one float-glass plant: raw batch and cullet melt continuously at 1,550 °C, float onto molten tin into a flat ribbon, anneal through the lehr, and are inspected and cut into jumbo packs that ship clear or go on to Low-E coating or laminating. Live operations replays the day; Planning lets you change the levers and see the new schedule, unit loading, and bottleneck. Use the step guide to walk through what happens at each unit.
+        </Lede>
+        <div className="mt-8">
+          <GlassTwin />
+        </div>
+      </Section>
+    </div>
+  );
+}
+
 export function GlassSwitch() {
   return (
     <DomainShell
@@ -545,6 +562,7 @@ export function GlassSwitch() {
         flow: <Flow />,
         furnace: <Furnace />,
         operators: <Operators />,
+        twin: <Twin />,
         slides: <GlassSlides />,
       }}
     />

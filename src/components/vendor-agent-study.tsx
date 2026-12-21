@@ -31,6 +31,11 @@ type Study = {
   platform: readonly (readonly [string, string, string])[];
   groups: readonly AgentGroup[];
   industries: readonly IndustryRead[];
+  costs: {
+    intro: string;
+    rows: readonly (readonly [string, string, string])[];
+    total: string;
+  };
   gaps: readonly { title: string; body: string }[];
   air: readonly string[];
   bottomLine: string;
@@ -147,6 +152,15 @@ function StudyView({ study }: { study: Study }) {
               <Bullets items={item.missing} />
             </div>
           ))}
+        </div>
+      </Section>
+
+      <Section kicker="Approximate costs for a large producer">
+        <Lede>{study.costs.intro}</Lede>
+        <Table head={["Cost line", "List / unit price", "Approximate cost for a large producer"]} rows={study.costs.rows} mono={1} />
+        <div className="mt-6 border border-line bg-[#f4f3f2] px-4 py-4">
+          <p className="font-mono text-[0.7rem] tracking-[-0.015rem] text-muted uppercase">Order of magnitude</p>
+          <p className="mt-1 max-w-4xl text-sm leading-relaxed text-foreground">{study.costs.total}</p>
         </div>
       </Section>
 
@@ -437,6 +451,34 @@ const sap: Study = {
       ],
     },
   ],
+  costs: {
+    intro:
+      "Illustrative order of magnitude for a multi-plant steel, aluminum, or glass producer (~5,000 ERP users, 10,000–15,000 employees, $5B–$10B revenue). List prices are from SAP's 2026 commercial terms; enterprise discounts of 40–70% are common on RISE, while migration and SI costs are separate.",
+    rows: [
+      [
+        "RISE with SAP (prerequisite)",
+        "€220–€280 / FUE / month list (~50–70% off at global scale → €66–€140 / FUE / month)",
+        "$7M–$10M / year negotiated median ($21.8M–$30M over a 3-year deal for ~5,000 users)",
+      ],
+      [
+        "Joule Agents (Premium AI)",
+        "~€7 / AI Unit list (SKU 8019164, annual pool, expires after 12 months). Standard agent: 0.02 AI Units/action (~€0.14); Advanced: 0.05 AI Units/action (~€0.35). Assistants themselves are $0.",
+        "$200K–$1M+ / year depending on action volume (e.g. 2M–10M actions/year across maintenance, quality, planning, and finance)",
+      ],
+      [
+        "Business Data Cloud & Signavio",
+        "Capacity-based subscription; BTP credits bundled in RISE are usually too small for multi-plant analytics",
+        "$500K–$2M / year for cross-plant data products, HANA Cloud / Databricks, and process governance",
+      ],
+      [
+        "ECC → S/4HANA migration & SI",
+        "One-time project (not included in SAP subscription)",
+        "$20M–$100M+ over 2–4 years for a multi-plant heavy-industry producer; ECC-only plants must commit ~50% of maintenance spend to cloud to unlock select agents early",
+      ],
+    ],
+    total:
+      "If already on S/4HANA Cloud Private Edition: roughly $0.7M–$3M/year incremental for AI Units, Business Data Cloud, and rollout. If migrating from ECC: $7M–$10M+/year recurring for RISE + AI, plus a $20M–$100M+ one-time migration.",
+  },
   gaps: [
     {
       title: "Stops at the ERP layer",
@@ -508,6 +550,18 @@ const sap: Study = {
       label: "The Register · SAP brings AI features to ECC and on-prem S/4HANA",
       href: "https://www.theregister.com/ai-ml/2026/05/13/sap-u-turn-brings-ai-features-to-ecc-and-on-prem-s/4hana/5239040",
     },
+    {
+      label: "SAP · Business AI Software Packages and Pricing",
+      href: "https://www.sap.com/products/artificial-intelligence/pricing.html",
+    },
+    {
+      label: "Redress Compliance · RISE with SAP Private Cloud licensing guide",
+      href: "https://redresscompliance.com/complete-licensing-guide-for-sap-erp-private-cloud-rise-with-sap",
+    },
+    {
+      label: "VendorBenchmark · SAP RISE 2026 pricing benchmarks",
+      href: "https://vendorbenchmark.com/blog/sap-rise-pricing-benchmark-data",
+    },
   ],
 };
 
@@ -517,7 +571,7 @@ const oracle: Study = {
   lede: "ships AI agents inside Oracle Fusion Cloud Applications at no additional cost, and in 2026 moved from single agents to agentic applications: workspaces where a team of agents works toward an outcome. Fusion Claw, added in September 2026, lets those applications run long, multi-step work under explicit authority. Oracle's manufacturing catalog is broad in maintenance, shop-floor execution, inventory, and cost, but it is built for discrete and batch-process manufacturing rather than metals or glass.",
   facts: [
     ["75", "Fusion agentic applications by September 2026, 25 of them powered by Fusion Claw"],
-    ["$0", "extra for prebuilt Fusion AI agents, which run on OCI inside Fusion security"],
+    ["$0 / $500K", "basic seeded Fusion agents on OCI models are $0 extra; Agentic Applications (with Fusion Claw) lists at $500K/yr plus AI Units"],
     ["26D", "the Fusion release that introduced Fusion Claw, with autonomy set per process from recommend-only to full auto"],
     ["3 types", "of E-Business Suite agents (data, decision, action) on the Oracle AI Data Platform for customers not yet on Fusion"],
   ],
@@ -755,6 +809,39 @@ const oracle: Study = {
       missing: ["Furnace combustion, cullet redox, and the 24–48 hour residence lag.", "Vision-scanner defect data and cutting optimization.", "Pack-to-melt yield, which is computed in plant MES."],
     },
   ],
+  costs: {
+    intro:
+      "Illustrative order of magnitude for a multi-plant steel, aluminum, or glass producer (~5,000 ERP/SCM users, 10,000–15,000 employees, $5B–$10B revenue). List prices are from Oracle's December 10, 2026 Fusion Cloud Global Price List; enterprise discounts of 40–65% are common on 3-year deals, while SI and migration costs are separate.",
+    rows: [
+      [
+        "Fusion ERP & SCM (prerequisite)",
+        "ERP $625/user/mo list (self-service $20/user/mo); SCM modules $350–$1,250/user/mo list (3-year standard term)",
+        "$4M–$9M / year negotiated for ~5,000 mixed ERP/SCM users across plants",
+      ],
+      [
+        "Seeded AI agents (basic LLM)",
+        "$0 extra on Oracle-hosted OCI models for general actions; custom/extended agent access lists at $150/user/mo or $5/employee/mo",
+        "$0 extra for basic seeded agents; $300K–$900K / year list if licensing AI Agents Cloud Service across the workforce",
+      ],
+      [
+        "Agentic Applications & Fusion Claw",
+        "Fusion Agentic Applications Cloud Service: $500,000/year list (B112535); Fusion AI Units: $1,000 per 100,000 pooled units list (B112536). Claw requires frontier models and underlying agents bill separately.",
+        "$500K–$1.5M+ / year (base SKU plus AI Unit top-ups as Claw workloads scale)",
+      ],
+      [
+        "Fusion Data Intelligence & OCI",
+        "SCM Analytics $450/user/mo or $15/employee/mo list; Operational Analytics $100/user/mo or $3/employee/mo list",
+        "$400K–$1.5M / year for cross-plant analytics, plus OCI / AI Database 26ai for any plant-floor data ingestion",
+      ],
+      [
+        "EBS → Fusion migration & SI",
+        "One-time project (not included in Oracle subscription)",
+        "$15M–$60M+ over 2–3 years for a multi-plant producer; plants staying on EBS pay separately for Oracle AI Data Platform and custom agent build",
+      ],
+    ],
+    total:
+      "If already on Fusion Cloud: basic seeded agents are $0 extra, while Agentic Applications, Fusion Claw, AI Units, and Fusion Data Intelligence add roughly $0.9M–$3M/year. If migrating from EBS or another ERP: $5M–$11M+/year recurring, plus a $15M–$60M+ one-time migration.",
+  },
   gaps: [
     {
       title: "Fusion Cloud first",
@@ -825,6 +912,14 @@ const oracle: Study = {
     {
       label: "Oracle Blogs · Oracle AI Database 26ai",
       href: "https://blogs.oracle.com/database/oracle-announces-oracle-ai-database-26ai",
+    },
+    {
+      label: "Oracle · Fusion Cloud Service Global Price List (Dec 2026)",
+      href: "https://www.oracle.com/a/ocom/docs/corporate/pricing/oracle-fusion-cloud-global-price-list.pdf",
+    },
+    {
+      label: "Oracle · How Oracle Selects, Manages, and Bills for AI Models",
+      href: "https://www.oracle.com/a/ocom/docs/applications/how-oracle-selects-manages-bills-for-ai-models.pdf",
     },
   ],
 };

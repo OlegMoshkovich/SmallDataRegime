@@ -11,6 +11,7 @@ import {
   ValueChainDiagram,
   swimlaneSteps,
 } from "@/components/industry-diagrams";
+import { AluminumSystemMap } from "@/components/aluminum-system-map";
 import { AluminumTwin } from "@/components/aluminum-twin";
 import { ManufacturingSlides } from "@/components/manufacturing-slides";
 
@@ -19,6 +20,7 @@ const views = [
   { id: "glossary", label: "Glossary" },
   { id: "systems", label: "Systems" },
   { id: "flow", label: "Data flow" },
+  { id: "map", label: "System map" },
   { id: "smelter", label: "Smelter" },
   { id: "operators", label: "Operators" },
   { id: "twin", label: "Digital twin" },
@@ -703,6 +705,21 @@ function Operators() {
   );
 }
 
+function SystemMap() {
+  return (
+    <div className="grid gap-6">
+      <Section kicker="System map · who touches what, and how data moves">
+        <Lede>
+          One picture of an integrated aluminum producer’s software. Columns follow the metal from alumina refinery through the potlines and casthouse to shipping; rows go from ERP, which thinks in days, down to sensors, which think in milliseconds. Every box spans the stages that system touches, and every numbered arrow is a real interface with its data, protocol, and cadence. Switch the lens to see only the systems and flows used for planning, operations, or maintenance.
+        </Lede>
+        <div className="mt-8">
+          <AluminumSystemMap />
+        </div>
+      </Section>
+    </div>
+  );
+}
+
 export function IndustrySwitch() {
   return (
     <DomainShell
@@ -715,6 +732,7 @@ export function IndustrySwitch() {
         glossary: <GlossaryList items={glossary} />,
         systems: <Systems />,
         flow: <Flow />,
+        map: <SystemMap />,
         smelter: <Smelter />,
         operators: <Operators />,
         twin: <Twin />,

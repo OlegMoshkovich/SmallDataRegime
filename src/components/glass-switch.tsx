@@ -3,6 +3,13 @@
 import { Fragment, useState } from "react";
 import { Cards, DomainShell, Facts, GlossaryList, Lede, Section, Table } from "@/components/domain-ui";
 import { GlassSlides } from "@/components/glass-slides";
+import {
+  FurnaceControlDiagram,
+  GlassGenealogyDiagram,
+  GlassPurdueDiagram,
+  GlassSwimlaneDiagram,
+  GlassValueChainDiagram,
+} from "@/components/glass-diagrams";
 
 const views = [
   { id: "overview", label: "Overview" },
@@ -322,6 +329,7 @@ function Overview() {
         <Lede>
           A glassmaker melts silica sand, soda ash, limestone, and recycled cullet at 1,550 °C in a furnace that runs non-stop for 10–18 years, then forms it on a molten tin bath (float) or IS machines (containers) and inspects every millimeter optically. Like aluminum and steel, it pairs a tier-1 ERP at the top with specialist furnace DCS, vision scanners, and plant MES below.
         </Lede>
+        <GlassValueChainDiagram />
       </Section>
       <Section kicker="Why not one system">
         <Cards items={whyNotOne} />
@@ -342,6 +350,7 @@ function Systems() {
         <Lede>
           The systems by Purdue/ISA-95 level, with vendors commonly found in float, container, and specialty glass plants.
         </Lede>
+        <GlassPurdueDiagram />
         <Table head={["Level", "System", "Job", "Typical vendors"]} rows={systemsRows} mono={1} />
       </Section>
       <Section kicker="How they connect">
@@ -358,8 +367,10 @@ function Flow() {
         <Lede>
           Orders flow down from ERP into furnace pull-rate, thickness/color campaigns, and cutting/packing schedules. Cold-end optical scanners, cutting optimizers, and palletizers report pack-to-melt yield back up — separated from hot-end causes by a 24–48 hour residence lag.
         </Lede>
+        <GlassSwimlaneDiagram />
       </Section>
       <Section kicker="Where the data breaks">
+        <GlassGenealogyDiagram />
         <Cards items={dataGaps} />
       </Section>
     </div>
@@ -374,6 +385,7 @@ function Furnace() {
           A glass furnace is a 15-year continuous thermal reactor. Holding melting stability, cullet chemistry, tin-bath/IS forming, and cold-end pack-to-melt yield together is the heart of the operation.
         </Lede>
         <Facts items={furnaceFacts} />
+        <FurnaceControlDiagram />
         <Table head={["Step", "What happens"]} rows={furnaceLoop} mono={1} />
       </Section>
       <Section kicker="Who decides what, and when">

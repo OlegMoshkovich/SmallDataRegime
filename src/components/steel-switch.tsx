@@ -3,6 +3,13 @@
 import { Fragment, useState } from "react";
 import { Cards, DomainShell, Facts, GlossaryList, Lede, Section, Table } from "@/components/domain-ui";
 import { SteelSlides } from "@/components/steel-slides";
+import {
+  MeltshopControlDiagram,
+  SteelGenealogyDiagram,
+  SteelPurdueDiagram,
+  SteelSwimlaneDiagram,
+  SteelValueChainDiagram,
+} from "@/components/steel-diagrams";
 
 const views = [
   { id: "overview", label: "Overview" },
@@ -349,6 +356,7 @@ function Overview() {
         <Lede>
           A steelmaker turns iron ore and coal (BF-BOF) or scrap and DRI (EAF) into liquid steel at 1,600 °C, casts it into numbered slabs or billets, and rolls it into coils, plate, or rebar. Like aluminum, it never runs on one ERP: a tier-1 ERP sits at the top, while metals MES, process historians, and OEM Level 2 physics models run the plant.
         </Lede>
+        <SteelValueChainDiagram />
       </Section>
       <Section kicker="Why not one system">
         <Cards items={whyNotOne} />
@@ -369,6 +377,7 @@ function Systems() {
         <Lede>
           The systems by Purdue/ISA-95 level, with vendors commonly found in integrated BF-BOF steelworks and EAF mini-mills.
         </Lede>
+        <SteelPurdueDiagram />
         <Table head={["Level", "System", "Job", "Typical vendors"]} rows={systemsRows} mono={1} />
       </Section>
       <Section kicker="How they connect">
@@ -385,8 +394,10 @@ function Flow() {
         <Lede>
           Customer orders flow down from ERP into meltshop heat schedules, continuous caster sequences, and rolling-mill pass schedules. Actual chemistry, gauge, surface-camera maps, and weights flow back up to close yield, cost per tonne, and EN 10204 certificates.
         </Lede>
+        <SteelSwimlaneDiagram />
       </Section>
       <Section kicker="Where the data breaks">
+        <SteelGenealogyDiagram />
         <Cards items={dataGaps} />
       </Section>
     </div>
@@ -401,6 +412,7 @@ function Meltshop() {
           The meltshop and continuous caster set the plant&apos;s pace and chemistry; the rolling mill sets surface quality and gauge. Every 45-minute heat is a live optimization problem across scrap, alloys, electricity, and crane timing.
         </Lede>
         <Facts items={meltshopFacts} />
+        <MeltshopControlDiagram />
         <Table head={["Step", "What happens"]} rows={meltshopLoop} mono={1} />
       </Section>
       <Section kicker="Who decides what, and when">

@@ -4,6 +4,7 @@ import { Fragment, useState } from "react";
 import { Cards, DomainShell, Facts, GlossaryList, Lede, Section, Table } from "@/components/domain-ui";
 import { GlossaryText } from "@/components/glossary-tooltip";
 import { SteelSlides } from "@/components/steel-slides";
+import { SteelSystemMap } from "@/components/steel-system-map";
 import { SteelTwin } from "@/components/steel-twin";
 import {
   MeltshopControlDiagram,
@@ -18,6 +19,7 @@ const views = [
   { id: "glossary", label: "Glossary" },
   { id: "systems", label: "Systems" },
   { id: "flow", label: "Data flow" },
+  { id: "map", label: "System map" },
   { id: "meltshop", label: "Meltshop" },
   { id: "operators", label: "Operators" },
   { id: "twin", label: "Digital twin" },
@@ -576,6 +578,21 @@ function Twin() {
   );
 }
 
+function SystemMap() {
+  return (
+    <div className="grid gap-6">
+      <Section kicker="System map · who touches what, and how data moves">
+        <Lede>
+          One picture of a steel plant’s software. Columns follow the steel from scrap to shipping; rows go from ERP, which thinks in days, down to sensors, which think in milliseconds. Every box spans the stages that system touches, and every numbered arrow is a real interface with its data, protocol, and cadence. Switch the lens to see only the systems and flows used for planning, operations, or maintenance.
+        </Lede>
+        <div className="mt-8">
+          <SteelSystemMap />
+        </div>
+      </Section>
+    </div>
+  );
+}
+
 export function SteelSwitch() {
   return (
     <DomainShell
@@ -588,6 +605,7 @@ export function SteelSwitch() {
         glossary: <GlossaryList items={glossary} />,
         systems: <Systems />,
         flow: <Flow />,
+        map: <SystemMap />,
         meltshop: <Meltshop />,
         operators: <Operators />,
         twin: <Twin />,

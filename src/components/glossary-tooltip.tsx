@@ -219,7 +219,7 @@ function annotateNode(
           onMouseLeave={ctx.hide}
           onFocus={(e) => ctx.show(token.term, token.meaning, e.currentTarget)}
           onBlur={ctx.hide}
-          className="cursor-help underline decoration-dotted decoration-accent/75 underline-offset-3 transition-colors hover:text-accent hover:decoration-accent focus:text-accent focus:outline-none"
+          className="cursor-help underline decoration-dotted decoration-line underline-offset-3 transition-colors hover:text-accent hover:decoration-[#a8a29e] focus:text-accent focus:decoration-[#a8a29e] focus:outline-none"
         >
           {token.value}
         </span>
@@ -258,7 +258,7 @@ export function SvgGlossaryText({ text }: { text: string }) {
             onMouseEnter={(e) => ctx.show(token.term, token.meaning, e.currentTarget)}
             onMouseLeave={ctx.hide}
             className="cursor-help"
-            style={{ textDecoration: "underline", textDecorationStyle: "dotted", textDecorationColor: "#FF5C00" }}
+            style={{ textDecoration: "underline", textDecorationStyle: "dotted", textDecorationColor: "#d6d3d2" }}
           >
             {token.value}
           </tspan>

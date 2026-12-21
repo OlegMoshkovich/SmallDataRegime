@@ -372,19 +372,7 @@ export function SteelSlides() {
       ref={deckRef}
       className={`flex flex-col border border-line bg-surface ${fullscreen ? "h-screen overflow-y-auto p-8 lg:p-12" : ""}`}
     >
-      <div className={`flex flex-col px-4 py-8 lg:px-10 lg:py-10 ${fullscreen ? "flex-1 justify-center" : "min-h-[38rem]"}`}>
-        <p className="flex items-center gap-2 font-mono text-[0.75rem] tracking-[-0.015rem] text-accent uppercase">
-          <span className="size-1.5 bg-accent" aria-hidden />
-          {slide.kicker}
-        </p>
-        <h2 className="mt-4 max-w-4xl text-2xl leading-tight tracking-[-0.03em] lg:text-4xl">{slide.title}</h2>
-        <div className="mt-8">{slide.content}</div>
-        <div className="mt-8 border-l-2 border-accent pl-4">
-          <Label>Takeaway</Label>
-          <p className="mt-1 max-w-4xl text-base leading-relaxed text-foreground">{slide.takeaway}</p>
-        </div>
-      </div>
-      <div className="flex flex-wrap items-center gap-3 border-t border-line px-4 py-3 lg:px-10">
+      <div className="flex flex-wrap items-center gap-3 border-b border-line px-4 py-3 lg:px-10">
         <button type="button" className={buttonClass} onClick={() => go(index - 1)} disabled={index === 0}>
           ← Prev
         </button>
@@ -410,6 +398,18 @@ export function SteelSlides() {
         <button type="button" className={`${buttonClass} ml-auto`} onClick={toggleFullscreen}>
           {fullscreen ? "Exit present" : "Present"}
         </button>
+      </div>
+      <div className={`flex flex-col px-4 py-8 lg:px-10 lg:py-10 ${fullscreen ? "flex-1 justify-center" : "min-h-[38rem]"}`}>
+        <p className="flex items-center gap-2 font-mono text-[0.75rem] tracking-[-0.015rem] text-accent uppercase">
+          <span className="size-1.5 bg-accent" aria-hidden />
+          {slide.kicker}
+        </p>
+        <h2 className="mt-4 max-w-4xl text-2xl leading-tight tracking-[-0.03em] lg:text-4xl">{slide.title}</h2>
+        <div className="mt-8">{slide.content}</div>
+        <div className="mt-8 border-l-2 border-accent pl-4">
+          <Label>Takeaway</Label>
+          <p className="mt-1 max-w-4xl text-base leading-relaxed text-foreground">{slide.takeaway}</p>
+        </div>
       </div>
     </div>
   );

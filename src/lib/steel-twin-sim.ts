@@ -1,3 +1,7 @@
+import { HORIZON, Machines, busyShare, mixRoute, type Op as TwinOp } from "./twin-sim";
+
+export { HORIZON };
+
 export type StationId = "eaf" | "lf" | "caster" | "reheat" | "hsm" | "cold" | "galv" | "yard";
 
 export type Route = "hot" | "cold" | "galv";
@@ -20,7 +24,6 @@ export const defaultScenario: Scenario = {
   heats: 30,
 };
 
-export const HORIZON = 24 * 60;
 export const HEAT_TONNES = 150;
 export const SLABS_PER_HEAT = 6;
 export const SLAB_TONNES = HEAT_TONNES / SLABS_PER_HEAT;
@@ -37,7 +40,7 @@ export const stations: { id: StationId; name: string; capacity: number; unit: st
   { id: "yard", name: "Coil yard", capacity: Infinity, unit: "coil" },
 ];
 
-export type Op = { station: StationId; arrive: number; start: number; end: number; slot: number };
+export type Op = TwinOp<StationId>;
 
 export type Heat = { id: number; grade: string; ops: Op[] };
 
@@ -57,28 +60,11 @@ const GALV_MINUTES = 9;
 export const TRANSPORT: Partial<Record<StationId, number>> = { lf: 8, caster: 10, reheat: 12, hsm: 6, cold: 20, galv: 15, yard: 10 };
 
 function routeFor(heat: number, s: Scenario): Route {
-  const x = ((heat * 37) % 100) + 0.5;
-  if (x >= s.coldShare) return "hot";
-  return ((heat * 53) % 100) + 0.5 < s.galvShare ? "galv" : "cold";
+  if (!mixRoute(heat, s.coldShare, 37)) return "hot";
+  return mixRoute(heat, s.galvShare, 53) ? "galv" : "cold";
 }
 
 const gradeFor: Record<Route, string> = { hot: "S355 hot band", cold: "DC04 cold-rolled", galv: "DX51D+Z galvanized" };
-
-class Machines {
-  free: number[];
-  constructor(n: number) {
-    this.free = Array.from({ length: Math.min(n, 64) }, () => 0);
-  }
-  book(arrive: number, duration: number, blocked?: [number, number]) {
-    let slot = 0;
-    for (let i = 1; i < this.free.length; i += 1) if (this.free[i] < this.free[slot]) slot = i;
-    let start = Math.max(arrive, this.free[slot]);
-    if (blocked && start < blocked[1] && start + duration > blocked[0]) start = blocked[1];
-    const end = start + duration;
-    this.free[slot] = end;
-    return { start, end, slot };
-  }
-}
 
 export function buildPlan(s: Scenario): Plan {
   const eaf = new Machines(1);
@@ -167,7 +153,9 @@ export function utilizationOf(plan: Pick<Plan, "heats" | "slabs">, id: StationId
   if (id === "yard") return 0;
   const capacity = stations.find((st) => st.id === id)!.capacity;
   const ops = id === "eaf" || id === "lf" || id === "caster" ? plan.heats.flatMap((h) => h.ops) : plan.slabs.flatMap((sl) => sl.ops);
-  let busy = 0;
-  for (const op of ops) if (op.station === id) busy += Math.max(0, Math.min(op.end, horizon) - Math.min(op.start, horizon));
-  return busy / (horizon * capacity);
+  return busyShare(
+    ops.filter((op) => op.station === id),
+    capacity,
+    horizon,
+  );
 }

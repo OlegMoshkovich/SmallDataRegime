@@ -11,6 +11,7 @@ import {
   ValueChainDiagram,
   swimlaneSteps,
 } from "@/components/industry-diagrams";
+import { AluminumTwin } from "@/components/aluminum-twin";
 import { ManufacturingSlides } from "@/components/manufacturing-slides";
 
 const views = [
@@ -20,6 +21,7 @@ const views = [
   { id: "flow", label: "Data flow" },
   { id: "smelter", label: "Smelter" },
   { id: "operators", label: "Operators" },
+  { id: "twin", label: "Digital twin" },
   { id: "slides", label: "Slides" },
 ] as const;
 
@@ -544,6 +546,21 @@ function Smelter() {
   );
 }
 
+function Twin() {
+  return (
+    <div className="grid gap-6">
+      <Section kicker="Digital twin · smelter to coil and billet">
+        <Lede>
+          An abstracted 24-hour model of one integrated aluminum site. Pots turn alumina and DC power into liquid metal, crews tap it into crucibles, the casthouse alloys and DC-casts it, and ingots leave as extrusion billets or as rolled coils. Live operations replays the day; Planning lets you change the levers and see the new schedule, unit loading, and bottleneck. Use the step guide to walk through what happens at each unit.
+        </Lede>
+        <div className="mt-8">
+          <AluminumTwin />
+        </div>
+      </Section>
+    </div>
+  );
+}
+
 function Operators() {
   const [expanded, setExpanded] = useState<Set<string>>(() => new Set());
 
@@ -700,6 +717,7 @@ export function IndustrySwitch() {
         flow: <Flow />,
         smelter: <Smelter />,
         operators: <Operators />,
+        twin: <Twin />,
         slides: <ManufacturingSlides />,
       }}
     />

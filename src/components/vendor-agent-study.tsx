@@ -29,6 +29,12 @@ type Study = {
   lede: ReactNode;
   facts: readonly (readonly [string, string])[];
   platform: readonly (readonly [string, string, string])[];
+  connectivity?: {
+    kicker: string;
+    lede: string;
+    rows: readonly (readonly [string, string, string, string])[];
+    steps: readonly string[];
+  };
   groups: readonly AgentGroup[];
   industries: readonly IndustryRead[];
   costs: {
@@ -116,6 +122,28 @@ function StudyView({ study }: { study: Study }) {
         <Lede>The pieces an agent is built from, and the job each one does.</Lede>
         <Table head={["Piece", "What it is", "Why it matters for a plant"]} rows={study.platform} mono={1} />
       </Section>
+
+      {study.connectivity ? (
+        <Section kicker={study.connectivity.kicker}>
+          <Lede>{study.connectivity.lede}</Lede>
+          <Table
+            head={["System & path", "Protocol / interface", "What data you get", "Auth & prerequisites"]}
+            rows={study.connectivity.rows}
+            mono={1}
+          />
+          <div className="mt-6 border border-line bg-[#f4f3f2] px-4 py-4">
+            <p className="font-mono text-[0.7rem] tracking-[-0.015rem] text-muted uppercase">Minimum setup sequence</p>
+            <ol className="mt-2 grid gap-2">
+              {study.connectivity.steps.map((step, index) => (
+                <li key={step} className="flex gap-2.5 text-sm leading-relaxed text-faint">
+                  <span className="font-mono text-[0.75rem] text-accent">{String(index + 1).padStart(2, "0")}</span>
+                  <span>{step}</span>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </Section>
+      ) : null}
 
       <Section kicker="Agent catalog for heavy industry">
         <Lede>
@@ -231,6 +259,54 @@ const sap: Study = {
       "Plant SOPs and compliance rules can bound what agents do (GA planned Q4 2026)",
     ],
   ],
+  connectivity: {
+    kicker: "Connecting to SAP Knowledge Graph & Business Data Cloud",
+    lede: "How an external application or agent connects to SAP to read governed data and metadata. SAP Knowledge Graph holds semantics and lineage (not row data), Business Data Cloud exposes curated analytical data products, and S/4HANA serves live operational records.",
+    rows: [
+      [
+        "Business Data Cloud · Delta Sharing",
+        "Delta Sharing (HTTPS / REST)",
+        "Zero-copy access to curated SAP Data Products (finance, orders, inventory, sustainability) from Databricks, Python, Spark, or DuckDB without ETL",
+        "BDC subscription, Delta Sharing recipient token or OIDC federation, and data-product share granted by a BDC admin",
+      ],
+      [
+        "SAP Datasphere · SQL & OData",
+        "HANA SQL (ODBC / JDBC / hdbcli) · OData v4 Consumption API",
+        "Live analytical queries against exposed Datasphere views, semantic models, and federated spaces",
+        "Open SQL Schema database user or SAP BTP OAuth 2.0 client credentials; IP allowlisting",
+      ],
+      [
+        "SAP HANA Cloud · Knowledge Graph",
+        "SPARQL 1.1 over HTTPS · HANA SQLScript (SPARQL_TABLE)",
+        "Semantic graph queries over RDF triples: business-object relationships, CDS view lineage, API mappings, and custom plant ontologies",
+        "SAP HANA Cloud instance with Knowledge Graph Engine enabled; DB user or BTP JWT / OAuth 2.0",
+      ],
+      [
+        "S/4HANA · Operational APIs",
+        "OData v2/v4 · REST · SOAP (SAP Business Accelerator Hub)",
+        "Live read/write of production orders, PM maintenance notifications, QM inspection lots, stock, and goods movements",
+        "Communication Arrangement + OAuth 2.0 / mTLS user in S/4HANA Cloud; SAP Cloud Connector + BTP Destination for on-prem or Private Cloud",
+      ],
+      [
+        "Joule & AI Agent Hub",
+        "MCP (Model Context Protocol) · Agent2Agent (A2A)",
+        "Tool-level invocation of SAP capabilities and bidirectional delegation between external agents (such as AIR) and Joule Agents",
+        "Agent/server registered in SAP AI Agent Hub; BTP OAuth 2.0 / IAS principal propagation so actions honor user RBAC",
+      ],
+      [
+        "ECC 6.0 / Private Cloud · Bulk & CDC",
+        "Datasphere Replication Flows · ODP (RFC / OData)",
+        "Incremental change-data-capture from legacy ECC or S/4HANA tables and CDS extractors into BDC or an external lakehouse",
+        "SAP Cloud Connector in the DMZ, ODP-enabled extractors, and SAP data-extraction licensing for non-SAP targets",
+      ],
+    ],
+    steps: [
+      "Provision an SAP BTP subaccount with IAS (Identity Authentication Service) and create an OAuth 2.0 client — or request a Delta Sharing recipient profile in Business Data Cloud.",
+      "If targeting on-prem ECC or S/4HANA Private Cloud, deploy SAP Cloud Connector in the DMZ and expose only allowlisted OData/RFC endpoints as BTP Destinations.",
+      "Grant least-privilege read access: share specific BDC Data Products via Delta Sharing, assign read-only Open SQL / OData roles in Datasphere, or bind scoped Business Catalogs in S/4HANA.",
+      "Query Knowledge Graph (SPARQL / Business Accelerator Hub) to resolve the exact CDS view or API, pull data via Delta Sharing, HANA SQL, or OData, and route any write-backs through S/4HANA OData or Joule A2A/MCP.",
+    ],
+  },
   groups: [
     {
       title: "Production · Manufacturing Assistant",

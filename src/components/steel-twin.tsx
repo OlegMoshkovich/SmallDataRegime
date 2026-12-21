@@ -1,31 +1,11 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useMemo, useState } from "react";
 import * as THREE from "three";
-import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
-import { CSS2DObject, CSS2DRenderer } from "three/examples/jsm/renderers/CSS2DRenderer.js";
-import {
-  CASTER_STOP,
-  HEAT_TONNES,
-  HORIZON,
-  SLAB_TONNES,
-  SLABS_PER_HEAT,
-  buildPlan,
-  defaultScenario,
-  stations,
-  utilizationOf,
-  type Op,
-  type Plan,
-  type Route,
-  type Scenario,
-  type StationId,
-} from "@/lib/steel-twin-sim";
+import type { CSS2DObject } from "three/examples/jsm/renderers/CSS2DRenderer.js";
+import { CASTER_STOP, HEAT_TONNES, SLAB_TONNES, SLABS_PER_HEAT, buildPlan, defaultScenario, stations, utilizationOf, type Op, type Plan, type Route, type Scenario, type StationId } from "@/lib/steel-twin-sim";
+import { ACCENT, Gantt, Lever, Stat, Swatch, Toggle, TwinFrame, buttonBase, label, lerp, outlined, phaseOf, createStage, type GanttRow, type Mode, type ProcessStep, type TwinScene } from "@/components/twin-kit";
 
-type Mode = "live" | "planning";
-
-const INK = 0x101010;
-const ACCENT = 0xff5c00;
-const BG = 0xf9f9f9;
 const routeColor: Record<Route, string> = { hot: "#3d3a38", cold: "#9aa3ad", galv: "#5aa3c7" };
 const routeLabel: Record<Route, string> = { hot: "Hot band", cold: "Cold-rolled", galv: "Galvanized" };
 
@@ -41,13 +21,116 @@ const stationCenter: Record<StationId | "scrap", [number, number]> = {
   yard: [49, 10],
 };
 
-const lerp = (a: number, b: number, p: number) => a + (b - a) * p;
-const clamp01 = (v: number) => Math.min(Math.max(v, 0), 1);
-
-function clock(t: number) {
-  const m = Math.floor(t + 6 * 60) % (24 * 60);
-  return `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(Math.floor(m % 60)).padStart(2, "0")}`;
-}
+const steelSteps: ProcessStep[] = [
+  {
+    id: "scrap",
+    title: "Scrap yard",
+    at: [-53, 4],
+    radius: 7,
+    summary: "A mini-mill starts from recycled steel, not ore. Scrap grades (shredded, heavy melting, busheling) and some DRI or pig iron are blended into charging baskets so the melt hits chemistry at the lowest cost. Copper and tin can’t be removed later, so the mix is what sets the residual limits for flat products.",
+    inputs: "Purchased scrap by grade, DRI/HBI, pig iron",
+    outputs: "Two or three loaded baskets per heat, ~165 t charged for 150 t tapped",
+    watch: ["Residual copper and tin against the grade limit (Cu ≈ 0.10–0.15% for deep-drawing sheet)", "Basket weight and density, so the furnace doesn’t need an extra charge", "Charge-mix cost per tonne and yield loss"],
+    systems: "Yard and crane management with scales, charge-mix optimizer (L2/L3), ERP purchasing and scrap contracts",
+    data: "Basket weights by grade, the charge recipe for each heat, cost per tonne charged",
+  },
+  {
+    id: "eaf",
+    title: "Electric arc furnace",
+    at: stationCenter.eaf,
+    radius: 6,
+    summary: "Three graphite electrodes strike arcs into the scrap. Oxygen lances and burners add chemical energy, lime builds a foaming slag that shields the arc. When the bath reaches about 1,630 °C and the target carbon, the furnace tilts and taps ~150 t into a ladle. This is where the heat number that tracks the steel is born.",
+    inputs: "Scrap baskets, ~400 kWh/t of electricity, oxygen, carbon, lime, electrodes",
+    outputs: "Liquid steel in a ladle, slag, off-gas",
+    watch: ["Tap-to-tap time (40–60 min), the pace of the whole plant", "Energy per tonne and power-on time, often scheduled around power prices", "Tap temperature and carbon, so the ladle furnace has little to fix"],
+    systems: "L1 PLC and electrode regulation; L2 EAF process model for energy, oxygen and temperature; meltshop MES heat schedule",
+    data: "Heat number, power profile, oxygen and energy used, bath samples, tap weight and temperature",
+  },
+  {
+    id: "lf",
+    title: "Ladle furnace",
+    at: stationCenter.lf,
+    radius: 6,
+    summary: "Secondary metallurgy. Small arcs reheat the ladle while argon stirs it; ferroalloys and fluxes trim the chemistry to the exact grade and remove sulfur. Some grades also go through a vacuum degasser. The ladle leaves at the right temperature for the caster, timed to arrive just as the previous heat empties.",
+    inputs: "Tapped ladle, ferroalloys (Mn, Si, Al, Nb…), lime, argon",
+    outputs: "Steel at grade chemistry and casting temperature",
+    watch: ["Chemistry against the grade window after each sample", "Temperature for the caster, typically ±5 °C", "Timing so the caster never waits and never has two ladles queued"],
+    systems: "L2 alloy-addition model, spectrometer and LIMS, MES grade specs and caster sequence",
+    data: "Chemistry samples, alloy additions and their recovery, temperatures, departure time",
+  },
+  {
+    id: "caster",
+    title: "Continuous caster",
+    at: stationCenter.caster,
+    radius: 6,
+    summary: "The ladle drains through a tundish into a water-cooled copper mould. A solid shell forms, and the strand is pulled down, bent, sprayed, straightened, and torch-cut into slabs. Heats cast back-to-back in a sequence, so a late ladle stops the strand. Each slab inherits the heat number: this is the genealogy link from melt to coil.",
+    inputs: "Ladles at grade, tundish, mould powder, cooling water",
+    outputs: "Slabs about 230 mm thick and ~25 t each, six per heat here",
+    watch: ["Casting speed (~1–1.5 m/min) and mould level", "Sequence length before the tundish must be changed", "Breakout prediction and surface quality"],
+    systems: "L1 mould level and segment control; L2 caster model for cooling and cut optimisation; MES slab genealogy",
+    data: "Slab IDs linked to heat and position in the strand, cut lengths, quality flags",
+  },
+  {
+    id: "reheat",
+    title: "Reheat furnace",
+    at: stationCenter.reheat,
+    radius: 7.5,
+    summary: "Slabs are walked through a gas-fired furnace and soaked to about 1,200–1,250 °C so they can be rolled. Charging slabs while still hot from the caster saves fuel. The furnace is also a buffer between the meltshop, which runs on heats, and the rolling mill, which runs on rolling programs.",
+    inputs: "Slabs (hot or cold charged), natural gas",
+    outputs: "Slabs soaked to rolling temperature",
+    watch: ["Discharge temperature and how even it is through the slab", "Residence time, around 2–3 hours", "Fuel per tonne and the hot-charge ratio"],
+    systems: "L2 furnace model tracking each slab’s temperature, MES rolling schedule",
+    data: "Slab temperature history, residence time, gas consumption",
+  },
+  {
+    id: "hsm",
+    title: "Hot strip mill",
+    at: stationCenter.hsm,
+    radius: 9,
+    summary: "A roughing stand and a finishing train squeeze the slab from ~230 mm to 1.5–25 mm strip in a few minutes. Laminar water cooling on the runout table sets the mechanical properties, then the strip is wound into a coil. The slab becomes a coil ID here, still linked to its heat.",
+    inputs: "Hot slab, rolls, cooling water",
+    outputs: "Hot-rolled coil",
+    watch: ["Thickness and width against tolerance, controlled in milliseconds", "Finishing and coiling temperature, which set the steel’s properties", "Surface defects from the inspection system"],
+    systems: "L1 automatic gauge and flatness control; L2 setup model; surface inspection; MES coil tracking",
+    data: "Thickness, width and temperature profiles along the coil, defect map, coil ID",
+  },
+  {
+    id: "cold",
+    title: "Pickling and cold mill",
+    at: stationCenter.cold,
+    radius: 6,
+    summary: "For thinner, smoother sheet, the hot band is pickled in acid to remove scale and then cold-rolled in a tandem mill, cutting thickness by 50–90%. Cold rolling hardens the steel, so most coils are then annealed to restore ductility.",
+    inputs: "Hot-rolled coil, acid, rolling emulsion",
+    outputs: "Cold-rolled coil (full-hard or annealed)",
+    watch: ["Gauge and flatness", "Surface cleanliness and roughness", "Reduction per stand and line speed"],
+    systems: "L1 and L2 mill control, flatness measurement, MES and quality management",
+    data: "Gauge and flatness profiles, surface inspection, coil splits",
+  },
+  {
+    id: "galv",
+    title: "Galvanizing line",
+    at: stationCenter.galv,
+    radius: 7,
+    summary: "The cold-rolled strip is annealed in-line, dipped in a bath of molten zinc at ~460 °C, and air knives wipe the coating to a set weight. A skin-pass mill then sets the surface for automotive or construction customers.",
+    inputs: "Cold-rolled coil, zinc, furnace gas",
+    outputs: "Galvanized (coated) coil",
+    watch: ["Coating weight, typically 60–275 g/m²", "Annealing temperature profile", "Surface defects that would reject an automotive coil"],
+    systems: "L2 line model, coating gauges, surface inspection, MES and quality certification",
+    data: "Coating weight map, anneal profile, defect map, order assignment",
+  },
+  {
+    id: "yard",
+    title: "Coil yard and shipping",
+    at: stationCenter.yard,
+    radius: 8,
+    summary: "Finished coils are stored, banded, labelled, and loaded onto trucks, rail, or barges against customer orders. Each shipment carries a mill test certificate that ties the coil back to its heat chemistry and process data.",
+    inputs: "Finished coils from every route",
+    outputs: "Shipments, invoices, mill test certificates",
+    watch: ["Yard dwell time and working capital", "On-time delivery against promised dates", "Order-to-coil allocation"],
+    systems: "Yard and crane management, ERP delivery and invoicing, quality certificate generation",
+    data: "Coil location, shipment and certificate records, delivered tonnes per order",
+  },
+];
 
 function heatProcessPos(station: StationId, slot: number): THREE.Vector3 {
   if (station === "eaf") return new THREE.Vector3(-38, 0.8, 4.2);
@@ -82,86 +165,11 @@ function yardPos(i: number): THREE.Vector3 {
   return new THREE.Vector3(39.5 + (k % 12) * 1.7, 0.75 + layer * 1.45, 6.2 + Math.floor(k / 12) * 1.5);
 }
 
-type Phase =
-  | { kind: "hidden" }
-  | { kind: "queue"; station: StationId; arrive: number }
-  | { kind: "process"; station: StationId; p: number; slot: number }
-  | { kind: "move"; from: THREE.Vector3; to: THREE.Vector3; p: number };
+type Extra = { casterStop: boolean };
 
-function label(text: string, className = "") {
-  const div = document.createElement("div");
-  div.className = `pointer-events-none whitespace-nowrap border border-line bg-white/90 px-1.5 py-0.5 font-mono text-[10px] tracking-[-0.015rem] text-foreground uppercase ${className}`;
-  div.textContent = text;
-  return new CSS2DObject(div);
-}
-
-function outlined(geometry: THREE.BufferGeometry, material: THREE.Material) {
-  const mesh = new THREE.Mesh(geometry, material);
-  mesh.castShadow = true;
-  mesh.receiveShadow = true;
-  mesh.add(new THREE.LineSegments(new THREE.EdgesGeometry(geometry), new THREE.LineBasicMaterial({ color: INK, transparent: true, opacity: 0.55 })));
-  return mesh;
-}
-
-type SceneApi = {
-  setPlan: (plan: Plan) => void;
-  update: (t: number, mode: Mode, plan: Plan, casterStop: boolean) => void;
-  dispose: () => void;
-};
-
-function createScene(host: HTMLDivElement): SceneApi {
-  const width = host.clientWidth;
-  const height = host.clientHeight;
-  const renderer = new THREE.WebGLRenderer({ antialias: true });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-  renderer.setSize(width, height);
-  renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-  host.appendChild(renderer.domElement);
-
-  const labels = new CSS2DRenderer();
-  labels.setSize(width, height);
-  labels.domElement.style.position = "absolute";
-  labels.domElement.style.inset = "0";
-  labels.domElement.style.pointerEvents = "none";
-  host.appendChild(labels.domElement);
-
-  const scene = new THREE.Scene();
-  scene.background = new THREE.Color(BG);
-
-  const camera = new THREE.PerspectiveCamera(38, width / height, 0.5, 500);
-  const target = new THREE.Vector3(4, 0, 0);
-  const view = new THREE.Vector3(-10, 58, 72);
-  const plantWidth = 118;
-  const fit = (aspect: number) => {
-    const halfFov = Math.atan(Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * aspect);
-    const needed = plantWidth / 2 / Math.tan(halfFov);
-    camera.position.copy(target).addScaledVector(view.clone().normalize(), Math.max(view.length(), needed));
-  };
-  fit(width / height);
-  const controls = new OrbitControls(camera, renderer.domElement);
-  controls.target.copy(target);
-  controls.enableDamping = true;
-  controls.maxPolarAngle = Math.PI / 2.15;
-  controls.minDistance = 20;
-  controls.maxDistance = 300;
-  controls.update();
-
-  scene.add(new THREE.HemisphereLight(0xffffff, 0xd8d4d2, 1.6));
-  const sun = new THREE.DirectionalLight(0xffffff, 1.6);
-  sun.position.set(-30, 60, 40);
-  sun.castShadow = true;
-  sun.shadow.mapSize.set(2048, 2048);
-  Object.assign(sun.shadow.camera, { left: -75, right: 75, top: 40, bottom: -40, near: 1, far: 200 });
-  scene.add(sun);
-
-  const ground = new THREE.Mesh(new THREE.PlaneGeometry(160, 60), new THREE.MeshStandardMaterial({ color: 0xf1efee }));
-  ground.rotation.x = -Math.PI / 2;
-  ground.receiveShadow = true;
-  scene.add(ground);
-  const grid = new THREE.GridHelper(160, 80, 0xe2dfdd, 0xe9e6e5);
-  grid.position.y = 0.01;
-  scene.add(grid);
+function createSteelScene(host: HTMLDivElement): TwinScene<Plan, Extra> {
+  const stage = createStage(host, { target: [4, 0], plantWidth: 118, ground: [160, 60] });
+  const { scene, add, path } = stage;
 
   const shell = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.9 });
   const dark = new THREE.MeshStandardMaterial({ color: 0x5c5855, roughness: 0.7 });
@@ -169,8 +177,7 @@ function createScene(host: HTMLDivElement): SceneApi {
   const hot = new THREE.MeshStandardMaterial({ color: 0xff7a2e, emissive: ACCENT, emissiveIntensity: 0.55 });
   const warm = new THREE.MeshStandardMaterial({ color: 0xb46a45, emissive: 0x7a2a00, emissiveIntensity: 0.25 });
   const scrapMat = new THREE.MeshStandardMaterial({ color: 0x8a7f78, roughness: 1 });
-  const coilMats: Record<Route | "black", THREE.MeshStandardMaterial> = {
-    black: new THREE.MeshStandardMaterial({ color: routeColor.hot, metalness: 0.4, roughness: 0.6 }),
+  const coilMats: Record<Route, THREE.MeshStandardMaterial> = {
     hot: new THREE.MeshStandardMaterial({ color: routeColor.hot, metalness: 0.4, roughness: 0.6 }),
     cold: new THREE.MeshStandardMaterial({ color: routeColor.cold, metalness: 0.7, roughness: 0.3 }),
     galv: new THREE.MeshStandardMaterial({ color: routeColor.galv, metalness: 0.6, roughness: 0.35 }),
@@ -178,12 +185,6 @@ function createScene(host: HTMLDivElement): SceneApi {
   const idleLight = new THREE.MeshStandardMaterial({ color: 0xd6d3d2 });
   const busyLight = new THREE.MeshStandardMaterial({ color: ACCENT, emissive: ACCENT, emissiveIntensity: 0.9 });
   const stopLight = new THREE.MeshStandardMaterial({ color: 0xd11a1a, emissive: 0xd11a1a, emissiveIntensity: 0.9 });
-
-  const add = (mesh: THREE.Object3D, x: number, y: number, z: number) => {
-    mesh.position.set(x, y, z);
-    scene.add(mesh);
-    return mesh;
-  };
 
   for (let i = 0; i < 5; i += 1) add(outlined(new THREE.BoxGeometry(2.2, 0.8 + (i % 2) * 0.5, 2.2), scrapMat), -56 + (i % 3) * 2.4, 0.5, 5 + Math.floor(i / 3) * 2.4);
   add(outlined(new THREE.CylinderGeometry(2.4, 2.6, 2.6, 32), shell), -38, 1.3, 0);
@@ -204,12 +205,6 @@ function createScene(host: HTMLDivElement): SceneApi {
   add(outlined(new THREE.BoxGeometry(2, 7, 2), shell), 54, 3.5, -9);
   add(outlined(new THREE.BoxGeometry(22, 0.1, 10), new THREE.MeshStandardMaterial({ color: 0xebe8e6 })), 49, 0.05, 10);
 
-  const flow = new THREE.LineDashedMaterial({ color: ACCENT, dashSize: 0.8, gapSize: 0.6 });
-  const path = (points: [number, number][]) => {
-    const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints(points.map(([x, z]) => new THREE.Vector3(x, 0.04, z))), flow);
-    line.computeLineDistances();
-    scene.add(line);
-  };
   path([[-50, 0], [-38, 0], [-26, 0], [-14, 0], [3, 0], [21, 0], [31, 0], [31, 4], [38, 4]]);
   path([[31, 0], [31, -9], [57, -9], [60, -9], [60, 5]]);
 
@@ -226,16 +221,14 @@ function createScene(host: HTMLDivElement): SceneApi {
   };
   for (const [id, [text, y]] of Object.entries(stationLabels) as [StationId | "scrap", [string, number]][]) {
     const [x, z] = stationCenter[id];
-    const tag = label(text);
-    tag.position.set(id === "scrap" ? -54 : x, y, z);
-    scene.add(tag);
+    add(label(text), id === "scrap" ? -54 : x, y, z);
   }
 
   const lights: Partial<Record<StationId, THREE.Mesh>> = {};
   const lightY: Partial<Record<StationId, number>> = { eaf: 6.7, lf: 4, caster: 6.4, reheat: 3.4, hsm: 4, cold: 3.4, galv: 7.4 };
   for (const [id, y] of Object.entries(lightY) as [StationId, number][]) {
     const [x, z] = stationCenter[id];
-    lights[id] = add(new THREE.Mesh(new THREE.SphereGeometry(0.35, 16, 12), idleLight), x + (id === "galv" ? 2 : 0), y, z) as THREE.Mesh;
+    lights[id] = add(new THREE.Mesh(new THREE.SphereGeometry(0.35, 16, 12), idleLight), x + (id === "galv" ? 2 : 0), y, z);
   }
 
   const bars = new THREE.Group();
@@ -250,9 +243,7 @@ function createScene(host: HTMLDivElement): SceneApi {
     barMeshes[id] = { mesh, tag };
   }
 
-  const stopTag = label("Caster maintenance stop", "!border-[#d11a1a] !text-[#d11a1a]");
-  stopTag.position.set(-14, 10.2, 0);
-  scene.add(stopTag);
+  const stopTag = add(label("Caster maintenance stop", "!border-[#d11a1a] !text-[#d11a1a]"), -14, 10.2, 0);
 
   const items = new THREE.Group();
   scene.add(items);
@@ -277,15 +268,16 @@ function createScene(host: HTMLDivElement): SceneApi {
     });
     slabMeshes = plan.slabs.map(() => {
       const slab = new THREE.Mesh(slabGeo, hot);
-      const coil = new THREE.Mesh(coilGeo, coilMats.black);
+      const coil = new THREE.Mesh(coilGeo, coilMats.hot);
       slab.castShadow = coil.castShadow = true;
       items.add(slab, coil);
       return { slab, coil };
     });
-    yardOrder = plan.slabs.map((sl, i) => [sl.ops[sl.ops.length - 1].start, i]).sort((a, b) => a[0] - b[0]).map(([, i]) => i);
+    yardOrder = plan.slabs
+      .map((sl, i) => [sl.ops[sl.ops.length - 1].start, i])
+      .sort((a, b) => a[0] - b[0])
+      .map(([, i]) => i);
 
-    let bottleneckUtil = 0;
-    for (const id of Object.keys(barMeshes) as StationId[]) bottleneckUtil = Math.max(bottleneckUtil, utilizationOf(plan, id));
     for (const [id, bar] of Object.entries(barMeshes) as [StationId, { mesh: THREE.Mesh; tag: CSS2DObject }][]) {
       const u = utilizationOf(plan, id);
       const h = Math.max(u * 9, 0.15);
@@ -298,25 +290,7 @@ function createScene(host: HTMLDivElement): SceneApi {
     }
   }
 
-  function phaseOf(ops: Op[], t: number, appear: number, skipFirst: boolean, pos: (op: Op, p: number) => THREE.Vector3, last: (op: Op) => THREE.Vector3): Phase {
-    if (t < appear) return { kind: "hidden" };
-    let prevEnd = appear;
-    let prevOp: Op | null = skipFirst ? ops[0] : null;
-    for (let i = skipFirst ? 1 : 0; i < ops.length; i += 1) {
-      const op = ops[i];
-      if (t < op.arrive && prevOp) {
-        const span = Math.max(op.arrive - prevEnd, 0.001);
-        return { kind: "move", from: last(prevOp), to: pos(op, 0), p: clamp01((t - prevEnd) / span) };
-      }
-      if (t < op.start) return { kind: "queue", station: op.station, arrive: op.arrive };
-      if (t < op.end) return { kind: "process", station: op.station, p: clamp01((t - op.start) / Math.max(op.end - op.start, 0.001)), slot: op.slot };
-      prevEnd = op.end;
-      prevOp = op;
-    }
-    return { kind: "hidden" };
-  }
-
-  function update(t: number, mode: Mode, plan: Plan, casterStop: boolean) {
+  function update(t: number, mode: Mode, plan: Plan, { casterStop }: Extra) {
     const active = new Set<StationId>();
     const queues = new Map<StationId, { arrive: number; place: (v: THREE.Vector3) => void; isHeat: boolean }[]>();
     const enqueue = (station: StationId, arrive: number, isHeat: boolean, place: (v: THREE.Vector3) => void) => {
@@ -328,7 +302,14 @@ function createScene(host: HTMLDivElement): SceneApi {
     plan.heats.forEach((heat, i) => {
       const { ladle, basket } = heatMeshes[i];
       ladle.visible = basket.visible = false;
-      const phase = phaseOf(heat.ops, t, 0, false, (op) => heatProcessPos(op.station, op.slot), (op) => heatProcessPos(op.station, op.slot));
+      const phase = phaseOf(
+        heat.ops,
+        t,
+        0,
+        false,
+        (op) => heatProcessPos(op.station, op.slot),
+        (op) => heatProcessPos(op.station, op.slot),
+      );
       if (phase.kind === "queue") {
         const mesh = phase.station === "eaf" ? basket : ladle;
         enqueue(phase.station, phase.arrive + i * 1e-6, true, (v) => {
@@ -414,76 +395,7 @@ function createScene(host: HTMLDivElement): SceneApi {
     for (const bar of Object.values(barMeshes)) bar!.tag.visible = mode === "planning";
   }
 
-  let frame = 0;
-  const loop = () => {
-    controls.update();
-    renderer.render(scene, camera);
-    labels.render(scene, camera);
-    frame = requestAnimationFrame(loop);
-  };
-  loop();
-
-  let lastWidth = width;
-  const resize = new ResizeObserver(() => {
-    const w = host.clientWidth;
-    const h = host.clientHeight;
-    if (Math.abs(w - lastWidth) > 40) {
-      lastWidth = w;
-      fit(w / h);
-    }
-    camera.aspect = w / h;
-    camera.updateProjectionMatrix();
-    renderer.setSize(w, h);
-    labels.setSize(w, h);
-  });
-  resize.observe(host);
-
-  return {
-    setPlan,
-    update,
-    dispose: () => {
-      cancelAnimationFrame(frame);
-      resize.disconnect();
-      controls.dispose();
-      scene.traverse((obj) => {
-        if (obj instanceof THREE.Mesh || obj instanceof THREE.LineSegments || obj instanceof THREE.Line) obj.geometry.dispose();
-      });
-      renderer.dispose();
-      host.replaceChildren();
-    },
-  };
-}
-
-const speeds = [
-  { label: "1×", minutesPerSecond: 2 },
-  { label: "5×", minutesPerSecond: 10 },
-  { label: "20×", minutesPerSecond: 40 },
-] as const;
-
-const buttonBase = "h-[31px] px-3 font-mono text-[0.75rem] tracking-[-0.015rem] uppercase border border-line";
-
-function Lever({ label: text, value, min, max, step = 1, unit, onChange }: { label: string; value: number; min: number; max: number; step?: number; unit: string; onChange: (v: number) => void }) {
-  return (
-    <label className="grid gap-1.5">
-      <span className="flex items-baseline justify-between gap-2 font-mono text-[0.7rem] tracking-[-0.015rem] text-muted uppercase">
-        {text}
-        <span className="text-foreground">
-          {value}
-          {unit}
-        </span>
-      </span>
-      <input type="range" min={min} max={max} step={step} value={value} onChange={(e) => onChange(Number(e.target.value))} className="w-full accent-[#FF5C00]" />
-    </label>
-  );
-}
-
-function Stat({ value, label: text, accent = false }: { value: string; label: string; accent?: boolean }) {
-  return (
-    <div className="border border-line bg-surface px-3 py-3">
-      <p className={`text-xl tracking-[-0.03em] ${accent ? "text-accent" : "text-foreground"}`}>{value}</p>
-      <p className="mt-1 font-mono text-[0.65rem] tracking-[-0.015rem] text-muted uppercase">{text}</p>
-    </div>
-  );
+  return { setPlan, update, focus: stage.focus, dispose: stage.dispose };
 }
 
 const ganttRows: { id: StationId; slot?: number; name: string }[] = [
@@ -496,225 +408,89 @@ const ganttRows: { id: StationId; slot?: number; name: string }[] = [
   { id: "galv", name: "Galvanizing" },
 ];
 
-function Gantt({ plan, t, casterStop, onSeek }: { plan: Plan; t: number; casterStop: boolean; onSeek: (t: number) => void }) {
-  const x0 = 150;
-  const x1 = 985;
-  const rowH = 30;
-  const top = 26;
-  const height = top + ganttRows.length * rowH + 10;
-  const xOf = (m: number) => x0 + (Math.min(m, HORIZON) / HORIZON) * (x1 - x0);
-  const svgRef = useRef<SVGSVGElement>(null);
-
-  function seek(event: React.MouseEvent<SVGSVGElement>) {
-    const rect = svgRef.current!.getBoundingClientRect();
-    const x = ((event.clientX - rect.left) / rect.width) * 1000;
-    if (x >= x0 && x <= x1) onSeek(((x - x0) / (x1 - x0)) * HORIZON);
-  }
-
-  return (
-    <div className="overflow-x-auto border border-line bg-surface">
-      <svg ref={svgRef} viewBox={`0 0 1000 ${height}`} className="block h-auto w-full min-w-[48rem] cursor-crosshair" onClick={seek} role="img" aria-label="24-hour production plan by unit">
-        {Array.from({ length: 13 }, (_, i) => i * 120).map((m) => (
-          <g key={m}>
-            <path d={`M${xOf(m)},${top - 6} V${height - 8}`} stroke="#e7e4e2" />
-            <text x={xOf(m)} y={14} textAnchor="middle" className="fill-muted font-mono text-[9px]">
-              {clock(m)}
-            </text>
-          </g>
-        ))}
-        {casterStop ? (
-          <rect x={xOf(CASTER_STOP[0])} y={top + 3 * rowH + 4} width={xOf(CASTER_STOP[1]) - xOf(CASTER_STOP[0])} height={rowH - 8} fill="#fde2e2" stroke="#d11a1a" strokeDasharray="3 2" />
-        ) : null}
-        {ganttRows.map((row, r) => {
-          const y = top + r * rowH;
-          const ops =
-            row.id === "eaf" || row.id === "lf" || row.id === "caster"
-              ? plan.heats.flatMap((h) => h.ops.filter((op) => op.station === row.id && (row.slot === undefined || op.slot === row.slot)).map((op) => ({ op, route: plan.slabs[h.id * SLABS_PER_HEAT].route, key: `h${h.id}`, tag: `H${h.id + 1}` })))
-              : plan.slabs.flatMap((sl) => sl.ops.filter((op) => op.station === row.id).map((op) => ({ op, route: sl.route, key: `s${sl.id}`, tag: "" })));
-          return (
-            <g key={row.name}>
-              <rect x={10} y={y} width={980} height={rowH} fill={r % 2 ? "#f4f3f2" : "#ffffff"} />
-              <text x={20} y={y + rowH / 2 + 3} className="fill-foreground font-mono text-[9.5px] uppercase">
-                {row.name}
-              </text>
-              {ops
-                .filter(({ op }) => op.start < HORIZON)
-                .map(({ op, route, key, tag }) => {
-                  const w = Math.max(xOf(op.end) - xOf(op.start), 1.2);
-                  return (
-                    <g key={key}>
-                      <rect x={xOf(op.start)} y={y + 6} width={w} height={rowH - 12} fill={routeColor[route]} stroke="#ffffff" strokeWidth={0.5} />
-                      {tag && w > 22 ? (
-                        <text x={xOf(op.start) + w / 2} y={y + rowH / 2 + 3} textAnchor="middle" className="fill-white font-mono text-[8px]">
-                          {tag}
-                        </text>
-                      ) : null}
-                    </g>
-                  );
-                })}
-            </g>
-          );
-        })}
-        <path d={`M${xOf(t)},${top - 6} V${height - 4}`} stroke="#FF5C00" strokeWidth={1.6} />
-        <circle cx={xOf(t)} cy={top - 6} r={3} fill="#FF5C00" />
-      </svg>
-    </div>
-  );
+function steelGantt(plan: Plan, casterStop: boolean): GanttRow[] {
+  return ganttRows.map((row) => ({
+    name: row.name,
+    blocked: row.id === "caster" && casterStop ? CASTER_STOP : undefined,
+    bars:
+      row.id === "eaf" || row.id === "lf" || row.id === "caster"
+        ? plan.heats.flatMap((h) =>
+            h.ops
+              .filter((op) => op.station === row.id && (row.slot === undefined || op.slot === row.slot))
+              .map((op) => ({ key: `h${h.id}`, start: op.start, end: op.end, color: routeColor[plan.slabs[h.id * SLABS_PER_HEAT].route], tag: `H${h.id + 1}` })),
+          )
+        : plan.slabs.flatMap((sl) => sl.ops.filter((op) => op.station === row.id).map((op) => ({ key: `s${sl.id}`, start: op.start, end: op.end, color: routeColor[sl.route] }))),
+  }));
 }
 
 export function SteelTwin() {
-  const [mode, setMode] = useState<Mode>("live");
   const [scenario, setScenario] = useState<Scenario>(defaultScenario);
-  const [playing, setPlaying] = useState(true);
-  const [speed, setSpeed] = useState(1);
-  const [time, setTime] = useState(0);
   const plan = useMemo(() => buildPlan(scenario), [scenario]);
-
-  const hostRef = useRef<HTMLDivElement>(null);
-  const apiRef = useRef<SceneApi | null>(null);
-  const live = useRef({ t: 0, playing: true, speed: 1, mode: "live" as Mode, plan, stop: scenario.casterStop });
-
-  useEffect(() => {
-    live.current.playing = playing;
-    live.current.speed = speed;
-    live.current.mode = mode;
-    live.current.plan = plan;
-    live.current.stop = scenario.casterStop;
-  }, [playing, speed, mode, plan, scenario.casterStop]);
-
-  useEffect(() => {
-    const host = hostRef.current;
-    if (!host) return;
-    const api = createScene(host);
-    apiRef.current = api;
-    api.setPlan(live.current.plan);
-    let raf = 0;
-    let last = performance.now();
-    let lastUi = 0;
-    const tick = (now: number) => {
-      const dt = Math.min((now - last) / 1000, 0.1);
-      last = now;
-      const state = live.current;
-      if (state.playing) state.t = (state.t + dt * speeds[state.speed].minutesPerSecond) % HORIZON;
-      api.update(state.t, state.mode, state.plan, state.stop);
-      if (now - lastUi > 120) {
-        lastUi = now;
-        setTime(state.t);
-      }
-      raf = requestAnimationFrame(tick);
-    };
-    raf = requestAnimationFrame(tick);
-    return () => {
-      cancelAnimationFrame(raf);
-      api.dispose();
-      apiRef.current = null;
-    };
-  }, []);
-
-  useEffect(() => {
-    apiRef.current?.setPlan(plan);
-  }, [plan]);
-
-  function seek(t: number) {
-    live.current.t = t;
-    setTime(t);
-  }
-
+  const extra = useMemo(() => ({ casterStop: scenario.casterStop }), [scenario.casterStop]);
+  const rows = useMemo(() => steelGantt(plan, scenario.casterStop), [plan, scenario.casterStop]);
   const set = <K extends keyof Scenario>(key: K, value: Scenario[K]) => setScenario((prev) => ({ ...prev, [key]: value }));
-
-  const heatsTapped = plan.heats.filter((h) => h.ops[0].end <= time).length;
-  const heatsCast = plan.heats.filter((h) => h.ops[2].end <= time).length;
-  const coilsRolled = plan.slabs.filter((sl) => sl.ops.find((op) => op.station === "hsm")!.end <= time).length;
-  const shipped = plan.slabs.filter((sl) => sl.ops[sl.ops.length - 1].start <= time).length;
   const bottleneck = stations.find((st) => st.id === plan.kpis.bottleneck)!;
 
   return (
-    <div className="grid grid-cols-[minmax(0,1fr)] gap-4">
-      <div className="flex flex-wrap items-center gap-2">
-        <div className="flex border border-line" role="group" aria-label="Twin mode">
-          {(["live", "planning"] as Mode[]).map((m) => (
-            <button
-              key={m}
-              type="button"
-              aria-pressed={mode === m}
-              onClick={() => setMode(m)}
-              className={`h-[31px] px-3.5 font-mono text-[0.75rem] tracking-[-0.015rem] uppercase ${m === "planning" ? "border-l border-line" : ""} ${mode === m ? "bg-foreground text-background" : "bg-surface text-muted"}`}
-            >
-              {m === "live" ? "Live operations" : "Planning"}
-            </button>
+    <TwinFrame
+      create={createSteelScene}
+      plan={plan}
+      extra={extra}
+      steps={steelSteps}
+      legend={
+        <>
+          <Swatch color="#FF5C00">ladle heat · hot slab · unit running</Swatch>
+          <Swatch color="#8a7f78" round={false}>
+            scrap basket
+          </Swatch>
+          {(Object.keys(routeColor) as Route[]).map((r) => (
+            <Swatch key={r} color={routeColor[r]}>
+              {routeLabel[r]} coil
+            </Swatch>
           ))}
-        </div>
-        <button type="button" onClick={() => setPlaying((p) => !p)} className={`${buttonBase} bg-surface text-foreground hover:border-foreground`}>
-          {playing ? "❚❚ Pause" : "▶ Play"}
-        </button>
-        <div className="flex" role="group" aria-label="Speed">
-          {speeds.map((s, i) => (
-            <button key={s.label} type="button" onClick={() => setSpeed(i)} className={`${buttonBase} ${i ? "-ml-px" : ""} ${speed === i ? "bg-foreground text-background" : "bg-surface text-muted"}`}>
-              {s.label}
-            </button>
-          ))}
-        </div>
-        <span className="font-mono text-[0.85rem] tracking-[-0.015rem] text-foreground">{clock(time)}</span>
-        <input type="range" min={0} max={HORIZON} step={1} value={time} onChange={(e) => seek(Number(e.target.value))} aria-label="Shift time" className="min-w-[10rem] flex-1 accent-[#FF5C00]" />
-        <span className="font-mono text-[0.7rem] text-muted uppercase">24 h plan from 06:00</span>
-      </div>
-
-      <div ref={hostRef} className="relative h-[34rem] w-full overflow-hidden border border-line bg-[#f9f9f9]" />
-
-      <div className="flex flex-wrap items-center gap-x-5 gap-y-2 font-mono text-[0.7rem] tracking-[-0.015rem] text-faint uppercase">
-        <span className="flex items-center gap-1.5">
-          <span className="size-2.5 rounded-full bg-accent" /> ladle heat · hot slab · unit running
-        </span>
-        <span className="flex items-center gap-1.5">
-          <span className="size-2.5 bg-[#8a7f78]" /> scrap basket
-        </span>
-        {(Object.keys(routeColor) as Route[]).map((r) => (
-          <span key={r} className="flex items-center gap-1.5">
-            <span className="size-2.5 rounded-full" style={{ background: routeColor[r] }} /> {routeLabel[r]} coil
-          </span>
-        ))}
-        <span className="ml-auto text-muted normal-case">Drag to orbit · scroll to zoom</span>
-      </div>
-
-      {mode === "live" ? (
-        <div className="grid grid-cols-2 gap-3 md:grid-cols-5">
-          <Stat value={`${heatsTapped}`} label="heats tapped" />
-          <Stat value={`${(heatsCast * HEAT_TONNES).toLocaleString()} t`} label="steel cast" />
-          <Stat value={`${coilsRolled}`} label="coils rolled" />
-          <Stat value={`${shipped}`} label="coils to yard" />
-          <Stat value={`${Math.round(plan.kpis.avgWait)} min`} label="avg queue wait / step" />
-        </div>
-      ) : (
-        <div className="grid gap-4 lg:grid-cols-[20rem_minmax(0,1fr)]">
-          <div className="grid content-start gap-4 border border-line bg-surface p-4">
-            <p className="font-mono text-[0.75rem] tracking-[-0.015rem] text-accent uppercase">Scenario levers</p>
-            <Lever label="EAF tap-to-tap" value={scenario.tapToTap} min={38} max={70} unit=" min" onChange={(v) => set("tapToTap", v)} />
-            <Lever label="Cast time per heat" value={scenario.castMinutes} min={40} max={75} unit=" min" onChange={(v) => set("castMinutes", v)} />
-            <Lever label="Heats in plan" value={scenario.heats} min={12} max={36} unit="" onChange={(v) => set("heats", v)} />
-            <Lever label="Cold-route share" value={scenario.coldShare} min={0} max={100} step={5} unit="%" onChange={(v) => set("coldShare", v)} />
-            <Lever label="Galvanized share of cold" value={scenario.galvShare} min={0} max={100} step={5} unit="%" onChange={(v) => set("galvShare", v)} />
-            <label className="flex items-center gap-2 font-mono text-[0.7rem] tracking-[-0.015rem] text-foreground uppercase">
-              <input type="checkbox" checked={scenario.casterStop} onChange={(e) => set("casterStop", e.target.checked)} className="accent-[#FF5C00]" />
-              Caster maintenance 12:00–14:00
-            </label>
-            <button type="button" onClick={() => setScenario(defaultScenario)} className={`${buttonBase} bg-surface text-muted hover:border-foreground hover:text-foreground`}>
-              Reset scenario
-            </button>
+        </>
+      }
+    >
+      {({ mode, time, seek }) =>
+        mode === "live" ? (
+          <div className="grid grid-cols-2 gap-3 md:grid-cols-5">
+            <Stat value={`${plan.heats.filter((h) => h.ops[0].end <= time).length}`} label="heats tapped" />
+            <Stat value={`${(plan.heats.filter((h) => h.ops[2].end <= time).length * HEAT_TONNES).toLocaleString()} t`} label="steel cast" />
+            <Stat value={`${plan.slabs.filter((sl) => sl.ops.find((op) => op.station === "hsm")!.end <= time).length}`} label="coils rolled" />
+            <Stat value={`${plan.slabs.filter((sl) => sl.ops[sl.ops.length - 1].start <= time).length}`} label="coils to yard" />
+            <Stat value={`${Math.round(plan.kpis.avgWait)} min`} label="avg queue wait / step" />
           </div>
-          <div className="grid content-start gap-4">
-            <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-              <Stat value={`${plan.kpis.castTonnes.toLocaleString()} t`} label="cast in 24 h" />
-              <Stat value={`${plan.kpis.shipped}`} label={`coils shipped · ${Math.round(plan.kpis.shipped * SLAB_TONNES).toLocaleString()} t`} />
-              <Stat value={`${plan.kpis.hot} / ${plan.kpis.cold} / ${plan.kpis.galv}`} label="hot / cold / galv coils" />
-              <Stat value={bottleneck.name} label={`bottleneck · ${Math.round(utilizationOf(plan, bottleneck.id) * 100)}% loaded`} accent />
+        ) : (
+          <div className="grid gap-4 lg:grid-cols-[20rem_minmax(0,1fr)]">
+            <div className="grid content-start gap-4 border border-line bg-surface p-4">
+              <p className="font-mono text-[0.75rem] tracking-[-0.015rem] text-accent uppercase">Scenario levers</p>
+              <Lever label="EAF tap-to-tap" value={scenario.tapToTap} min={38} max={70} unit=" min" onChange={(v) => set("tapToTap", v)} />
+              <Lever label="Cast time per heat" value={scenario.castMinutes} min={40} max={75} unit=" min" onChange={(v) => set("castMinutes", v)} />
+              <Lever label="Heats in plan" value={scenario.heats} min={12} max={36} unit="" onChange={(v) => set("heats", v)} />
+              <Lever label="Cold-route share" value={scenario.coldShare} min={0} max={100} step={5} unit="%" onChange={(v) => set("coldShare", v)} />
+              <Lever label="Galvanized share of cold" value={scenario.galvShare} min={0} max={100} step={5} unit="%" onChange={(v) => set("galvShare", v)} />
+              <Toggle checked={scenario.casterStop} onChange={(v) => set("casterStop", v)}>
+                Caster maintenance 12:00–14:00
+              </Toggle>
+              <button type="button" onClick={() => setScenario(defaultScenario)} className={`${buttonBase} bg-surface text-muted hover:border-foreground hover:text-foreground`}>
+                Reset scenario
+              </button>
             </div>
-            <Gantt plan={plan} t={time} casterStop={scenario.casterStop} onSeek={seek} />
-            <p className="text-sm leading-relaxed text-faint">
-              Each bar is a heat (EAF, ladle furnaces, caster) or a slab and coil (mills and lines), colored by product route. Move a lever to replan the day: the 3D twin, unit loading columns, and this chart update together. Click the chart to jump the twin to that moment.
-            </p>
+            <div className="grid content-start gap-4">
+              <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+                <Stat value={`${plan.kpis.castTonnes.toLocaleString()} t`} label="cast in 24 h" />
+                <Stat value={`${plan.kpis.shipped}`} label={`coils shipped · ${Math.round(plan.kpis.shipped * SLAB_TONNES).toLocaleString()} t`} />
+                <Stat value={`${plan.kpis.hot} / ${plan.kpis.cold} / ${plan.kpis.galv}`} label="hot / cold / galv coils" />
+                <Stat value={bottleneck.name} label={`bottleneck · ${Math.round(utilizationOf(plan, bottleneck.id) * 100)}% loaded`} accent />
+              </div>
+              <Gantt rows={rows} t={time} onSeek={seek} label="24-hour production plan by unit" />
+              <p className="text-sm leading-relaxed text-faint">
+                Each bar is a heat (EAF, ladle furnaces, caster) or a slab and coil (mills and lines), colored by product route. Move a lever to replan the day: the 3D twin, unit loading columns, and this chart update together. Click the chart to jump the twin to that moment.
+              </p>
+            </div>
           </div>
-        </div>
-      )}
-    </div>
+        )
+      }
+    </TwinFrame>
   );
 }

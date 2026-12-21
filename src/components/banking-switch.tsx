@@ -11,6 +11,7 @@ import {
   PaymentSwimlaneDiagram,
   paymentSteps,
 } from "@/components/banking-diagrams";
+import { BankingSlides } from "@/components/banking-slides";
 
 const views = [
   { id: "overview", label: "Overview" },
@@ -19,6 +20,7 @@ const views = [
   { id: "flow", label: "Data flow" },
   { id: "payments", label: "Payments" },
   { id: "operators", label: "Operators" },
+  { id: "slides", label: "Slides" },
 ] as const;
 
 const whyNotOne = [
@@ -699,6 +701,7 @@ export function BankingSwitch() {
         flow: <Flow />,
         payments: <Payments />,
         operators: <Operators />,
+        slides: <BankingSlides />,
       }}
     />
   );

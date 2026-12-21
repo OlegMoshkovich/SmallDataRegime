@@ -11,6 +11,7 @@ import {
   ValueChainDiagram,
   swimlaneSteps,
 } from "@/components/industry-diagrams";
+import { ManufacturingSlides } from "@/components/manufacturing-slides";
 
 const views = [
   { id: "overview", label: "Overview" },
@@ -19,6 +20,7 @@ const views = [
   { id: "flow", label: "Data flow" },
   { id: "smelter", label: "Smelter" },
   { id: "operators", label: "Operators" },
+  { id: "slides", label: "Slides" },
 ] as const;
 
 const whyNotOne = [
@@ -697,6 +699,7 @@ export function IndustrySwitch() {
         flow: <Flow />,
         smelter: <Smelter />,
         operators: <Operators />,
+        slides: <ManufacturingSlides />,
       }}
     />
   );

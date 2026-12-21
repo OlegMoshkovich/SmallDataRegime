@@ -689,8 +689,8 @@ function Operators() {
 export function IndustrySwitch() {
   return (
     <DomainShell
-      title="Manufacturing · integrated aluminium"
-      label="Manufacturing view"
+      title="Aluminum · integrated producer"
+      label="Aluminum view"
       views={views}
       panels={{
         overview: <Overview />,

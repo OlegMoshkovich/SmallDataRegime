@@ -128,12 +128,16 @@ function createScene(host: HTMLDivElement): SceneApi {
 
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(BG);
-  scene.fog = new THREE.Fog(BG, 120, 220);
 
   const camera = new THREE.PerspectiveCamera(38, width / height, 0.5, 500);
   const target = new THREE.Vector3(4, 0, 0);
   const view = new THREE.Vector3(-10, 58, 72);
-  const fit = (aspect: number) => camera.position.copy(target).addScaledVector(view, Math.max(1, 2 / aspect));
+  const plantWidth = 118;
+  const fit = (aspect: number) => {
+    const halfFov = Math.atan(Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * aspect);
+    const needed = plantWidth / 2 / Math.tan(halfFov);
+    camera.position.copy(target).addScaledVector(view.clone().normalize(), Math.max(view.length(), needed));
+  };
   fit(width / height);
   const controls = new OrbitControls(camera, renderer.domElement);
   controls.target.copy(target);

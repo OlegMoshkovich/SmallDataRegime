@@ -245,6 +245,8 @@ const speeds = [
   { label: "20×", minutesPerSecond: 40 },
 ] as const;
 
+const aluminumSpeeds = [{ label: "0.5×", minutesPerSecond: 1 }, ...speeds] as const;
+
 export function Lever({ label: text, value, min, max, step = 1, unit, onChange }: { label: string; value: number; min: number; max: number; step?: number; unit: string; onChange: (v: number) => void }) {
   return (
     <label className="grid gap-1.5">
@@ -474,6 +476,7 @@ export function TwinFrame<P, X>({
   steps,
   legend,
   children,
+  speedSet = "default",
 }: {
   create: (host: HTMLDivElement) => TwinScene<P, X>;
   plan: P;
@@ -481,20 +484,23 @@ export function TwinFrame<P, X>({
   steps: ProcessStep[];
   legend: ReactNode;
   children: (state: { mode: Mode; time: number; seek: (t: number) => void }) => ReactNode;
+  speedSet?: "default" | "aluminum";
 }) {
+  const frameSpeeds = speedSet === "aluminum" ? aluminumSpeeds : speeds;
+  const defaultSpeed = 1;
   const [mode, setMode] = useState<Mode>("live");
   const [playing, setPlaying] = useState(true);
-  const [speed, setSpeed] = useState(1);
+  const [speed, setSpeed] = useState(defaultSpeed);
   const [time, setTime] = useState(0);
   const [active, setActive] = useState<string | null>(null);
 
   const hostRef = useRef<HTMLDivElement>(null);
   const apiRef = useRef<TwinScene<P, X> | null>(null);
-  const live = useRef({ t: 0, playing: true, speed: 1, mode: "live" as Mode, plan, extra });
+  const live = useRef({ t: 0, playing: true, speed: defaultSpeed, mode: "live" as Mode, plan, extra, speeds: frameSpeeds });
 
   useEffect(() => {
-    Object.assign(live.current, { playing, speed, mode, plan, extra });
-  }, [playing, speed, mode, plan, extra]);
+    Object.assign(live.current, { playing, speed, mode, plan, extra, speeds: frameSpeeds });
+  }, [playing, speed, mode, plan, extra, frameSpeeds]);
 
   useEffect(() => {
     const host = hostRef.current;
@@ -509,7 +515,7 @@ export function TwinFrame<P, X>({
       const dt = Math.min((now - last) / 1000, 0.1);
       last = now;
       const state = live.current;
-      if (state.playing) state.t = (state.t + dt * speeds[state.speed].minutesPerSecond) % HORIZON;
+      if (state.playing) state.t = (state.t + dt * state.speeds[state.speed].minutesPerSecond) % HORIZON;
       api.update(state.t, state.mode, state.plan, state.extra);
       if (now - lastUi > 120) {
         lastUi = now;
@@ -567,7 +573,7 @@ export function TwinFrame<P, X>({
           {playing ? "❚❚ Pause" : "▶ Play"}
         </button>
         <div className="flex" role="group" aria-label="Speed">
-          {speeds.map((s, i) => (
+          {frameSpeeds.map((s, i) => (
             <button key={s.label} type="button" onClick={() => setSpeed(i)} className={`${buttonBase} ${i ? "-ml-px" : ""} ${speed === i ? "bg-foreground text-background" : "bg-surface text-muted"}`}>
               {s.label}
             </button>

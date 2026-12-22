@@ -15,6 +15,8 @@ import {
   type ChainScenario,
 } from "@/lib/aluminum-chain-sim";
 import { Lever, Stat, Swatch, Toggle, buttonBase } from "@/components/twin-kit";
+import { Plant3D } from "@/components/plant-3d";
+import { buildChain3D } from "@/components/aluminum-chain-3d";
 
 type NodeId = "erp" | "logistics" | "mine" | "refinery" | "port" | "smelter" | "power" | "carbon" | "casthouse" | "mill" | "extrusion";
 
@@ -354,6 +356,8 @@ export function AluminumChainTwin({ onOpenTwin }: { onOpenTwin?: (anchor: string
         <input type="range" min={0} max={HORIZON_DAYS - 0.01} step={0.05} value={t} onChange={(e) => setT(Number(e.target.value))} aria-label="Day" className="min-w-[10rem] flex-1 accent-[#FF5C00]" />
         <span className="font-mono text-[0.7rem] text-muted uppercase">60-day plan · 5 sites</span>
       </div>
+
+      <Plant3D build={buildChain3D} state={{ plan, t }} selected={selected} onPick={(id) => setSelected((prev) => (prev === id ? null : (id as NodeId)))} target={[88, -2]} plantWidth={198} ground={[224, 80]} />
 
       <div className="overflow-x-auto border border-line bg-[#f9f9f9]">
         <svg viewBox="0 0 1200 430" className="block h-auto w-full min-w-[64rem]" role="img" aria-label="Aluminum value chain twin: mine, refinery, port, shipping, smelter, casthouse, rolling mill, and extrusion">

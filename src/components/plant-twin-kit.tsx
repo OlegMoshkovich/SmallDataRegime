@@ -40,15 +40,15 @@ export const clock = (m: number) => {
 
 export const ton = (v: number) => `${Math.round(v).toLocaleString()} t`;
 
-export function useDayClock(start = 6 * 60) {
+export function useDayClock(start = 6 * 60, scale = 1) {
   const [t, setT] = useState(start);
   const [playing, setPlaying] = useState(true);
   const [speed, setSpeed] = useState(0);
-  const live = useRef({ playing, speed });
+  const live = useRef({ playing, speed, scale });
 
   useEffect(() => {
-    live.current = { playing, speed };
-  }, [playing, speed]);
+    live.current = { playing, speed, scale };
+  }, [playing, speed, scale]);
 
   useEffect(() => {
     let raf = 0;
@@ -56,7 +56,7 @@ export function useDayClock(start = 6 * 60) {
     const tick = (now: number) => {
       const dt = Math.max(0, Math.min((now - last) / 1000, 0.1));
       last = now;
-      if (live.current.playing) setT((prev) => (prev + dt * daySpeeds[live.current.speed].minPerSecond) % DAY_MIN);
+      if (live.current.playing) setT((prev) => (prev + dt * daySpeeds[live.current.speed].minPerSecond * live.current.scale) % DAY_MIN);
       raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);

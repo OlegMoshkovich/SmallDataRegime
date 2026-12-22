@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { C, setColor, type Built, type Kit } from "@/components/plant-3d";
-import { DAY_MIN, DISPATCH_EVERY_MIN, PRESSES, RACK_BUFFER_CAP, type ExtrusionPlan } from "@/lib/aluminum-extrusion-sim";
+import { CYCLE_MIN, DAY_MIN, DISPATCH_EVERY_MIN, PRESSES, RACK_BUFFER_CAP, type ExtrusionPlan } from "@/lib/aluminum-extrusion-sim";
 
 export type ExtrusionState = { plan: ExtrusionPlan; t: number };
 
@@ -167,7 +167,7 @@ export function buildExtrusion3D(kit: Kit): Built<ExtrusionState> {
 
       for (let k = 0; k < PRESSES; k += 1) {
         const state = plan.press[k][m];
-        const p = plan.pressProgress[k][m];
+        const p = state === "extruding" ? Math.min(1, plan.pressProgress[k][m] + (t - m) / CYCLE_MIN) : plan.pressProgress[k][m];
         const { ram, die, container } = pressUnits[k];
         ram.position.x = state === "extruding" ? -2.5 + p * 2.6 : -2.5;
         setColor(die, state === "down" ? C.red : state === "dieChange" ? C.amber : C.steel);

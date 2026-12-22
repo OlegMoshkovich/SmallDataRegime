@@ -520,6 +520,7 @@ export function AluminumTwin() {
       plan={plan}
       extra={extra}
       steps={alSteps}
+      speedSet="aluminum"
       legend={
         <>
           <Swatch color="#FF5C00">molten bath · unit running</Swatch>

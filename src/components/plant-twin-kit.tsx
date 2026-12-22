@@ -27,6 +27,7 @@ export type UnitDetail = {
 export type Cadence = [when: string, who: string, what: string][];
 
 export const daySpeeds = [
+  { label: "0.5×", minPerSecond: 15 },
   { label: "1×", minPerSecond: 30 },
   { label: "3×", minPerSecond: 90 },
   { label: "10×", minPerSecond: 300 },
@@ -48,7 +49,7 @@ const nowMinutes = () => {
 export function useDayClock(start = 6 * 60, scale = 1, { live: startLive = false, canLive = startLive }: { live?: boolean; canLive?: boolean } = {}) {
   const [t, setRawT] = useState(start);
   const [playing, setRawPlaying] = useState(true);
-  const [speed, setRawSpeed] = useState(0);
+  const [speed, setRawSpeed] = useState(1);
   const [liveMode, setLiveMode] = useState(startLive);
   const live = useRef({ playing, speed, scale, liveMode });
 

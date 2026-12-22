@@ -294,6 +294,7 @@ function rateFor(id: NodeId, d: ChainDay): string {
 }
 
 const speeds = [
+  { label: "0.5×", daysPerSecond: 0.25 },
   { label: "1×", daysPerSecond: 0.5 },
   { label: "3×", daysPerSecond: 1.5 },
   { label: "10×", daysPerSecond: 5 },

@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 
 export type Activity = "plan" | "ops" | "maint";
 type Filter = Activity | "all";
+type Selection = { kind: "system" | "iface"; id: string };
 
 export type System = {
   id: string;
@@ -91,7 +92,41 @@ export function SystemMap({
 }) {
   const { COL, byId, boxX, boxW, toLabel, geometry } = layout(stages, systems);
   const [filter, setFilter] = useState<Filter>("all");
-  const [selected, setSelected] = useState<{ kind: "system" | "iface"; id: string } | null>(null);
+  const [selected, setSelected] = useState<Selection | null>(null);
+  const [history, setHistory] = useState<(Selection | null)[]>([]);
+
+  function select(next: Selection | null) {
+    if (selected?.kind === next?.kind && selected?.id === next?.id) return;
+    setHistory((prev) => [...prev, selected]);
+    setSelected(next);
+  }
+
+  function goBack() {
+    if (!history.length) {
+      setSelected(null);
+      return;
+    }
+    const previous = history[history.length - 1];
+    setHistory((prev) => prev.slice(0, -1));
+    setSelected(previous);
+  }
+
+  function clearSelection() {
+    setSelected(null);
+    setHistory([]);
+  }
+
+  const previous = history.length ? history[history.length - 1] : undefined;
+  const backLabel =
+    previous === undefined
+      ? null
+      : previous === null
+        ? filter === "all"
+          ? "Whole map"
+          : activityLabel[filter]
+        : previous.kind === "system"
+          ? byId[previous.id].name.split(" · ")[0]
+          : `Interface ${previous.id}`;
 
   const inFilter = (acts: Activity[]) => filter === "all" || acts.includes(filter);
   const focusSystem = selected?.kind === "system" ? selected.id : null;
@@ -128,7 +163,7 @@ export function SystemMap({
               aria-pressed={filter === f}
               onClick={() => {
                 setFilter(f);
-                setSelected(null);
+                clearSelection();
               }}
               className={`flex h-[31px] items-center gap-1.5 px-3.5 font-mono text-[0.75rem] tracking-[-0.015rem] uppercase ${i ? "border-l border-line" : ""} ${filter === f ? "bg-foreground text-background" : "bg-surface text-muted"}`}
             >
@@ -138,9 +173,14 @@ export function SystemMap({
           ))}
         </div>
         {selected ? (
-          <button type="button" onClick={() => setSelected(null)} className="h-[31px] border border-line bg-surface px-3 font-mono text-[0.75rem] tracking-[-0.015rem] text-muted uppercase hover:border-foreground hover:text-foreground">
-            Clear selection
-          </button>
+          <>
+            <button type="button" onClick={goBack} className="h-[31px] border border-line bg-surface px-3 font-mono text-[0.75rem] tracking-[-0.015rem] text-foreground uppercase hover:border-foreground">
+              ← Back{backLabel ? ` · ${backLabel}` : ""}
+            </button>
+            <button type="button" onClick={clearSelection} className="h-[31px] border border-line bg-surface px-3 font-mono text-[0.75rem] tracking-[-0.015rem] text-muted uppercase hover:border-foreground hover:text-foreground">
+              Clear selection
+            </button>
+          </>
         ) : null}
         <span className="ml-auto font-mono text-[0.7rem] text-muted">Click a system or a numbered interface</span>
       </div>
@@ -204,7 +244,7 @@ export function SystemMap({
             const linked = !picked && (related?.systems.has(s.id) ?? false);
             const w = boxW(s);
             return (
-              <g key={s.id} opacity={on ? 1 : 0.22} className="cursor-pointer" onClick={() => setSelected(picked ? null : { kind: "system", id: s.id })}>
+              <g key={s.id} opacity={on ? 1 : 0.22} className="cursor-pointer" onClick={() => (picked ? goBack() : select({ kind: "system", id: s.id }))}>
                 <rect
                   x={boxX(s)}
                   y={rowY(s.row)}
@@ -241,7 +281,7 @@ export function SystemMap({
             const g = geometry(f);
             const hot = related?.ifaces.has(f.n) ?? false;
             return (
-              <g key={f.n} opacity={ifaceOn(f) ? 1 : 0.12} className="cursor-pointer" onClick={() => setSelected(focusIface === f.n ? null : { kind: "iface", id: String(f.n) })}>
+              <g key={f.n} opacity={ifaceOn(f) ? 1 : 0.12} className="cursor-pointer" onClick={() => (focusIface === f.n ? goBack() : select({ kind: "iface", id: String(f.n) }))}>
                 <circle cx={g.bx} cy={g.by} r={8} fill={hot ? "#FF5C00" : "#101010"} stroke="#ffffff" strokeWidth={1.5} />
                 <text x={g.bx} y={g.by + 3} textAnchor="middle" className="fill-white font-mono text-[8.5px]">
                   {f.n}
@@ -268,6 +308,15 @@ export function SystemMap({
 
       <div className="grid gap-4 lg:grid-cols-[22rem_minmax(0,1fr)]">
         <div className="border border-line bg-surface p-4">
+          {selected ? (
+            <button
+              type="button"
+              onClick={goBack}
+              className="mb-3 inline-flex items-center gap-1.5 font-mono text-[0.7rem] tracking-[-0.015rem] text-muted uppercase hover:text-foreground"
+            >
+              ← Back to {backLabel ?? "previous view"}
+            </button>
+          ) : null}
           {detail ? (
             <>
               <p className="font-mono text-[0.7rem] tracking-[-0.015rem] text-muted uppercase">
@@ -348,7 +397,7 @@ export function SystemMap({
               {tableRows.map((f) => (
                 <tr
                   key={f.n}
-                  onClick={() => setSelected({ kind: "iface", id: String(f.n) })}
+                  onClick={() => (focusIface === f.n ? goBack() : select({ kind: "iface", id: String(f.n) }))}
                   className={`cursor-pointer border-b border-line last:border-0 hover:bg-[#faf9f8] ${focusIface === f.n ? "bg-[#fff1e8]" : ""}`}
                 >
                   <td className="px-3 py-2 align-top">

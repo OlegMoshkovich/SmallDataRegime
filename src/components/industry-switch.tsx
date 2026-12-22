@@ -12,6 +12,10 @@ import {
   swimlaneSteps,
 } from "@/components/industry-diagrams";
 import { AluminumSystemMap } from "@/components/aluminum-system-map";
+import { AluminumCasthouseTwin } from "@/components/aluminum-casthouse-twin";
+import { AluminumChainTwin } from "@/components/aluminum-chain-twin";
+import { AluminumMillTwin } from "@/components/aluminum-mill-twin";
+import { AluminumSmelterTwin } from "@/components/aluminum-smelter-twin";
 import { AluminumTwin } from "@/components/aluminum-twin";
 import { ManufacturingSlides } from "@/components/manufacturing-slides";
 
@@ -551,6 +555,48 @@ function Smelter() {
 function Twin() {
   return (
     <div className="grid gap-6">
+      <Section kicker="Digital twin · whole value chain, mine to customer">
+        <Lede>
+          A 60-day model of an integrated aluminum group across five sites: a bauxite mine, an alumina refinery, an export port with two vessels, a smelter with its power and carbon supply, a casthouse, and a rolling mill, plus extruders as customers. Each site runs its own MES; the
+          group ERP and a logistics desk coordinate them through stockpiles and shipping. Click a facility to see how it is structured and who it coordinates with, and switch on disruptions to watch them ripple down the chain.
+        </Lede>
+        <div className="mt-8">
+          <AluminumChainTwin />
+        </div>
+      </Section>
+      <div id="smelter-twin" className="scroll-mt-24">
+        <Section kicker="Digital twin · smelter potlines, one day">
+          <Lede>
+            A 24-hour model of the smelter node in the chain above: 300 pots in one electrical series, fed with alumina through the dry scrubber, carbon anodes from the carbon plant, and DC current from the rectifiers. The potroom MES schedules an anode change about every fifteen minutes and a
+            tapping every few minutes, and the crucibles go to the casthouse below. Click a unit to see what it does and who it coordinates with, and try a power interruption to see why every other plan protects this line.
+          </Lede>
+          <div className="mt-8">
+            <AluminumSmelterTwin />
+          </div>
+        </Section>
+      </div>
+      <div id="casthouse-twin" className="scroll-mt-24">
+        <Section kicker="Digital twin · casthouse, one cast day">
+          <Lede>
+            A 24-hour model of the casthouse node in the chain above. The potroom sends an 8 t crucible every twelve minutes; two holding furnaces per line take turns filling, alloying, waiting for lab release, and feeding the slab or billet caster. Slab goes by train to the rolling mill, and
+            billet is homogenized, sawn, and trucked to extruders. Click a unit to see what it does and who it coordinates with, and try the disruptions and the billet share to find where the casthouse runs out of room.
+          </Lede>
+          <div className="mt-8">
+            <AluminumCasthouseTwin />
+          </div>
+        </Section>
+      </div>
+      <div id="mill-twin" className="scroll-mt-24">
+        <Section kicker="Digital twin · rolling mill, one day">
+          <Lede>
+            A 24-hour model of the rolling mill node in the chain above. Slab trains from the casthouse fill the slab yard; slabs are scalped, soaked for hours in the preheat furnaces, and hot rolled in campaigns between work roll changes. Hot coils cool for a day or two before the cold mill,
+            finishing, and trucks to can, auto, and building customers. Click a unit to see what it does and who it coordinates with, and try the disruptions and levers to see which buffer absorbs what.
+          </Lede>
+          <div className="mt-8">
+            <AluminumMillTwin />
+          </div>
+        </Section>
+      </div>
       <Section kicker="Digital twin · smelter to coil and billet">
         <Lede>
           An abstracted 24-hour model of one integrated aluminum site. Pots turn alumina and DC power into liquid metal, crews tap it into crucibles, the casthouse alloys and DC-casts it, and ingots leave as extrusion billets or as rolled coils. Live operations replays the day; Planning lets you change the levers and see the new schedule, unit loading, and bottleneck. Use the step guide to walk through what happens at each unit.

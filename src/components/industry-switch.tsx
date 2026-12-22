@@ -562,7 +562,10 @@ function TwinAccordion({ id, kicker, summary, open, onToggle, children }: { id?:
         className="flex w-full cursor-pointer items-center justify-between gap-4 px-5 py-4 text-left transition-colors hover:bg-background/60 sm:px-7 sm:py-5"
       >
         <div className="min-w-0">
-          <p className="font-mono text-[0.68rem] tracking-[0.14em] text-accent uppercase">{kicker}</p>
+          <p className="flex items-center gap-2 font-mono text-[0.75rem] tracking-[-0.015rem] text-accent uppercase">
+            <span className="size-1.5 shrink-0 bg-accent" aria-hidden />
+            {kicker}
+          </p>
           <p className="mt-1 text-sm text-muted">{summary}</p>
         </div>
         <span className="shrink-0 font-mono text-[0.72rem] text-muted uppercase">{open ? "− Hide" : "+ Open"}</span>

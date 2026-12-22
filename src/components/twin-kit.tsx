@@ -63,6 +63,7 @@ export type Focus = { at: [number, number]; radius: number } | null;
 
 export type Stage = {
   scene: THREE.Scene;
+  camera: THREE.PerspectiveCamera;
   add: <T extends THREE.Object3D>(obj: T, x: number, y: number, z: number) => T;
   path: (points: [number, number][]) => void;
   focus: (focus: Focus) => void;
@@ -199,6 +200,7 @@ export function createStage(host: HTMLDivElement, { target: [tx, tz], plantWidth
 
   return {
     scene,
+    camera,
     add,
     path,
     focus,

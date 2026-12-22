@@ -597,7 +597,7 @@ function Twin() {
     <div className="grid gap-4">
       <TwinAccordion
         id="chain-twin"
-        kicker="Digital twin · whole value chain, mine to customer"
+        kicker="Whole value chain, mine to customer"
         summary="60-day model across five sites — mine, refinery, port, smelter, casthouse, and rolling mill."
         open={open.has("chain-twin")}
         onToggle={() => toggle("chain-twin")}
@@ -612,7 +612,7 @@ function Twin() {
       </TwinAccordion>
       <TwinAccordion
         id="smelter-twin"
-        kicker="Digital twin · smelter potlines, one day"
+        kicker="Smelter potlines, one day"
         summary="24-hour model of 300 pots in series, alumina scrubber, carbon anodes, rectifiers, and tapping — 3D plant + schematic."
         open={open.has("smelter-twin")}
         onToggle={() => toggle("smelter-twin")}
@@ -627,7 +627,7 @@ function Twin() {
       </TwinAccordion>
       <TwinAccordion
         id="casthouse-twin"
-        kicker="Digital twin · casthouse, one cast day"
+        kicker="Casthouse, one cast day"
         summary="24-hour model of crucibles, holding furnaces, melt treatment, and DC slab & billet casters — 3D plant + schematic."
         open={open.has("casthouse-twin")}
         onToggle={() => toggle("casthouse-twin")}
@@ -642,7 +642,7 @@ function Twin() {
       </TwinAccordion>
       <TwinAccordion
         id="mill-twin"
-        kicker="Digital twin · rolling mill, one day"
+        kicker="Rolling mill, one day"
         summary="24-hour model of slab trains, slab yard, scalper, preheat furnaces, hot & cold mills, and dispatch — 3D plant + schematic."
         open={open.has("mill-twin")}
         onToggle={() => toggle("mill-twin")}
@@ -657,7 +657,7 @@ function Twin() {
       </TwinAccordion>
       <TwinAccordion
         id="site-twin"
-        kicker="Digital twin · smelter to coil and billet"
+        kicker="Smelter to coil and billet"
         summary="24-hour 3D site model with Live operations, Planning mode, and a 13-step guided tour."
         open={open.has("site-twin")}
         onToggle={() => toggle("site-twin")}

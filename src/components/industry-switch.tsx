@@ -15,6 +15,7 @@ import { AluminumSystemMap } from "@/components/aluminum-system-map";
 import { AluminumCasthouseTwin } from "@/components/aluminum-casthouse-twin";
 import { AluminumChainTwin } from "@/components/aluminum-chain-twin";
 import { AluminumMillTwin } from "@/components/aluminum-mill-twin";
+import { AluminumExtrusionTwin } from "@/components/aluminum-extrusion-twin";
 import { AluminumSmelterTwin } from "@/components/aluminum-smelter-twin";
 import { AluminumTwin } from "@/components/aluminum-twin";
 import { ManufacturingSlides } from "@/components/manufacturing-slides";
@@ -616,7 +617,7 @@ function Twin() {
       <TwinAccordion
         id="smelter-twin"
         kicker="Smelter potlines, one day"
-        summary="24-hour model of 300 pots in series, alumina scrubber, carbon anodes, rectifiers, and tapping — 3D plant + schematic."
+        summary="24-hour model of 300 pots in series, alumina scrubber, carbon anodes, rectifiers, and tapping."
         open={open.has("smelter-twin")}
         onToggle={() => toggle("smelter-twin")}
       >
@@ -631,7 +632,7 @@ function Twin() {
       <TwinAccordion
         id="casthouse-twin"
         kicker="Casthouse, one cast day"
-        summary="24-hour model of crucibles, holding furnaces, melt treatment, and DC slab & billet casters — 3D plant + schematic."
+        summary="24-hour model of crucibles, holding furnaces, melt treatment, and DC slab & billet casters."
         open={open.has("casthouse-twin")}
         onToggle={() => toggle("casthouse-twin")}
       >
@@ -646,7 +647,7 @@ function Twin() {
       <TwinAccordion
         id="mill-twin"
         kicker="Rolling mill, one day"
-        summary="24-hour model of slab trains, slab yard, scalper, preheat furnaces, hot & cold mills, and dispatch — 3D plant + schematic."
+        summary="24-hour model of slab trains, slab yard, scalper, preheat furnaces, hot & cold mills, and dispatch."
         open={open.has("mill-twin")}
         onToggle={() => toggle("mill-twin")}
       >
@@ -656,6 +657,21 @@ function Twin() {
         </Lede>
         <div className="mt-8">
           <AluminumMillTwin />
+        </div>
+      </TwinAccordion>
+      <TwinAccordion
+        id="extrusion-twin"
+        kicker="Extruders, one day"
+        summary="24-hour model of billet trucks, billet store, log heaters, two presses, die shop, ageing ovens, and dispatch."
+        open={open.has("extrusion-twin")}
+        onToggle={() => toggle("extrusion-twin")}
+      >
+        <Lede>
+          A 24-hour model of the extruder node in the chain above. Billet trucks from the casthouse fill the billet store; logs are heated, sheared, and pushed through steel dies on two presses, then quenched, stretched, sawn, and racked. Racks are aged in batch ovens to temper,
+          packed, and trucked to window, automotive, and solar customers. Click a unit to see what it does and who it coordinates with, and try the disruptions and the order size to see where the press hours go.
+        </Lede>
+        <div className="mt-8">
+          <AluminumExtrusionTwin />
         </div>
       </TwinAccordion>
       <TwinAccordion

@@ -193,6 +193,7 @@ const drillDown: Partial<Record<NodeId, { anchor: string; label: string }>> = {
   carbon: { anchor: "smelter-twin", label: "smelter" },
   casthouse: { anchor: "casthouse-twin", label: "casthouse" },
   mill: { anchor: "mill-twin", label: "rolling mill" },
+  extrusion: { anchor: "extrusion-twin", label: "extrusion" },
 };
 
 const byId = Object.fromEntries(facilities.map((f) => [f.id, f])) as Record<NodeId, Facility>;

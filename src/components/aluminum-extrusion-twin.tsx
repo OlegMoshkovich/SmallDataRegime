@@ -207,7 +207,7 @@ const MID2 = 327;
 export function AluminumExtrusionTwin() {
   const [scenario, setScenario] = useState<ExtrusionScenario>(defaultExtrusionScenario);
   const plan = useMemo(() => buildExtrusionPlan(scenario), [scenario]);
-  const clk = useDayClock(6 * 60, 0.1);
+  const clk = useDayClock(6 * 60, 0.1, { live: true });
   const { t, m, setT } = clk;
   const [selected, setSelected] = useState<UnitId | null>(null);
   const set = <K extends keyof ExtrusionScenario>(key: K, value: ExtrusionScenario[K]) => setScenario((prev) => ({ ...prev, [key]: value }));

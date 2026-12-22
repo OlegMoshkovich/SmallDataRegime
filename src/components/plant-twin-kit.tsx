@@ -40,15 +40,21 @@ export const clock = (m: number) => {
 
 export const ton = (v: number) => `${Math.round(v).toLocaleString()} t`;
 
-export function useDayClock(start = 6 * 60, scale = 1) {
-  const [t, setT] = useState(start);
-  const [playing, setPlaying] = useState(true);
-  const [speed, setSpeed] = useState(0);
-  const live = useRef({ playing, speed, scale });
+const nowMinutes = () => {
+  const d = new Date();
+  return d.getHours() * 60 + d.getMinutes() + d.getSeconds() / 60 + d.getMilliseconds() / 60_000;
+};
+
+export function useDayClock(start = 6 * 60, scale = 1, { live: startLive = false, canLive = startLive }: { live?: boolean; canLive?: boolean } = {}) {
+  const [t, setRawT] = useState(start);
+  const [playing, setRawPlaying] = useState(true);
+  const [speed, setRawSpeed] = useState(0);
+  const [liveMode, setLiveMode] = useState(startLive);
+  const live = useRef({ playing, speed, scale, liveMode });
 
   useEffect(() => {
-    live.current = { playing, speed, scale };
-  }, [playing, speed, scale]);
+    live.current = { playing, speed, scale, liveMode };
+  }, [playing, speed, scale, liveMode]);
 
   useEffect(() => {
     let raf = 0;
@@ -56,33 +62,66 @@ export function useDayClock(start = 6 * 60, scale = 1) {
     const tick = (now: number) => {
       const dt = Math.max(0, Math.min((now - last) / 1000, 0.1));
       last = now;
-      if (live.current.playing) setT((prev) => (prev + dt * daySpeeds[live.current.speed].minPerSecond * live.current.scale) % DAY_MIN);
+      if (live.current.liveMode) setRawT(nowMinutes());
+      else if (live.current.playing) setRawT((prev) => (prev + dt * daySpeeds[live.current.speed].minPerSecond * live.current.scale) % DAY_MIN);
       raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
   }, []);
 
+  const setT = (v: number) => {
+    setLiveMode(false);
+    setRawT(v);
+  };
+  const setSpeed = (i: number) => {
+    setLiveMode(false);
+    setRawSpeed(i);
+  };
+  const setPlaying = (f: (p: boolean) => boolean) => {
+    setLiveMode(false);
+    setRawPlaying(f);
+  };
+  const goLive = () => {
+    setRawPlaying(true);
+    setLiveMode(true);
+  };
+
   const m = Number.isFinite(t) ? Math.max(0, Math.min(Math.floor(t), DAY_MIN - 1)) : 0;
-  return { t, setT, m, playing, setPlaying, speed, setSpeed };
+  return { t, setT, m, playing, setPlaying, speed, setSpeed, liveMode, goLive, canLive };
 }
 
 export function ClockBar({ clockState, note, lead }: { clockState: ReturnType<typeof useDayClock>; note: string; lead?: ReactNode }) {
-  const { t, setT, m, playing, setPlaying, speed, setSpeed } = clockState;
+  const { t, setT, m, playing, setPlaying, speed, setSpeed, liveMode, goLive, canLive } = clockState;
+  const secs = Math.floor((t * 60) % 60);
   return (
     <div className="flex flex-wrap items-center gap-2">
       {lead}
-      <button type="button" onClick={() => setPlaying((p) => !p)} className={`${buttonBase} bg-surface text-foreground hover:border-foreground`}>
+      {canLive ? (
+        <button
+          type="button"
+          onClick={goLive}
+          aria-pressed={liveMode}
+          className={`${buttonBase} flex items-center gap-2 ${liveMode ? "border-accent bg-accent text-white" : "bg-surface text-muted hover:border-foreground hover:text-foreground"}`}
+        >
+          <span className={`size-1.5 rounded-full ${liveMode ? "animate-pulse bg-white" : "bg-accent"}`} aria-hidden />
+          Live
+        </button>
+      ) : null}
+      <button type="button" onClick={() => setPlaying((p) => (liveMode ? false : !p))} className={`${buttonBase} bg-surface text-foreground hover:border-foreground`}>
         {playing ? "❚❚ Pause" : "▶ Play"}
       </button>
       <div className="flex" role="group" aria-label="Speed">
         {daySpeeds.map((s, i) => (
-          <button key={s.label} type="button" onClick={() => setSpeed(i)} className={`${buttonBase} ${i ? "-ml-px" : ""} ${speed === i ? "bg-foreground text-background" : "bg-surface text-muted"}`}>
+          <button key={s.label} type="button" onClick={() => setSpeed(i)} className={`${buttonBase} ${i ? "-ml-px" : ""} ${!liveMode && speed === i ? "bg-foreground text-background" : "bg-surface text-muted"}`}>
             {s.label}
           </button>
         ))}
       </div>
-      <span className="font-mono text-[0.85rem] tracking-[-0.015rem] text-foreground">{clock(m)}</span>
+      <span className="font-mono text-[0.85rem] tracking-[-0.015rem] text-foreground">
+        {clock(m)}
+        {liveMode ? `:${String(secs).padStart(2, "0")}` : ""}
+      </span>
       <input type="range" min={0} max={DAY_MIN - 1} step={1} value={t} onChange={(e) => setT(Number(e.target.value))} aria-label="Time of day" className="min-w-[10rem] flex-1 accent-[#FF5C00]" />
       <span className="font-mono text-[0.7rem] text-muted uppercase">{note}</span>
     </div>

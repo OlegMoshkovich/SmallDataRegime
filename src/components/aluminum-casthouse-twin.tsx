@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import { DAY_MIN, HOMOG_CHAMBERS, RAIL_EVERY_MIN, TRAVEL_MIN, buildCastPlan, castAlerts, castEvents, defaultCastScenario, furnaces, lineSpec, type CastScenario, type LineId, type Phase } from "@/lib/aluminum-casthouse-sim";
 import { buildCasthouse3D } from "@/components/aluminum-casthouse-3d";
-import { Plant3D, ViewSwitch } from "@/components/plant-3d";
+import { Plant3D } from "@/components/plant-3d";
 import { Lever, Stat, Swatch, Toggle, buttonBase } from "@/components/twin-kit";
 import { ACCENT, AMBER, AlertsCard, ClockBar, DayTimeline, DetailPanel, INK, LINE, RED, SEA, clock, polyAlong, runs, ton, useDayClock, type Box, type Cadence, type UnitDetail } from "@/components/plant-twin-kit";
 
@@ -234,7 +234,6 @@ export function AluminumCasthouseTwin() {
   const clk = useDayClock();
   const { t, m, setT } = clk;
   const [selected, setSelected] = useState<UnitId | null>(null);
-  const [view, setView] = useState<"2d" | "3d">("3d");
 
   const set = <K extends keyof CastScenario>(key: K, value: CastScenario[K]) => setScenario((prev) => ({ ...prev, [key]: value }));
   const alerts = castAlerts(plan, m);
@@ -272,13 +271,12 @@ export function AluminumCasthouseTwin() {
 
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-4">
-      <ClockBar clockState={clk} note="24-hour cast day · 2 lines" lead={<ViewSwitch view={view} onChange={setView} />} />
+      <ClockBar clockState={clk} note="24-hour cast day · 2 lines" />
 
-      {view === "3d" ? (
-        <Plant3D build={buildCasthouse3D} state={{ plan, t }} selected={selected} onPick={(id) => toggle(id as UnitId)} target={[50, 0]} plantWidth={110} ground={[130, 70]} />
-      ) : (
-        <div className="overflow-x-auto border border-line bg-[#f9f9f9]">
-          <svg viewBox="0 0 1200 446" className="block h-auto w-full min-w-[64rem]" role="img" aria-label="Casthouse twin: potroom crucibles, holding furnaces, melt treatment, slab and billet casters, slab yard, homogenizing, and dispatch">
+      <Plant3D build={buildCasthouse3D} state={{ plan, t }} selected={selected} onPick={(id) => toggle(id as UnitId)} target={[50, 0]} plantWidth={110} ground={[130, 70]} />
+
+      <div className="overflow-x-auto border border-line bg-[#f9f9f9]">
+        <svg viewBox="0 0 1200 446" className="block h-auto w-full min-w-[64rem]" role="img" aria-label="Casthouse twin: potroom crucibles, holding furnaces, melt treatment, slab and billet casters, slab yard, homogenizing, and dispatch">
             <defs>
               <marker id="cht-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
                 <path d="M0,0 L10,5 L0,10 z" fill="#8a8582" />
@@ -508,9 +506,8 @@ export function AluminumCasthouseTwin() {
                   </g>
                 );
               })}
-          </svg>
-        </div>
-      )}
+        </svg>
+      </div>
 
       <div className="flex flex-wrap items-center gap-x-5 gap-y-2 font-mono text-[0.7rem] tracking-[-0.015rem] text-faint uppercase">
         <Swatch color={ACCENT}>liquid metal · cast plan</Swatch>

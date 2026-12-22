@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import { FURNACES, SLOTS_PER_FURNACE, SLAB_T, TRAIN_EVERY_MIN, TRUCK_EVERY_MIN, buildMillPlan, defaultMillScenario, furnaceGap, millAlerts, millEvents, type HotState, type LineState, type MillScenario } from "@/lib/aluminum-mill-sim";
 import { buildMill3D } from "@/components/aluminum-mill-3d";
-import { Plant3D, ViewSwitch } from "@/components/plant-3d";
+import { Plant3D } from "@/components/plant-3d";
 import { Lever, Stat, Swatch, Toggle, buttonBase } from "@/components/twin-kit";
 import { ACCENT, AMBER, AlertsCard, ArrowDefs, BoxGauge, BoxText, ClockBar, DayTimeline, DetailPanel, INK, RED, UnitBox, clock, polyAlong, runs, ton, useDayClock, type Box, type Cadence, type UnitDetail } from "@/components/plant-twin-kit";
 
@@ -189,7 +189,6 @@ export function AluminumMillTwin() {
   const clk = useDayClock();
   const { t, m, setT } = clk;
   const [selected, setSelected] = useState<UnitId | null>(null);
-  const [view, setView] = useState<"2d" | "3d">("3d");
   const set = <K extends keyof MillScenario>(key: K, value: MillScenario[K]) => setScenario((prev) => ({ ...prev, [key]: value }));
   const toggle = (id: UnitId) => setSelected((cur) => (cur === id ? null : id));
 
@@ -212,13 +211,12 @@ export function AluminumMillTwin() {
 
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-4">
-      <ClockBar clockState={clk} note="24-hour mill day · hot and cold end" lead={<ViewSwitch view={view} onChange={setView} />} />
+      <ClockBar clockState={clk} note="24-hour mill day · hot and cold end" />
 
-      {view === "3d" ? (
-        <Plant3D build={buildMill3D} state={{ plan, t }} selected={selected} onPick={(id) => toggle(id as UnitId)} target={[52, 0]} plantWidth={116} ground={[150, 80]} />
-      ) : (
-        <div className="overflow-x-auto border border-line bg-[#f9f9f9]">
-          <svg viewBox="0 0 1200 412" className="block h-auto w-full min-w-[64rem]" role="img" aria-label="Rolling mill twin: slab trains, slab yard, scalper, preheat furnaces, hot mill, coil store, cold mill, finishing, and dispatch">
+      <Plant3D build={buildMill3D} state={{ plan, t }} selected={selected} onPick={(id) => toggle(id as UnitId)} target={[52, 0]} plantWidth={116} ground={[150, 80]} />
+
+      <div className="overflow-x-auto border border-line bg-[#f9f9f9]">
+        <svg viewBox="0 0 1200 412" className="block h-auto w-full min-w-[64rem]" role="img" aria-label="Rolling mill twin: slab trains, slab yard, scalper, preheat furnaces, hot mill, coil store, cold mill, finishing, and dispatch">
             <ArrowDefs id="mlt-arrow" />
 
             <g className="cursor-pointer" onClick={() => toggle("mes")}>
@@ -384,9 +382,8 @@ export function AluminumMillTwin() {
                 {cold === "hold" ? "gauge hold" : "releasing"}
               </BoxText>
             </UnitBox>
-          </svg>
-        </div>
-      )}
+        </svg>
+      </div>
 
       <div className="flex flex-wrap items-center gap-x-5 gap-y-2 font-mono text-[0.7rem] tracking-[-0.015rem] text-faint uppercase">
         <Swatch color={ACCENT}>hot metal · rolling · schedule</Swatch>

@@ -552,59 +552,123 @@ function Smelter() {
   );
 }
 
-function Twin() {
+function TwinAccordion({ id, kicker, summary, open, onToggle, children }: { id?: string; kicker: string; summary: string; open: boolean; onToggle: () => void; children: React.ReactNode }) {
   return (
-    <div className="grid gap-6">
-      <Section kicker="Digital twin · whole value chain, mine to customer">
+    <div id={id} className="scroll-mt-24 border border-line bg-surface">
+      <button
+        type="button"
+        onClick={onToggle}
+        aria-expanded={open}
+        className="flex w-full cursor-pointer items-center justify-between gap-4 px-5 py-4 text-left transition-colors hover:bg-background/60 sm:px-7 sm:py-5"
+      >
+        <div className="min-w-0">
+          <p className="font-mono text-[0.68rem] tracking-[0.14em] text-faint uppercase">{kicker}</p>
+          <p className="mt-1 text-sm text-muted">{summary}</p>
+        </div>
+        <span className="shrink-0 font-mono text-[0.72rem] text-muted uppercase">{open ? "− Hide" : "+ Open"}</span>
+      </button>
+      {open ? <div className="border-t border-line px-5 pt-6 pb-7 sm:px-7 sm:pb-9">{children}</div> : null}
+    </div>
+  );
+}
+
+function Twin() {
+  const [open, setOpen] = useState<Set<string>>(() => new Set(["chain-twin"]));
+
+  function toggle(id: string) {
+    setOpen((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  }
+
+  function openTwin(id: string) {
+    setOpen((prev) => {
+      if (prev.has(id)) return prev;
+      const next = new Set(prev);
+      next.add(id);
+      return next;
+    });
+  }
+
+  return (
+    <div className="grid gap-4">
+      <TwinAccordion
+        id="chain-twin"
+        kicker="Digital twin · whole value chain, mine to customer"
+        summary="60-day model across five sites — mine, refinery, port, smelter, casthouse, and rolling mill."
+        open={open.has("chain-twin")}
+        onToggle={() => toggle("chain-twin")}
+      >
         <Lede>
           A 60-day model of an integrated aluminum group across five sites: a bauxite mine, an alumina refinery, an export port with two vessels, a smelter with its power and carbon supply, a casthouse, and a rolling mill, plus extruders as customers. Each site runs its own MES; the
           group ERP and a logistics desk coordinate them through stockpiles and shipping. Click a facility to see how it is structured and who it coordinates with, and switch on disruptions to watch them ripple down the chain.
         </Lede>
         <div className="mt-8">
-          <AluminumChainTwin />
+          <AluminumChainTwin onOpenTwin={openTwin} />
         </div>
-      </Section>
-      <div id="smelter-twin" className="scroll-mt-24">
-        <Section kicker="Digital twin · smelter potlines, one day">
-          <Lede>
-            A 24-hour model of the smelter node in the chain above: 300 pots in one electrical series, fed with alumina through the dry scrubber, carbon anodes from the carbon plant, and DC current from the rectifiers. The potroom MES schedules an anode change about every fifteen minutes and a
-            tapping every few minutes, and the crucibles go to the casthouse below. Click a unit to see what it does and who it coordinates with, and try a power interruption to see why every other plan protects this line.
-          </Lede>
-          <div className="mt-8">
-            <AluminumSmelterTwin />
-          </div>
-        </Section>
-      </div>
-      <div id="casthouse-twin" className="scroll-mt-24">
-        <Section kicker="Digital twin · casthouse, one cast day">
-          <Lede>
-            A 24-hour model of the casthouse node in the chain above. The potroom sends an 8 t crucible every twelve minutes; two holding furnaces per line take turns filling, alloying, waiting for lab release, and feeding the slab or billet caster. Slab goes by train to the rolling mill, and
-            billet is homogenized, sawn, and trucked to extruders. Click a unit to see what it does and who it coordinates with, and try the disruptions and the billet share to find where the casthouse runs out of room.
-          </Lede>
-          <div className="mt-8">
-            <AluminumCasthouseTwin />
-          </div>
-        </Section>
-      </div>
-      <div id="mill-twin" className="scroll-mt-24">
-        <Section kicker="Digital twin · rolling mill, one day">
-          <Lede>
-            A 24-hour model of the rolling mill node in the chain above. Slab trains from the casthouse fill the slab yard; slabs are scalped, soaked for hours in the preheat furnaces, and hot rolled in campaigns between work roll changes. Hot coils cool for a day or two before the cold mill,
-            finishing, and trucks to can, auto, and building customers. Click a unit to see what it does and who it coordinates with, and try the disruptions and levers to see which buffer absorbs what.
-          </Lede>
-          <div className="mt-8">
-            <AluminumMillTwin />
-          </div>
-        </Section>
-      </div>
-      <Section kicker="Digital twin · smelter to coil and billet">
+      </TwinAccordion>
+      <TwinAccordion
+        id="smelter-twin"
+        kicker="Digital twin · smelter potlines, one day"
+        summary="24-hour model of 300 pots in series, alumina scrubber, carbon anodes, rectifiers, and tapping — 3D plant + schematic."
+        open={open.has("smelter-twin")}
+        onToggle={() => toggle("smelter-twin")}
+      >
+        <Lede>
+          A 24-hour model of the smelter node in the chain above: 300 pots in one electrical series, fed with alumina through the dry scrubber, carbon anodes from the carbon plant, and DC current from the rectifiers. The potroom MES schedules an anode change about every fifteen minutes and a
+          tapping every few minutes, and the crucibles go to the casthouse below. Click a unit to see what it does and who it coordinates with, and try a power interruption to see why every other plan protects this line.
+        </Lede>
+        <div className="mt-8">
+          <AluminumSmelterTwin />
+        </div>
+      </TwinAccordion>
+      <TwinAccordion
+        id="casthouse-twin"
+        kicker="Digital twin · casthouse, one cast day"
+        summary="24-hour model of crucibles, holding furnaces, melt treatment, and DC slab & billet casters — 3D plant + schematic."
+        open={open.has("casthouse-twin")}
+        onToggle={() => toggle("casthouse-twin")}
+      >
+        <Lede>
+          A 24-hour model of the casthouse node in the chain above. The potroom sends an 8 t crucible every twelve minutes; two holding furnaces per line take turns filling, alloying, waiting for lab release, and feeding the slab or billet caster. Slab goes by train to the rolling mill, and
+          billet is homogenized, sawn, and trucked to extruders. Click a unit to see what it does and who it coordinates with, and try the disruptions and the billet share to find where the casthouse runs out of room.
+        </Lede>
+        <div className="mt-8">
+          <AluminumCasthouseTwin />
+        </div>
+      </TwinAccordion>
+      <TwinAccordion
+        id="mill-twin"
+        kicker="Digital twin · rolling mill, one day"
+        summary="24-hour model of slab trains, slab yard, scalper, preheat furnaces, hot & cold mills, and dispatch — 3D plant + schematic."
+        open={open.has("mill-twin")}
+        onToggle={() => toggle("mill-twin")}
+      >
+        <Lede>
+          A 24-hour model of the rolling mill node in the chain above. Slab trains from the casthouse fill the slab yard; slabs are scalped, soaked for hours in the preheat furnaces, and hot rolled in campaigns between work roll changes. Hot coils cool for a day or two before the cold mill,
+          finishing, and trucks to can, auto, and building customers. Click a unit to see what it does and who it coordinates with, and try the disruptions and levers to see which buffer absorbs what.
+        </Lede>
+        <div className="mt-8">
+          <AluminumMillTwin />
+        </div>
+      </TwinAccordion>
+      <TwinAccordion
+        id="site-twin"
+        kicker="Digital twin · smelter to coil and billet"
+        summary="24-hour 3D site model with Live operations, Planning mode, and a 13-step guided tour."
+        open={open.has("site-twin")}
+        onToggle={() => toggle("site-twin")}
+      >
         <Lede>
           An abstracted 24-hour model of one integrated aluminum site. Pots turn alumina and DC power into liquid metal, crews tap it into crucibles, the casthouse alloys and DC-casts it, and ingots leave as extrusion billets or as rolled coils. Live operations replays the day; Planning lets you change the levers and see the new schedule, unit loading, and bottleneck. Use the step guide to walk through what happens at each unit.
         </Lede>
         <div className="mt-8">
           <AluminumTwin />
         </div>
-      </Section>
+      </TwinAccordion>
     </div>
   );
 }

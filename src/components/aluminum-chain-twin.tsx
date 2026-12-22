@@ -304,7 +304,7 @@ const cadence: [string, string, string][] = [
   ["Seconds", "L1/L2 control", "Pot voltage, digester temperature, caster speed, mill gauge"],
 ];
 
-export function AluminumChainTwin() {
+export function AluminumChainTwin({ onOpenTwin }: { onOpenTwin?: (anchor: string) => void } = {}) {
   const [scenario, setScenario] = useState<ChainScenario>(defaultChainScenario);
   const plan = useMemo(() => buildChainPlan(scenario), [scenario]);
   const [t, setT] = useState(0);
@@ -547,7 +547,11 @@ export function AluminumChainTwin() {
               {drillDown[detail.id] ? (
                 <button
                   type="button"
-                  onClick={() => document.getElementById(drillDown[detail.id]!.anchor)?.scrollIntoView({ behavior: "smooth", block: "start" })}
+                  onClick={() => {
+                    const anchor = drillDown[detail.id]!.anchor;
+                    onOpenTwin?.(anchor);
+                    requestAnimationFrame(() => document.getElementById(anchor)?.scrollIntoView({ behavior: "smooth", block: "start" }));
+                  }}
                   className={`${buttonBase} mt-4 bg-foreground text-background hover:bg-accent hover:border-accent`}
                 >
                   Open the {drillDown[detail.id]!.label} twin ↓

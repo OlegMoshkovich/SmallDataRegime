@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import { ALUMINA_PER_METAL, BATH_NORMAL, BATH_RISK, POTS, POTS_PER_LINE, buildSmeltPlan, currentFactor, defaultSmeltScenario, smeltAlerts, smeltEvents, type SmeltScenario } from "@/lib/aluminum-smelter-sim";
 import { buildSmelter3D } from "@/components/aluminum-smelter-3d";
-import { Plant3D, ViewSwitch } from "@/components/plant-3d";
+import { Plant3D } from "@/components/plant-3d";
 import { Lever, Stat, Swatch, Toggle, buttonBase } from "@/components/twin-kit";
 import { ACCENT, AMBER, AlertsCard, ArrowDefs, BoxGauge, BoxText, ClockBar, DayTimeline, DetailPanel, INK, RED, SEA, UnitBox, clock, polyAlong, runs, ton, useDayClock, type Box, type Cadence, type UnitDetail } from "@/components/plant-twin-kit";
 
@@ -162,7 +162,6 @@ export function AluminumSmelterTwin() {
   const clk = useDayClock();
   const { t, m, setT } = clk;
   const [selected, setSelected] = useState<UnitId | null>(null);
-  const [view, setView] = useState<"2d" | "3d">("3d");
   const set = <K extends keyof SmeltScenario>(key: K, value: SmeltScenario[K]) => setScenario((prev) => ({ ...prev, [key]: value }));
   const toggle = (id: UnitId) => setSelected((cur) => (cur === id ? null : id));
 
@@ -180,13 +179,12 @@ export function AluminumSmelterTwin() {
 
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-4">
-      <ClockBar clockState={clk} note="24-hour potline day · 300 pots" lead={<ViewSwitch view={view} onChange={setView} />} />
+      <ClockBar clockState={clk} note="24-hour potline day · 300 pots" />
 
-      {view === "3d" ? (
-        <Plant3D build={buildSmelter3D} state={{ plan, t }} selected={selected} onPick={(id) => toggle(id as UnitId)} target={[52, 0]} plantWidth={116} ground={[150, 80]} />
-      ) : (
-        <div className="overflow-x-auto border border-line bg-[#f9f9f9]">
-          <svg viewBox="0 0 1200 446" className="block h-auto w-full min-w-[64rem]" role="img" aria-label="Smelter twin: alumina, carbon, and power feeding two potlines of 300 pots, tapping into crucibles for the casthouse">
+      <Plant3D build={buildSmelter3D} state={{ plan, t }} selected={selected} onPick={(id) => toggle(id as UnitId)} target={[52, 0]} plantWidth={116} ground={[150, 80]} />
+
+      <div className="overflow-x-auto border border-line bg-[#f9f9f9]">
+        <svg viewBox="0 0 1200 446" className="block h-auto w-full min-w-[64rem]" role="img" aria-label="Smelter twin: alumina, carbon, and power feeding two potlines of 300 pots, tapping into crucibles for the casthouse">
             <ArrowDefs id="smt-arrow" />
 
             <g className="cursor-pointer" onClick={() => toggle("mes")}>
@@ -380,9 +378,8 @@ export function AluminumSmelterTwin() {
                 {f === 0 ? "outage on the supply line" : f < 1 ? "curtailment request active" : scenario.curtail ? `curtailment booked ${clock(smeltEvents.curtail[0])}–${clock(smeltEvents.curtail[1])}` : "no requests"}
               </BoxText>
             </UnitBox>
-          </svg>
-        </div>
-      )}
+        </svg>
+      </div>
 
       <div className="flex flex-wrap items-center gap-x-5 gap-y-2 font-mono text-[0.7rem] tracking-[-0.015rem] text-faint uppercase">
         <Swatch color="#d8d3cf" round={false}>

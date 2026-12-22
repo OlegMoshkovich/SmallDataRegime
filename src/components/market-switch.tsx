@@ -1,6 +1,7 @@
 "use client";
 
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { StartupStudy } from "@/components/startup-study";
 import { OracleAgentStudy, SapAgentStudy } from "@/components/vendor-agent-study";
 
 const views = [
@@ -10,10 +11,11 @@ const views = [
   { id: "cognition", label: "Cognition" },
   { id: "sap", label: "SAP" },
   { id: "oracle", label: "Oracle" },
+  { id: "startups", label: "Startups" },
 ] as const;
 
 type View = (typeof views)[number]["id"];
-type CaseView = Exclude<View, "sap" | "oracle">;
+type CaseView = Exclude<View, "sap" | "oracle" | "startups">;
 
 function isView(value: string | null): value is View {
   return views.some((item) => item.id === value);
@@ -126,7 +128,15 @@ export function MarketSwitch() {
           })}
         </div>
       </div>
-      {view === "sap" ? <SapAgentStudy /> : view === "oracle" ? <OracleAgentStudy /> : <MarketCase current={cases[view]} />}
+      {view === "sap" ? (
+        <SapAgentStudy />
+      ) : view === "oracle" ? (
+        <OracleAgentStudy />
+      ) : view === "startups" ? (
+        <StartupStudy />
+      ) : (
+        <MarketCase current={cases[view]} />
+      )}
     </div>
   );
 }

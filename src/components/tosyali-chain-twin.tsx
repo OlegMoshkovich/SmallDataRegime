@@ -413,7 +413,19 @@ function StepLink({ id, onOpen }: { id: NodeId; onOpen: (id: NodeId) => void }) 
   );
 }
 
-function ProcessDescription({ onOpen }: { onOpen: (id: NodeId) => void }) {
+function revealDescriptionStep(panel: HTMLElement, id: string) {
+  const step = panel.querySelector<HTMLElement>(`[data-step="${CSS.escape(id)}"]`);
+  if (!step) return;
+  if (panel.scrollHeight > panel.clientHeight + 1) {
+    const panelRect = panel.getBoundingClientRect();
+    const stepRect = step.getBoundingClientRect();
+    panel.scrollTo({ top: panel.scrollTop + (stepRect.top - panelRect.top) - 16, behavior: "smooth" });
+    return;
+  }
+  step.scrollIntoView({ block: "center", behavior: "smooth" });
+}
+
+function ProcessDescription({ onOpen, activeId }: { onOpen: (id: NodeId) => void; activeId: NodeId | null }) {
   return (
     <div className="border border-line bg-surface p-5 sm:p-7">
       <p className="font-mono text-[0.7rem] tracking-[-0.015rem] text-accent uppercase">Full process · Tosyalı group chain</p>
@@ -423,19 +435,27 @@ function ProcessDescription({ onOpen }: { onOpen: (id: NodeId) => void }) {
         </GlossaryText>
       </p>
       <ol className="mt-6 grid gap-5">
-        {processSteps.map((step, i) => (
-          <li key={step.id} className="grid gap-1 border-t border-line pt-4 sm:grid-cols-[2.5rem_minmax(0,1fr)]">
-            <span className="font-mono text-[0.75rem] text-muted">{String(i + 1).padStart(2, "0")}</span>
-            <div>
-              <p className="text-base tracking-[-0.02em] text-foreground">
-                <StepLink id={step.id} onOpen={onOpen} />
-                <span className="ml-2 font-mono text-[0.68rem] tracking-[-0.015rem] text-muted uppercase">{step.where}</span>
-              </p>
-              <p className="mt-1 text-sm leading-relaxed text-foreground"><GlossaryText>{step.happens}</GlossaryText></p>
-              <p className="mt-1 text-sm leading-relaxed text-muted"><GlossaryText>{`Leaves this step: ${step.leaves}`}</GlossaryText></p>
-            </div>
-          </li>
-        ))}
+        {processSteps.map((step, i) => {
+          const on = activeId === step.id;
+          return (
+            <li
+              key={step.id}
+              data-step={step.id}
+              aria-current={on ? "true" : undefined}
+              className={`grid gap-1 border-t pt-4 sm:grid-cols-[2.5rem_minmax(0,1fr)] ${on ? "border-accent bg-[#fff1e8] px-3" : "border-line"}`}
+            >
+              <span className={`font-mono text-[0.75rem] ${on ? "text-accent" : "text-muted"}`}>{String(i + 1).padStart(2, "0")}</span>
+              <div>
+                <p className="text-base tracking-[-0.02em] text-foreground">
+                  <StepLink id={step.id} onOpen={onOpen} />
+                  <span className="ml-2 font-mono text-[0.68rem] tracking-[-0.015rem] text-muted uppercase">{step.where}</span>
+                </p>
+                <p className="mt-1 text-sm leading-relaxed text-foreground"><GlossaryText>{step.happens}</GlossaryText></p>
+                <p className="mt-1 text-sm leading-relaxed text-muted"><GlossaryText>{`Leaves this step: ${step.leaves}`}</GlossaryText></p>
+              </div>
+            </li>
+          );
+        })}
       </ol>
     </div>
   );
@@ -448,12 +468,18 @@ export function TosyaliChainTwin() {
   const [playing, setPlaying] = useState(true);
   const [speed, setSpeed] = useState(1);
   const [selected, setSelected] = useState<NodeId | null>(null);
-  const [panel, setPanel] = useState<"diagram" | "description">("diagram");
+  const [descriptionOpen, setDescriptionOpen] = useState(false);
+  const descriptionRef = useRef<HTMLDivElement>(null);
   const live = useRef({ playing, speed });
 
   useEffect(() => {
     live.current = { playing, speed };
   }, [playing, speed]);
+
+  useEffect(() => {
+    if (!descriptionOpen || !selected || !descriptionRef.current) return;
+    revealDescriptionStep(descriptionRef.current, selected);
+  }, [descriptionOpen, selected]);
 
   useEffect(() => {
     let raf = 0;
@@ -494,31 +520,19 @@ export function TosyaliChainTwin() {
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="font-mono text-[0.7rem] tracking-[-0.015rem] text-muted uppercase">{panel === "diagram" ? "Diagram · click a unit for its place in the chain" : "Description · click a name to open that unit on the diagram"}</p>
-        <div className="flex border border-line" role="group" aria-label="Diagram or description">
-          {(["diagram", "description"] as const).map((v, i) => (
-            <button
-              key={v}
-              type="button"
-              aria-pressed={panel === v}
-              onClick={() => setPanel(v)}
-              className={`h-[31px] px-3.5 font-mono text-[0.75rem] tracking-[-0.015rem] uppercase ${i ? "border-l border-line" : ""} ${panel === v ? "bg-foreground text-background" : "bg-surface text-muted"}`}
-            >
-              {v === "diagram" ? "Diagram" : "Description"}
-            </button>
-          ))}
-        </div>
+        <p className="font-mono text-[0.7rem] tracking-[-0.015rem] text-muted uppercase">{descriptionOpen ? "Description · click a name to open that unit on the diagram" : "Diagram · click a unit for its place in the chain"}</p>
+        <button
+          type="button"
+          aria-pressed={descriptionOpen}
+          onClick={() => setDescriptionOpen((open) => !open)}
+          className={`h-[31px] border border-line px-3.5 font-mono text-[0.75rem] tracking-[-0.015rem] uppercase ${descriptionOpen ? "bg-foreground text-background" : "bg-surface text-muted"}`}
+        >
+          Description
+        </button>
       </div>
 
-      {panel === "description" ? (
-        <ProcessDescription
-          onOpen={(id) => {
-            setSelected(id);
-            setPanel("diagram");
-          }}
-        />
-      ) : (
-        <>
+      <div className={descriptionOpen ? "grid items-start gap-4 xl:grid-cols-2" : "grid gap-4"}>
+        <div className="grid min-w-0 gap-4">
       <Plant3D build={buildTosyaliChain3D} state={{ plan, t }} selected={selected} onPick={(id) => setSelected((prev) => (prev === id ? null : (id as NodeId)))} target={[168, 4]} plantWidth={390} ground={[400, 148]} />
       <p className="font-mono text-[0.7rem] tracking-[-0.015rem] text-muted uppercase">Dashed lines are the links: pellet to DRI, hot DRI to the Algeria EAF, scrap to Quantum and Osmaniye, slab to the flat mill, coil to Toyo in Osmaniye and to the Spain pipe mill, bar and finished coil to customers. Toyo sits inside Türkiye.</p>
 
@@ -654,8 +668,13 @@ export function TosyaliChainTwin() {
         </span>
         <span className="ml-auto text-muted normal-case">Click any facility or planning layer</span>
       </div>
-        </>
-      )}
+        </div>
+        {descriptionOpen ? (
+          <div ref={descriptionRef} className="min-w-0 xl:sticky xl:top-24 xl:max-h-[calc(100svh-7rem)] xl:overflow-y-auto">
+            <ProcessDescription activeId={selected} onOpen={(id) => setSelected(id)} />
+          </div>
+        ) : null}
+      </div>
 
       <div className="grid gap-4 lg:grid-cols-[22rem_minmax(0,1fr)]">
         <div className="border border-line bg-surface p-4">

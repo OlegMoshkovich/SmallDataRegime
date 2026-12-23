@@ -9,6 +9,8 @@ const views = [
   { id: "glean", label: "Glean" },
   { id: "baseten", label: "Baseten" },
   { id: "cognition", label: "Cognition" },
+  { id: "ansys", label: "Ansys" },
+  { id: "qform", label: "QForm" },
   { id: "sap", label: "SAP" },
   { id: "oracle", label: "Oracle" },
   { id: "startups", label: "Startups" },
@@ -30,6 +32,7 @@ const cases: Record<
     rows: [string, string, string][];
     close: string;
     analysis?: string;
+    sites?: readonly { label: string; href: string }[];
   }
 > = {
   databricks: {
@@ -85,6 +88,54 @@ const cases: Record<
     close: "The coding module is this job on the enterprise’s machines. The agent edits a workspace the company owns, and a person accepts the change.",
     analysis:
       "https://docs.google.com/document/d/1Pr1sCS4WbGQuUFVEmCyFU9MeiU-VSEDq7_2hdGLVjk0/edit?tab=t.0",
+  },
+  ansys: {
+    name: "Ansys",
+    href: "https://ansys.synopsys.com/products/ai/simai",
+    lede: "is the market case for AI simulation. SimAI is the product a team buys when a new design has to be judged from the solver archive already on disk.",
+    rows: [
+      ["SimAI", "An AI model trained on prior 3D simulation results and geometry", "A new design is predicted in minutes"],
+      ["Archive", "Typically 30 to 100 past results, from Ansys or another solver", "The model learns from runs the team already completed"],
+      ["Field", "A continuous 3D physical field: flow, heat, stress, or electromagnetics", "The engineer inspects the new shape the way a solver result is inspected"],
+      ["Confidence", "A score on each result, and a retrain path when the shape sits outside the archive", "The team knows when the prediction can be trusted"],
+      ["SimAI Pro", "Desktop training and surface prediction on a workstation", "A first model runs on machines the team already has"],
+      ["SimAI Premium", "Cloud-scale 3D field prediction, as SaaS or customer-hosted on the company’s Kubernetes", "The archive and the model stay under the company’s control"],
+    ],
+    close:
+      "Plant simulation in AIR is this job on the enterprise’s machines. A twin tests the blend, the setpoint, and the transition before the line, and the process data stays inside the company.",
+    sites: [
+      { label: "Ansys", href: "https://www.ansys.com" },
+      { label: "Ansys AI", href: "https://ansys.synopsys.com/products/ai" },
+      { label: "SimAI", href: "https://ansys.synopsys.com/products/ai/simai" },
+      { label: "SimAI platform", href: "https://simai.ansys.com" },
+      { label: "SimAI Pro documentation", href: "https://simai-pro.docs.ansys.com/version/stable/" },
+      { label: "SimAI Premium user’s guide", href: "https://ansyshelp.ansys.com/public/Views/Secured/SimAI/v000/en/SimAI_ug/index.html" },
+      { label: "PySimAI", href: "https://simai.docs.pyansys.com/version/stable/" },
+    ],
+  },
+  qform: {
+    name: "QForm",
+    href: "https://qform3d.com/software/extrusion-design-and-simulation",
+    lede: "is the market case for metal forming simulation. QForm Extrusion is the solver a die shop runs when a new profile has to be checked before the steel is cut.",
+    rows: [
+      ["QForm Extrusion", "A coupled solve of aluminum flow, heat, and die deflection", "Fill, exit speed, press load, and profile shape are known before the die is made"],
+      ["QExDD", "Parametric die design on ANSYS SpaceClaim that feeds the solver", "A die change is redrawn and run again in the same path"],
+      ["Welds and shape", "Longitudinal seam welds, the billet-to-billet charge weld, bend, and twist", "The die shop sees the defect the press would otherwise find"],
+      ["ExtrusionLink", "A simulation package shared without the die CAD", "The extruder can test speed and temperature while the die maker keeps the geometry"],
+      ["Model Maker", "A sequence model trained on finite-element histories and measured properties", "Grain size, recrystallised fraction, or hardness is predicted from the process path"],
+      ["Rolling", "QKaliber pass design with longitudinal rolling and grain-size evolution", "A mill checks the pass, the load, and the microstructure before the stand"],
+    ],
+    close:
+      "Plant simulation in AIR is this job on the enterprise’s machines. A twin tests the die, the press window, and the pass before the line, and the process data stays inside the company.",
+    sites: [
+      { label: "QForm", href: "https://qform3d.com" },
+      { label: "QForm Extrusion", href: "https://qform3d.com/software/extrusion-design-and-simulation" },
+      { label: "QForm Rolling", href: "https://qform3d.com/software/longitudinal-rolling-design-and-simulation" },
+      { label: "Grain Size Evolution", href: "https://qform3d.com/software/grain-size-evolution-simulation" },
+      { label: "Model Maker", href: "https://qform3d.com/software/model_maker" },
+      { label: "QForm documentation", href: "https://docs.qform3d.com" },
+      { label: "QForm manual", href: "https://docs.qform3d.com/qform/en/" },
+    ],
   },
 };
 
@@ -186,6 +237,20 @@ function MarketCase({ current }: { current: (typeof cases)[CaseView] }) {
         </table>
       </div>
       <p className="mt-8 max-w-3xl text-base leading-relaxed text-faint">{current.close}</p>
+      {current.sites ? (
+        <div className="mt-8">
+          <p className="font-mono text-[0.75rem] tracking-[-0.015rem] text-muted uppercase">Live sites</p>
+          <ul className="mt-3 grid gap-2">
+            {current.sites.map((site) => (
+              <li key={site.href}>
+                <a href={site.href} target="_blank" rel="noreferrer" className="text-sm text-faint underline hover:text-foreground">
+                  {site.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
     </section>
   );
 }

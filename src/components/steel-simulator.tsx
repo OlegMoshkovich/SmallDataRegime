@@ -54,13 +54,31 @@ const inventory = [
     "Primetals EAF Level 2",
     "Models not named",
     "Tosyalı İskenderun Quantum meltshop",
-    "The 2020 order included automated scrap-yard management, charging, oxygen injection, and Level 2 automation. The release does not name the metallurgical models.",
+    "The 2020 order included automated scrap-yard management, charging, oxygen injection, and Level 2 automation. A second Quantum furnace was ordered in 2021. The releases do not name the energy, oxygen, or chemistry models.",
+  ],
+  [
+    "Dynacs 3D and DynaGap",
+    "Strand temperature and soft reduction",
+    "Tosyalı İskenderun slab caster",
+    "The 2020 caster order, repeated in the 2021 capacity expansion, names Dynacs 3D for the temperature profile along the strand and DynaGap Soft Reduction 3D, with the roll gap set from the Dynacs operating points.",
   ],
   [
     "SMS ladle and caster Level 2",
     "Temperature tracking and quality prediction",
     "Tosyalı Sarıseki, ordered 2021",
-    "SMS supplied Level 2 for three ladle furnaces and a seven-strand caster: electrode regulation, refining tracking, slice-by-slice quality prediction, temperature tracking, and cut-length optimization. The release does not call this a solidification model.",
+    "SMS supplied Level 2 for three ladle furnaces and a seven-strand caster: SynReg electrode regulation, refining tracking, slice-by-slice quality prediction, temperature tracking, and cut-length optimization. An ESTAD 2025 abstract says the billet caster started in June 2024. The releases do not call this a solidification model.",
+  ],
+  [
+    "DynaPhase, Dynacs 3D, DynaGap",
+    "Solidification, cooling, and soft reduction",
+    "Tosyalı Algérie slab caster, ordered 2022",
+    "The Algeria caster order names DynaPhase for solidification behavior, Dynacs 3D for the 3D strand temperature profile, and DynaGap Soft Reduction 3D. SteelOrbis reported in May 2024 that the flat-steel facility had started slab production. That note does not restate the model names.",
+  ],
+  [
+    "Primetals cold-mill automation",
+    "Gauge control named; mill models not named",
+    "Tosyalı Toyo, in service 2017",
+    "Primetals supplied the pickling line, tandem cold mill, tinplate annealing line, and temper mill, including electrical equipment and automation. The release names automatic gauge control and does not name a pass-schedule or flatness model.",
   ],
   [
     "SST Temperature AI",
@@ -98,6 +116,29 @@ const millPhysics = [
   [
     "What the record supports",
     "SMS says these models are mathematical and physical, and that they set the mill actuators from the material properties. Çolakoğlu has not published its material cards, adaptation limits, or the equations running on the mill.",
+  ],
+] as const;
+
+const tosyaliPhysics = [
+  [
+    "Dynacs 3D",
+    "Primetals describes Dynacs 3D as the secondary-cooling system that dynamically calculates and controls the temperature profile along the entire strand. The 2020 İskenderun caster order names it, and the 2021 expansion repeats that description. The 2022 Algeria caster order calls Dynacs 3D a secondary-cooling model that calculates the full 3D temperature profile at any position along the strand and finds the point of final solidification.",
+  ],
+  [
+    "DynaGap Soft Reduction 3D",
+    "On the İskenderun caster, Primetals says the roll gap is adjusted during final solidification from the operating points calculated by Dynacs, to reduce center segregation. The Algeria order describes the same system as automatic roll-gap control for dynamic soft reduction.",
+  ],
+  [
+    "DynaPhase",
+    "The Algeria caster order names DynaPhase as a thermodynamic phase-transformation model. It uses thermal enthalpy, conductivity, and density to calculate how the liquid steel is composed and how it behaves during solidification. The İskenderun caster orders found for this note do not name DynaPhase.",
+  ],
+  [
+    "Sarıseki billet tracking",
+    "SMS Level 2 on the Sarıseki caster tracks quality-relevant parameters slice by slice, predicts quality, tracks temperature, and optimizes cut length. The June 2024 startup note says Level 2 tracks those parameters and writes a casting report for each billet. Neither source publishes a solidification equation.",
+  ],
+  [
+    "What the record supports",
+    "The named casting models set cooling and soft-reduction setpoints on the slab casters. Tosyalı has not published the grade cards, cooling curves, or acceptance limits used on those casters. A later company note says the İskenderun caster runs at 2.6 m/min and does not name the models.",
   ],
 ] as const;
 
@@ -140,6 +181,22 @@ const notFound = [
   [
     "Tosyalı EAF models",
     "Primetals names Level 2 automation on the Quantum furnaces and does not name the energy, oxygen, or chemistry models.",
+  ],
+  [
+    "Tosyalı Algérie DRI models",
+    "Midrex and Paul Wurth supplied the Algeria DRI modules, and hot DRI is conveyed into the EAF. The production releases do not name a shaft-furnace Level 2 model.",
+  ],
+  [
+    "Tosyalı hot-strip models",
+    "No public source names the pass-schedule, cooling, or flatness models on the İskenderun or Algeria hot mills. A March 2026 Primetals release describes a Level 2 upgrade at an unnamed Turkish hot-strip mill, so that mill is not assigned here.",
+  ],
+  [
+    "Tosyalı Toyo coating models",
+    "Danieli supplied the galvanizing line and its automation, and reported final acceptance in 2019. The notes name coating control equipment and do not name a furnace or coating simulation.",
+  ],
+  [
+    "DynaPhase on the İskenderun caster",
+    "The Algeria caster order names DynaPhase. The İskenderun caster orders name Dynacs 3D and DynaGap and do not name DynaPhase.",
   ],
   [
     "İçdaş process models",
@@ -254,7 +311,57 @@ const sources = [
   [
     "Tosyalı ladle furnaces and caster, 2021",
     "https://www.sms-group.com/insights/all-insights/tosyali-orders-three-ladle-furnaces-and-a-seven-strand-high-speed-combi-caster",
-    "Level 2 refining tracking, temperature tracking, slice-by-slice quality prediction, and cut-length optimization.",
+    "Level 2 refining tracking, SynReg electrode regulation, temperature tracking, slice-by-slice quality prediction, and cut-length optimization.",
+  ],
+  [
+    "Tosyalı second Quantum furnace, 2021",
+    "https://www.primetals.com/en/news/primetals-technologies-to-supply-second-eaf-quantum-electric-arc-furnace-and-expand-recently-ordered-slab-caster-capacity-for-tosyali-in-turkey/",
+    "Second Quantum furnace and slab-caster expansion at İskenderun. Dynacs 3D and DynaGap Soft Reduction 3D are named again.",
+  ],
+  [
+    "Tosyalı Algérie slab caster, 2022",
+    "https://www.primetals.com/en/news/tosyali-holding-orders-second-slab-caster-from-primetals-technologies/",
+    "Bethioua slab caster with Level 2. DynaPhase, Dynacs 3D, and DynaGap Soft Reduction 3D are named.",
+  ],
+  [
+    "Tosyalı Algérie slab production, 2024",
+    "https://www.steelorbis.com/steel-news/latest-news/tosyali-algerie-commissions-new-flat-steel-facility-begins-slab-production-1342231.htm",
+    "The Algeria flat-steel facility was commissioned and slab production had started. The note does not name the caster models.",
+  ],
+  [
+    "Tosyalı Sarıseki billet caster, ESTAD 2025",
+    "https://submit.m-n.marketing/event/65/contributions/5308/",
+    "SMS abstract: the Sarıseki billet caster started in June 2024, and Level 2 tracks casting parameters and writes a report for each billet.",
+  ],
+  [
+    "Tosyalı Toyo cold-rolling complex, 2017",
+    "https://www.primetals.com/en/news/tosyali-toyo-starts-sheet-production-with-cold-rolling-complex-supplied-by-primetals-technologies/",
+    "PL-TCM, tinplate annealing, and temper mill in service, with automation and automatic gauge control. Mill process models are not named.",
+  ],
+  [
+    "Tosyalı Toyo galvanizing order, 2015",
+    "https://www.dca.it/en/news/danieli-wean-united-signed-the-contract-for-the-new-hdgl-for-tosyali-toyo-turkey_12_5.htm",
+    "Danieli Automation was to supply the line electrics and automation. A coating model is not named.",
+  ],
+  [
+    "Tosyalı Toyo galvanizing line, 2019",
+    "https://www.danieli.com/en/news-media/news/continuous-galvanizing-line-completed-tosyali-toyo-turkey_37_400.htm",
+    "Final acceptance of the Danieli galvanizing line. A coating simulation is not named.",
+  ],
+  [
+    "Tosyalı sustainability report, 2022",
+    "https://www.tosyaliholding.com.tr/uploads/file/7530db1580559e23ee5c7e5106f4bb3e-1714130666562.pdf",
+    "R&D product-development simulation and modeling, and VR training for maintenance tasks. No production solver is named.",
+  ],
+  [
+    "Tosyalı Holding magazine, issue 40",
+    "https://www.tosyaliholding.com.tr/uploads/file/e6f584046c8fe532d7dfbecd05eb2418-1717742062918.pdf",
+    "İskenderun slab casting described at 2.6 m/min, with a digitized mold and segment system. The note does not name Dynacs.",
+  ],
+  [
+    "Midrex on Tosyalı Algérie DRI, 2026",
+    "https://www.midrex.com/press-releases/tosyali-algerie-sets-new-world-dri-production-record-in-2025-with-second-module-first-tosyali-dri-module-also-ranks-3rd-globally/",
+    "Module 2 produced 2.43 million tonnes of DRI in 2025. Hot DRI is conveyed into the EAF. A DRI process model is not named.",
   ],
   [
     "Çolakoğlu temperature models",
@@ -295,21 +402,24 @@ export function SteelSimulator() {
           blast-furnace package that a public source places in service is
           BFXpert at Kardemir. Erdemir has said it now uses Digital Twin
           modeling in iron production, and that release does not name the
-          model.
+          model. On the Tosyalı route, the named production physics is slab
+          casting: Dynacs 3D and DynaGap on the İskenderun caster, and
+          DynaPhase with the same cooling and soft-reduction models on the
+          Algeria caster order.
         </Lede>
         <Facts
           items={[
             ["X-Pact", "hot-mill process models at Çolakoğlu"],
             ["BFXpert", "blast-furnace Level 2 in service at Kardemir"],
+            ["Dynacs 3D", "named cooling model on the Tosyalı slab casters"],
             ["2026", "Erdemir Digital Twin named for iron production"],
-            ["R&D", "pilot simulators, separate from the line"],
           ]}
         />
         <Caption>
           The notes below cover the integrated and EAF producers on this page,
           plus Kardemir where a furnace Level 2 package is publicly confirmed
-          in service. Planning figures on the Digital twin tab are a separate
-          mid-size works model. They are not these plant systems.
+          in service. Planning figures on the Digital twin tab are separate
+          works models. They are not these plant systems.
         </Caption>
       </Section>
 
@@ -369,6 +479,33 @@ export function SteelSimulator() {
         </Caption>
       </Section>
 
+      <Section kicker="Production physics · Tosyalı slab casters">
+        <Lede>
+          Tosyalı does not publish an internal simulation inventory. The
+          physics that vendor orders tie to its casters is the slab-casting
+          model set. Primetals named Dynacs 3D and DynaGap Soft Reduction 3D
+          on the İskenderun two-strand caster ordered in 2020 and expanded in
+          2021. The 2022 order for the Bethioua caster in Algeria names
+          DynaPhase, Dynacs 3D, and DynaGap, and says that machine has the
+          same design as the İskenderun caster. SteelOrbis reported in May
+          2024 that the Algeria flat-steel facility had started slab
+          production. Tosyalı’s own 2024 magazine note says the İskenderun
+          caster reaches 2.6 m/min.
+        </Lede>
+        <Table
+          head={["Part of the model", "What is solved"]}
+          rows={tosyaliPhysics}
+          mono={1}
+        />
+        <Caption>
+          The Quantum furnace orders name Level 2 automation and do not name
+          the furnace models. Primetals describes an EAF Optimizer on its
+          product pages. That product page is not an installation record for
+          İskenderun. Sarıseki Level 2 is a tracking and quality-prediction
+          system on the ladle furnaces and the billet caster.
+        </Caption>
+      </Section>
+
       <Section kicker="Converter practice described in 2016">
         <Lede>
           A 2016 METU thesis describes the Erdemir converters as 120-tonne
@@ -408,6 +545,18 @@ export function SteelSimulator() {
             {
               title: "Training simulators",
               body: "The 2025 Erdemir activity report says a cabin-controlled crane simulator was commissioned for operator training. That simulator teaches crane handling. It is not a model of the meltshop or the mill.",
+            },
+            {
+              title: "Tosyalı R&D modeling",
+              body: "The 2022 sustainability report says the Osmaniye R&D Center works on product-development simulation studies and modeling. The report does not name the solver, and it does not place that work on a caster or a mill.",
+            },
+            {
+              title: "Tosyalı VR training",
+              body: "The same 2022 report says Tosyalı Academy used a VR app for plant tours and for simulated training in crane handling, firefighting, and work at height. Two maintenance lessons were commissioned: looper-roll replacement in the rolling shop, and fitting couplings on ERW coated lines. These are training simulators.",
+            },
+            {
+              title: "Tosyalı Toyo line control",
+              body: "The Toyo cold-rolling complex started sheet production in 2017 with Primetals automation and automatic gauge control. Danieli reported final acceptance of the galvanizing line in 2019. Neither note names a rolling or coating simulation.",
             },
           ]}
         />

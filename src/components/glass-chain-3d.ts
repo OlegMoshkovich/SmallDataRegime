@@ -11,8 +11,8 @@ const focus: Record<string, [number, number, number]> = {
   furnace: [36, -1, 14],
   float: [68, -1, 12],
   cold: [100, -1, 10],
-  finish: [128, 2, 10],
-  customers: [154, 4, 8],
+  finish: [128, -1, 10],
+  customers: [154, -1, 8],
 };
 
 const SAND = 0xc4b59a;
@@ -25,47 +25,34 @@ function level(mesh: THREE.Mesh, height: number, f: number) {
   mesh.position.y = (height * k) / 2;
 }
 
-function flowClock() {
-  let lastT = Number.NaN;
-  let phase = 0;
-  let lastNow = 0;
-  return (t: number) => {
-    const now = performance.now();
-    if (!lastNow) lastNow = now;
-    const dt = Math.min(0.05, (now - lastNow) / 1000);
-    lastNow = now;
-    if (Number.isFinite(lastT) && t !== lastT) phase += dt;
-    lastT = t;
-    return phase;
-  };
-}
-
 function ride(mesh: THREE.Mesh, path: [number, number][], phase: number, offset: number, y: number, running: boolean, speed = 0.18) {
   mesh.visible = running;
   if (!running) return;
   const [x, z] = along(path, (phase * speed + offset) % 1);
   mesh.position.set(x, y, z);
+  mesh.rotation.y = 0;
 }
 
+const LINE_Z = 7;
 const BATCH_ROAD: [number, number][] = [
-  [14, 8],
-  [28, 8],
-  [40, 7],
+  [14, LINE_Z],
+  [28, LINE_Z],
+  [40, LINE_Z],
 ];
 const MELT_ROAD: [number, number][] = [
-  [44, 7],
-  [62, 7],
-  [78, 7],
+  [44, LINE_Z],
+  [62, LINE_Z],
+  [78, LINE_Z],
 ];
 const RIBBON_ROAD: [number, number][] = [
-  [82, 7],
-  [100, 7],
-  [116, 7],
+  [82, LINE_Z],
+  [100, LINE_Z],
+  [116, LINE_Z],
 ];
 const PACK_ROAD: [number, number][] = [
-  [118, 8],
-  [136, 9],
-  [154, 10],
+  [118, LINE_Z],
+  [136, LINE_Z],
+  [154, LINE_Z],
 ];
 
 function deck(kit: Kit, path: [number, number][], y = 0.55) {
@@ -87,8 +74,8 @@ export function buildGlassChain3D(kit: Kit): Built<GlassChainState> {
   stage.path(PACK_ROAD);
   deck(kit, BATCH_ROAD);
   deck(kit, MELT_ROAD);
-  deck(kit, RIBBON_ROAD, 0.5);
-  deck(kit, PACK_ROAD, 0.45);
+  deck(kit, RIBBON_ROAD);
+  deck(kit, PACK_ROAD);
 
   const erp = unit("erp", "Works ERP", 70, -20, 7);
   box(erp, [16, 4.4, 5.4], C.wall, [0, 2.2, 0]);
@@ -145,26 +132,25 @@ export function buildGlassChain3D(kit: Kit): Built<GlassChainState> {
   box(cold, [0.3, 3.2, 0.3], C.steel, [7, 1.7, -3.2]);
   box(cold, [14, 0.22, 0.3], C.dark, [0, 3.2, 0]);
 
-  const finish = unit("finish", "Coating and laminate", 128, 2, 9);
+  const finish = unit("finish", "Coating and laminate", 128, -1, 9);
   box(finish, [22, 5.2, 9.4], C.wall, [0, 2.6, 0]);
   const coater = box(finish, [6, 1.8, 3.6], C.sea, [-4.6, 1.5, 0]);
   const autoclave = cyl(finish, 1.6, 6.2, C.steel, [4.8, 1.8, 0]);
   autoclave.rotation.z = Math.PI / 2;
   box(finish, [8, 0.16, 2.4], C.cold, [0, 1.3, 2.6]);
 
-  const customers = unit("customers", "Yard and customers", 154, 4, 7);
+  const customers = unit("customers", "Yard and customers", 154, -1, 7);
   box(customers, [14, 0.28, 9], C.wall, [0, 0.12, 0]);
   [0, 1, 2, 3].forEach((i) => box(customers, [2.4, 2.2, 0.2], GLASS, [-4.2 + i * 2.6, 1.3, -2]));
   box(customers, [3.4, 1.5, 1.6], C.metal, [4.6, 0.85, 2.4]);
 
-  box(stage.scene, [150, 0.08, 4.2], 0xe4e0dc, [84, 0.04, 8.2]);
+  box(stage.scene, [150, 0.08, 4.2], 0xe4e0dc, [84, 0.04, LINE_Z]);
   box(stage.scene, [4.6, 1.5, 1.8], C.metal, [10, 0.85, 12.4]);
 
   const batchLoads = [0, 1, 2, 3, 4].map(() => box(stage.scene, [2.6, 0.85, 1.4], SAND, [0, 1.15, 0]));
   const meltLoads = [0, 1, 2, 3, 4].map(() => box(stage.scene, [2.8, 0.45, 1.4], C.accent, [0, 1.05, 0]));
   const ribbonLoads = [0, 1, 2, 3, 4, 5].map(() => box(stage.scene, [3.2, 0.16, 1.6], GLASS, [0, 0.95, 0]));
   const packLoads = [0, 1, 2, 3, 4].map(() => box(stage.scene, [2.6, 0.85, 1.5], C.metal, [0, 1.05, 0]));
-  const clock = flowClock();
 
   return {
     focusOf: (id) => {
@@ -172,9 +158,12 @@ export function buildGlassChain3D(kit: Kit): Built<GlassChainState> {
       return f ? { at: [f[0], f[1]], radius: f[2] } : null;
     },
     update: ({ plan, t }) => {
-      const i = Math.max(0, Math.min(plan.days.length - 1, Math.floor(t)));
+      const tt = Number.isFinite(t) ? Math.max(0, t) : 0;
+      const i = Math.max(0, Math.min(plan.days.length - 1, Math.floor(tt)));
       const day = plan.days[i];
-      const phase = clock(t);
+      // 1× advances the plan by 0.5 days per second. Scale t so 1× keeps the previous pace,
+      // and 0.5× / 3× / 10× slow or speed the plant with the clock.
+      const phase = tt * 2;
       level(sand, 2.6, day.rawStock / caps.raw);
       level(culletPile, 2.2, day.culletStock / caps.cullet);
       const slowed = day.furnaceFactor < 1 || day.pulled < PULL * 0.95;

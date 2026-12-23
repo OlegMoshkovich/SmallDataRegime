@@ -616,19 +616,14 @@ export function TwinFrame<P, X>({
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-4">
       <div className="flex flex-wrap items-center gap-2">
-        <div className="flex border border-line" role="group" aria-label="Twin mode">
-          {(["live", "planning"] as Mode[]).map((m) => (
-            <button
-              key={m}
-              type="button"
-              aria-pressed={mode === m}
-              onClick={() => setMode(m)}
-              className={`h-[31px] px-3.5 font-mono text-[0.75rem] tracking-[-0.015rem] uppercase ${m === "planning" ? "border-l border-line" : ""} ${mode === m ? "bg-foreground text-background" : "bg-surface text-muted"}`}
-            >
-              {m === "live" ? "Live operations" : "Planning"}
-            </button>
-          ))}
-        </div>
+        <button
+          type="button"
+          aria-pressed={mode === "planning"}
+          onClick={() => setMode((m) => (m === "planning" ? "live" : "planning"))}
+          className={`${buttonBase} ${mode === "planning" ? "bg-foreground text-background" : "bg-surface text-muted"}`}
+        >
+          Planning
+        </button>
         <button type="button" onClick={() => setPlaying((p) => !p)} className={`${buttonBase} bg-surface text-foreground hover:border-foreground`}>
           {playing ? "❚❚ Pause" : "▶ Play"}
         </button>

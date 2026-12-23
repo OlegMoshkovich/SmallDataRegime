@@ -4,7 +4,10 @@ import { Fragment, useState } from "react";
 import { Cards, DomainShell, Facts, GlossaryList, Lede, Section, Table } from "@/components/domain-ui";
 import { GlassSlides } from "@/components/glass-slides";
 import { GlassSystemMap } from "@/components/glass-system-map";
+import { GlassSimulator } from "@/components/glass-simulator";
 import { GlassTwin } from "@/components/glass-twin";
+import { GlassChainTwin } from "@/components/glass-chain-twin";
+import { GlassBatchTwin, GlassColdTwin, GlassFinishTwin, GlassFloatTwin, GlassFurnaceTwin } from "@/components/glass-node-twins";
 import {
   FurnaceControlDiagram,
   GlassGenealogyDiagram,
@@ -22,6 +25,7 @@ const views = [
   { id: "furnace", label: "Furnace" },
   { id: "operators", label: "Operators" },
   { id: "twin", label: "Digital twin" },
+  { id: "simulator", label: "Simulator" },
   { id: "slides", label: "Slides" },
 ] as const;
 
@@ -535,17 +539,164 @@ function Operators() {
   );
 }
 
-function Twin() {
+function TwinAccordion({
+  id,
+  kicker,
+  summary,
+  open,
+  onToggle,
+  children,
+}: {
+  id?: string;
+  kicker: string;
+  summary: string;
+  open: boolean;
+  onToggle: () => void;
+  children: React.ReactNode;
+}) {
   return (
-    <div className="grid gap-6">
-      <Section kicker="Digital twin · float-glass line">
+    <div id={id} className="scroll-mt-24 border border-line bg-surface">
+      <button
+        type="button"
+        onClick={onToggle}
+        aria-expanded={open}
+        className="flex w-full cursor-pointer items-center justify-between gap-4 px-5 py-4 text-left transition-colors hover:bg-background/60 sm:px-7 sm:py-5"
+      >
+        <div className="min-w-0">
+          <p className="flex items-center gap-2 font-mono text-[0.75rem] tracking-[-0.015rem] text-accent uppercase">
+            <span className="size-1.5 shrink-0 bg-accent" aria-hidden />
+            {kicker}
+          </p>
+          <p className="mt-1 text-sm text-muted">{summary}</p>
+        </div>
+        <span className="shrink-0 font-mono text-[0.72rem] text-muted uppercase">{open ? "− Hide" : "+ Open"}</span>
+      </button>
+      {open ? <div className="border-t border-line px-5 pt-6 pb-7 sm:px-7 sm:pb-9">{children}</div> : null}
+    </div>
+  );
+}
+
+function Twin() {
+  const [open, setOpen] = useState<Set<string>>(() => new Set(["chain-twin"]));
+
+  function toggle(id: string) {
+    setOpen((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  }
+
+  function openTwin(id: string) {
+    setOpen((prev) => {
+      if (prev.has(id)) return prev;
+      const next = new Set(prev);
+      next.add(id);
+      return next;
+    });
+  }
+
+  return (
+    <div className="grid gap-4">
+      <TwinAccordion
+        id="chain-twin"
+        kicker="Whole value chain, batch to packed glass"
+        summary="60-day model of a float works — batch house, melting furnace, tin bath, cold end, and coating or laminating."
+        open={open.has("chain-twin")}
+        onToggle={() => toggle("chain-twin")}
+      >
+        <Lede>
+          A 60-day model of a mid-size float works. Raw batch and cullet feed a furnace that runs continuously; the tin bath forms a ribbon; the cold end cuts jumbo packs; coating and laminating take the share of the book that needs them. Rates are planning figures, not a named plant. Click a facility to see how it is structured and who it coordinates with, and switch on disruptions to watch them move through the yards.
+        </Lede>
+        <div className="mt-8">
+          <GlassChainTwin onOpenTwin={openTwin} />
+        </div>
+      </TwinAccordion>
+      <TwinAccordion
+        id="batch-twin"
+        kicker="Batch house, one day"
+        summary="24-hour model of the raw silos, cullet bay, mixer, and day bin."
+        open={open.has("batch-twin")}
+        onToggle={() => toggle("batch-twin")}
+      >
+        <Lede>
+          A 24-hour model of the batch-house node in the chain above. Silos and the cullet bay feed the mixer, and the day bin feeds a furnace that keeps melting. Click a unit, and try a mixer hold or a cullet hold.
+        </Lede>
+        <div className="mt-8">
+          <GlassBatchTwin />
+        </div>
+      </TwinAccordion>
+      <TwinAccordion
+        id="furnace-twin"
+        kicker="Melting furnace, one day"
+        summary="24-hour model of the doghouse, melting tank, regenerators, electric boost, and working canal."
+        open={open.has("furnace-twin")}
+        onToggle={() => toggle("furnace-twin")}
+      >
+        <Lede>
+          A 24-hour model of the furnace node. Batch enters at the doghouse, the tank melts and refines the glass, and the canal carries the pull to the tin bath. Click a unit, and try a boost outage or a held regenerator reversal.
+        </Lede>
+        <div className="mt-8">
+          <GlassFurnaceTwin />
+        </div>
+      </TwinAccordion>
+      <TwinAccordion
+        id="float-twin"
+        kicker="Float forming, one day"
+        summary="24-hour model of the canal, tin bath, annealing lehr, and handoff to the cold end."
+        open={open.has("float-twin")}
+        onToggle={() => toggle("float-twin")}
+      >
+        <Lede>
+          A 24-hour model of the forming node. Glass leaves the canal onto molten tin, the ribbon is stretched to thickness, and the lehr anneals it. Click a unit, and try a ribbon break or a held lehr.
+        </Lede>
+        <div className="mt-8">
+          <GlassFloatTwin />
+        </div>
+      </TwinAccordion>
+      <TwinAccordion
+        id="cold-twin"
+        kicker="Cold end, one day"
+        summary="24-hour model of the defect scanner, cutting bridge, jumbo stacker, and return cullet."
+        open={open.has("cold-twin")}
+        onToggle={() => toggle("cold-twin")}
+      >
+        <Lede>
+          A 24-hour model of the cold-end node. The scanner marks the ribbon, the cutter snaps plates, and edges and rejects return as cullet. Click a unit, and try a cutter stop or a scanner hold.
+        </Lede>
+        <div className="mt-8">
+          <GlassColdTwin />
+        </div>
+      </TwinAccordion>
+      <TwinAccordion
+        id="finish-twin"
+        kicker="Finishing, one day"
+        summary="24-hour model of the jumbo store, coater, laminating line, autoclave, and dispatch yard."
+        open={open.has("finish-twin")}
+        onToggle={() => toggle("finish-twin")}
+      >
+        <Lede>
+          A 24-hour model of the finishing node. Prime packs are coated or laminated, and the rest ship clear. Click a unit, and try a coater stop or a held autoclave cycle.
+        </Lede>
+        <div className="mt-8">
+          <GlassFinishTwin />
+        </div>
+      </TwinAccordion>
+      <TwinAccordion
+        id="line-twin"
+        kicker="Float-glass line, one day"
+        summary="The existing 24-hour float-line model: batch, furnace, tin bath, lehr, cutter, coater, laminator, and yard."
+        open={open.has("line-twin")}
+        onToggle={() => toggle("line-twin")}
+      >
         <Lede>
           An abstracted 24-hour model of one float-glass plant: raw batch and cullet melt continuously at 1,550 °C, float onto molten tin into a flat ribbon, anneal through the lehr, and are inspected and cut into jumbo packs that ship clear or go on to Low-E coating or laminating. Live operations replays the day; Planning lets you change the levers and see the new schedule, unit loading, and bottleneck. Use the step guide to walk through what happens at each unit.
         </Lede>
         <div className="mt-8">
           <GlassTwin />
         </div>
-      </Section>
+      </TwinAccordion>
     </div>
   );
 }
@@ -581,6 +732,7 @@ export function GlassSwitch() {
         furnace: <Furnace />,
         operators: <Operators />,
         twin: <Twin />,
+        simulator: <GlassSimulator />,
         slides: <GlassSlides />,
       }}
     />

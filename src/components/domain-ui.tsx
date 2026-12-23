@@ -2,9 +2,19 @@
 
 import type { ReactNode } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { GlossaryProvider, GlossaryText, type GlossaryEntry } from "@/components/glossary-tooltip";
+import {
+  GlossaryProvider,
+  GlossaryText,
+  type GlossaryEntry,
+} from "@/components/glossary-tooltip";
 
-export function Section({ kicker, children }: { kicker: string; children: ReactNode }) {
+export function Section({
+  kicker,
+  children,
+}: {
+  kicker: string;
+  children: ReactNode;
+}) {
   return (
     <section className="w-full border border-line bg-surface px-4 py-8 lg:px-8 lg:py-10">
       <p className="flex items-center gap-2 font-mono text-[0.75rem] tracking-[-0.015rem] text-accent uppercase">
@@ -32,9 +42,17 @@ export function Caption({ children }: { children: ReactNode }) {
   );
 }
 
-export function Table({ head, rows, mono = 0 }: { head: string[]; rows: readonly (readonly string[])[]; mono?: number }) {
+export function Table({
+  head,
+  rows,
+  mono = 0,
+}: {
+  head: string[];
+  rows: readonly (readonly string[])[];
+  mono?: number;
+}) {
   return (
-    <div className="mt-8 overflow-x-auto border border-line">
+    <div className="mt-8 min-w-0 max-w-full overflow-x-auto border border-line">
       <table className="w-full min-w-[44rem] border-collapse text-left">
         <thead className="bg-[#f4f3f2] font-mono text-[0.75rem] tracking-[-0.015rem] uppercase">
           <tr>
@@ -68,7 +86,11 @@ export function Table({ head, rows, mono = 0 }: { head: string[]; rows: readonly
   );
 }
 
-export function Cards({ items }: { items: readonly { title: string; body: string }[] }) {
+export function Cards({
+  items,
+}: {
+  items: readonly { title: string; body: string }[];
+}) {
   return (
     <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
       {items.map((item) => (
@@ -85,7 +107,11 @@ export function Cards({ items }: { items: readonly { title: string; body: string
   );
 }
 
-export function Facts({ items }: { items: readonly (readonly [string, string])[] }) {
+export function Facts({
+  items,
+}: {
+  items: readonly (readonly [string, string])[];
+}) {
   return (
     <dl className="mt-8 grid gap-px border border-line bg-line sm:grid-cols-2 lg:grid-cols-4">
       {items.map(([value, label]) => (
@@ -100,13 +126,22 @@ export function Facts({ items }: { items: readonly (readonly [string, string])[]
   );
 }
 
-export function GlossaryList({ items }: { items: readonly (readonly [string, string])[] }) {
+export function GlossaryList({
+  items,
+}: {
+  items: readonly (readonly [string, string])[];
+}) {
   return (
     <Section kicker="Glossary">
       <dl className="mt-8 grid border-b border-line">
         {items.map(([term, meaning]) => (
-          <div key={term} className="grid gap-1 border-t border-line py-3 sm:grid-cols-[14rem_minmax(0,1fr)] sm:gap-6">
-            <dt className="font-mono text-[0.75rem] tracking-[-0.015rem] uppercase">{term}</dt>
+          <div
+            key={term}
+            className="grid gap-1 border-t border-line py-3 sm:grid-cols-[14rem_minmax(0,1fr)] sm:gap-6"
+          >
+            <dt className="font-mono text-[0.75rem] tracking-[-0.015rem] uppercase">
+              {term}
+            </dt>
             <dd className="text-sm leading-relaxed text-faint">{meaning}</dd>
           </div>
         ))}
@@ -140,13 +175,17 @@ export function DomainShell<T extends string>({
     if (next === first) params.delete("view");
     else params.set("view", next);
     const query = params.toString();
-    router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false });
+    router.replace(query ? `${pathname}?${query}` : pathname, {
+      scroll: false,
+    });
   }
 
   return (
     <div className="min-w-0">
       <div className="mb-4 flex flex-wrap items-center gap-4">
-        <p className="font-mono text-[0.75rem] tracking-[-0.015rem] text-muted uppercase">{title}</p>
+        <p className="font-mono text-[0.75rem] tracking-[-0.015rem] text-muted uppercase">
+          {title}
+        </p>
         <div
           className="ml-auto flex w-fit max-w-full flex-wrap justify-end gap-2 lg:gap-0 lg:border lg:border-line"
           role="group"
@@ -170,7 +209,9 @@ export function DomainShell<T extends string>({
           })}
         </div>
       </div>
-      <GlossaryProvider items={glossary}>{panels[view]}</GlossaryProvider>
+      <div className="min-w-0">
+        <GlossaryProvider items={glossary}>{panels[view]}</GlossaryProvider>
+      </div>
     </div>
   );
 }

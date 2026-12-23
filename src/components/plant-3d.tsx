@@ -52,6 +52,7 @@ export function Plant3D<S>({
   target,
   plantWidth,
   ground,
+  reach,
 }: {
   build: (kit: Kit) => Built<S>;
   state: S;
@@ -60,6 +61,7 @@ export function Plant3D<S>({
   target: [number, number];
   plantWidth: number;
   ground: [number, number];
+  reach?: number;
 }) {
   const hostRef = useRef<HTMLDivElement>(null);
   const live = useRef({ state, onPick });
@@ -72,7 +74,7 @@ export function Plant3D<S>({
   useEffect(() => {
     const host = hostRef.current;
     if (!host) return;
-    const stage = createStage(host, { target, plantWidth, ground });
+    const stage = createStage(host, { target, plantWidth, ground, reach });
     const labels = new Map<string, CSS2DObject>();
     const pickables: THREE.Object3D[] = [];
     const mats: THREE.Material[] = [];

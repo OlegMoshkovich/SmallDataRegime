@@ -5,7 +5,7 @@ import { SteelSwitch } from "@/components/steel-switch";
 export const metadata: Metadata = {
   title: "Steel",
   description:
-    "How integrated BF-BOF and EAF steelmakers run their systems: ERP, metals MES, Level 2 process models, historians, AI agents, and simulation.",
+    "How integrated BF-BOF and EAF steelmakers run their systems: ERP, metals MES, Level 2 process models, historians, AI agents, and the public record of production simulation.",
 };
 
 export default function SteelPage() {

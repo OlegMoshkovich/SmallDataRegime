@@ -5,7 +5,7 @@ import { GlassSwitch } from "@/components/glass-switch";
 export const metadata: Metadata = {
   title: "Glass",
   description:
-    "How float, container, and specialty glass producers run their systems: ERP, plant MES, furnace DCS, vision inspection, AI agents, and simulation.",
+    "How float, container, and specialty glass producers run their systems: ERP, plant MES, furnace DCS, vision inspection, AI agents, simulation, and the public record of production simulation.",
 };
 
 export default function GlassPage() {

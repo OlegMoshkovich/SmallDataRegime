@@ -35,11 +35,7 @@ export function outlined(geometry: THREE.BufferGeometry, material: THREE.Materia
   return mesh;
 }
 
-export type Phase<S extends string> =
-  | { kind: "hidden" }
-  | { kind: "queue"; station: S; arrive: number }
-  | { kind: "process"; station: S; p: number; slot: number }
-  | { kind: "move"; from: THREE.Vector3; to: THREE.Vector3; p: number };
+export type Phase<S extends string> = { kind: "hidden" } | { kind: "queue"; station: S; arrive: number } | { kind: "process"; station: S; p: number; slot: number } | { kind: "move"; from: THREE.Vector3; to: THREE.Vector3; p: number };
 
 export function phaseOf<S extends string>(ops: Op<S>[], t: number, appear: number, skipFirst: boolean, pos: (op: Op<S>, p: number) => THREE.Vector3, last: (op: Op<S>) => THREE.Vector3): Phase<S> {
   if (t < appear) return { kind: "hidden" };
@@ -70,7 +66,7 @@ export type Stage = {
   dispose: () => void;
 };
 
-export function createStage(host: HTMLDivElement, { target: [tx, tz], plantWidth, ground: [gw, gd] }: { target: [number, number]; plantWidth: number; ground: [number, number] }): Stage {
+export function createStage(host: HTMLDivElement, { target: [tx, tz], plantWidth, ground: [gw, gd], reach }: { target: [number, number]; plantWidth: number; ground: [number, number]; reach?: number }): Stage {
   const width = host.clientWidth;
   const height = host.clientHeight;
   const renderer = new THREE.WebGLRenderer({ antialias: true });
@@ -90,7 +86,7 @@ export function createStage(host: HTMLDivElement, { target: [tx, tz], plantWidth
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(BG);
 
-  const camera = new THREE.PerspectiveCamera(38, width / height, 0.5, 600);
+  const camera = new THREE.PerspectiveCamera(38, width / height, 0.5, 2400);
   const target = new THREE.Vector3(tx, 0, tz);
   const view = new THREE.Vector3(-10, 58, 72);
   const viewDir = view.clone().normalize();
@@ -98,7 +94,8 @@ export function createStage(host: HTMLDivElement, { target: [tx, tz], plantWidth
   const fit = (aspect: number) => {
     const halfFov = Math.atan(Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * aspect);
     const needed = plantWidth / 2 / Math.tan(halfFov);
-    home.copy(target).addScaledVector(viewDir, Math.max(view.length(), needed));
+    const dist = reach ? Math.max(reach, needed) : Math.max(view.length(), needed);
+    home.copy(target).addScaledVector(viewDir, dist);
   };
   fit(width / height);
   camera.position.copy(home);
@@ -107,12 +104,66 @@ export function createStage(host: HTMLDivElement, { target: [tx, tz], plantWidth
   controls.enableDamping = true;
   controls.maxPolarAngle = Math.PI / 2.15;
   controls.minDistance = 12;
-  controls.maxDistance = 320;
+  controls.maxDistance = 1200;
   controls.update();
 
   let goal: { target: THREE.Vector3; position: THREE.Vector3 } | null = null;
+  let topView = false;
+  const viewButton = document.createElement("button");
+  viewButton.type = "button";
+  viewButton.className = "absolute bottom-3 right-3 z-10 h-[31px] border border-line bg-surface px-3 font-mono text-[0.75rem] tracking-[-0.015rem] text-foreground uppercase hover:border-foreground";
+  const syncViewButton = () => {
+    viewButton.textContent = topView ? "3D view" : "Top view";
+    viewButton.setAttribute("aria-pressed", topView ? "true" : "false");
+    viewButton.setAttribute("aria-label", topView ? "Return to angled view" : "Look from the top");
+  };
+  const topHeight = (spanX: number, spanZ: number) => {
+    const tan = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+    return Math.max(spanZ / 2 / tan, spanX / 2 / (tan * camera.aspect), controls.minDistance) * 1.28;
+  };
+  const aimTop = (on: boolean) => {
+    if (!on && Math.hypot(camera.position.x - controls.target.x, camera.position.z - controls.target.z) < 0.2) camera.position.z += 1;
+    camera.up.set(0, on ? 0 : 1, on ? -1 : 0);
+    camera.lookAt(controls.target);
+    controls.update();
+  };
+  const cameraGoal = (at: THREE.Vector3, radius: number) => {
+    if (topView) {
+      const height = topHeight(radius * 3.2, radius * 3.2);
+      return { target: at.clone(), position: new THREE.Vector3(at.x, height, at.z) };
+    }
+    return { target: at.clone(), position: at.clone().addScaledVector(viewDir, Math.max(radius * 6, 34)) };
+  };
+  const homeGoal = () => {
+    if (topView) {
+      const height = topHeight(gw, gd);
+      return { target: target.clone(), position: new THREE.Vector3(target.x, height, target.z) };
+    }
+    return { target: target.clone(), position: home.clone() };
+  };
+  syncViewButton();
+  viewButton.addEventListener("click", (e) => {
+    e.stopPropagation();
+    topView = !topView;
+    aimTop(topView);
+    controls.enableRotate = !topView;
+    syncViewButton();
+    if (ring.visible) {
+      const at = new THREE.Vector3(ring.position.x, 0, ring.position.z);
+      goal = cameraGoal(at, ring.scale.x);
+    } else {
+      goal = homeGoal();
+    }
+  });
+  host.appendChild(viewButton);
   controls.addEventListener("start", () => {
     goal = null;
+    if (topView) {
+      topView = false;
+      controls.enableRotate = true;
+      aimTop(false);
+      syncViewButton();
+    }
   });
 
   scene.add(new THREE.HemisphereLight(0xffffff, 0xd8d4d2, 1.6));
@@ -160,10 +211,10 @@ export function createStage(host: HTMLDivElement, { target: [tx, tz], plantWidth
       ring.visible = true;
       ring.position.set(f.at[0], 0.07, f.at[1]);
       ring.scale.setScalar(f.radius);
-      goal = { target: at, position: at.clone().addScaledVector(viewDir, Math.max(f.radius * 6, 34)) };
+      goal = cameraGoal(at, f.radius);
     } else {
       ring.visible = false;
-      goal = { target: target.clone(), position: home.clone() };
+      goal = homeGoal();
     }
   };
 
@@ -172,10 +223,18 @@ export function createStage(host: HTMLDivElement, { target: [tx, tz], plantWidth
     if (goal) {
       controls.target.lerp(goal.target, 0.07);
       camera.position.lerp(goal.position, 0.07);
-      if (camera.position.distanceTo(goal.position) < 0.05) goal = null;
+      if (camera.position.distanceTo(goal.position) < 0.05) {
+        camera.position.copy(goal.position);
+        controls.target.copy(goal.target);
+        goal = null;
+      }
     }
     ringMat.opacity = 0.55 + 0.35 * Math.sin(now / 220);
     controls.update();
+    if (topView) {
+      camera.up.set(0, 0, -1);
+      camera.lookAt(controls.target);
+    }
     renderer.render(scene, camera);
     labels.render(scene, camera);
     frame = requestAnimationFrame(loop);
@@ -186,13 +245,14 @@ export function createStage(host: HTMLDivElement, { target: [tx, tz], plantWidth
   const resize = new ResizeObserver(() => {
     const w = host.clientWidth;
     const h = host.clientHeight;
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
     if (Math.abs(w - lastWidth) > 40) {
       lastWidth = w;
       fit(w / h);
-      if (!ring.visible) goal = { target: target.clone(), position: home.clone() };
+      if (ring.visible && topView) goal = cameraGoal(new THREE.Vector3(ring.position.x, 0, ring.position.z), ring.scale.x);
+      else if (!ring.visible) goal = homeGoal();
     }
-    camera.aspect = w / h;
-    camera.updateProjectionMatrix();
     renderer.setSize(w, h);
     labels.setSize(w, h);
   });

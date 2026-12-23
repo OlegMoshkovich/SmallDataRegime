@@ -3,9 +3,12 @@
 import { Fragment, useState } from "react";
 import { Cards, DomainShell, Facts, GlossaryList, Lede, Section, Table } from "@/components/domain-ui";
 import { GlossaryText } from "@/components/glossary-tooltip";
+import { SteelSimulator } from "@/components/steel-simulator";
 import { SteelSlides } from "@/components/steel-slides";
 import { SteelSystemMap } from "@/components/steel-system-map";
 import { SteelTwin } from "@/components/steel-twin";
+import { SteelChainTwin } from "@/components/steel-chain-twin";
+import { SteelBfTwin, SteelCastTwin, SteelFinishTwin, SteelHsmTwin, SteelMeltTwin } from "@/components/steel-node-twins";
 import {
   MeltshopControlDiagram,
   SteelGenealogyDiagram,
@@ -23,6 +26,7 @@ const views = [
   { id: "meltshop", label: "Meltshop" },
   { id: "operators", label: "Operators" },
   { id: "twin", label: "Digital twin" },
+  { id: "simulator", label: "Simulator" },
   { id: "slides", label: "Slides" },
 ] as const;
 
@@ -563,17 +567,164 @@ function Operators() {
   );
 }
 
-function Twin() {
+function TwinAccordion({
+  id,
+  kicker,
+  summary,
+  open,
+  onToggle,
+  children,
+}: {
+  id?: string;
+  kicker: string;
+  summary: string;
+  open: boolean;
+  onToggle: () => void;
+  children: React.ReactNode;
+}) {
   return (
-    <div className="grid gap-6">
-      <Section kicker="Digital twin · EAF flat-steel mini-mill">
+    <div id={id} className="scroll-mt-24 border border-line bg-surface">
+      <button
+        type="button"
+        onClick={onToggle}
+        aria-expanded={open}
+        className="flex w-full cursor-pointer items-center justify-between gap-4 px-5 py-4 text-left transition-colors hover:bg-background/60 sm:px-7 sm:py-5"
+      >
+        <div className="min-w-0">
+          <p className="flex items-center gap-2 font-mono text-[0.75rem] tracking-[-0.015rem] text-accent uppercase">
+            <span className="size-1.5 shrink-0 bg-accent" aria-hidden />
+            {kicker}
+          </p>
+          <p className="mt-1 text-sm text-muted">{summary}</p>
+        </div>
+        <span className="shrink-0 font-mono text-[0.72rem] text-muted uppercase">{open ? "− Hide" : "+ Open"}</span>
+      </button>
+      {open ? <div className="border-t border-line px-5 pt-6 pb-7 sm:px-7 sm:pb-9">{children}</div> : null}
+    </div>
+  );
+}
+
+function Twin() {
+  const [open, setOpen] = useState<Set<string>>(() => new Set(["chain-twin"]));
+
+  function toggle(id: string) {
+    setOpen((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  }
+
+  function openTwin(id: string) {
+    setOpen((prev) => {
+      if (prev.has(id)) return prev;
+      const next = new Set(prev);
+      next.add(id);
+      return next;
+    });
+  }
+
+  return (
+    <div className="grid gap-4">
+      <TwinAccordion
+        id="chain-twin"
+        kicker="Whole value chain, ore to coil"
+        summary="60-day model of an integrated works — ore yard, coke ovens, blast furnace, BOF, caster, hot mill, and finishing."
+        open={open.has("chain-twin")}
+        onToggle={() => toggle("chain-twin")}
+      >
         <Lede>
-          An abstracted 24-hour model of one plant: scrap is melted in the EAF, refined in two ladle furnaces, cast into slabs, reheated, and rolled into coils that ship as hot band or go on to the cold mill and galvanizing line. Live operations replays the shift; Planning lets you change the levers and see the new schedule, unit loading, and bottleneck.
+          A 60-day model of a mid-size integrated steelworks. Ore and coke feed a blast furnace that runs continuously; hot metal and scrap become heats in the BOF; the caster cuts slabs; the hot strip mill rolls coil; finishing pickles, cold rolls, and coats the share of the book that needs it. Rates are planning figures, not a named plant. Click a facility to see how it is structured and who it coordinates with, and switch on disruptions to watch them move through the yards.
+        </Lede>
+        <div className="mt-8">
+          <SteelChainTwin onOpenTwin={openTwin} />
+        </div>
+      </TwinAccordion>
+      <TwinAccordion
+        id="bf-twin"
+        kicker="Blast furnace, one day"
+        summary="24-hour model of the burden yard, coke ovens, hot-blast stoves, furnace, casthouse, and torpedo ladles."
+        open={open.has("bf-twin")}
+        onToggle={() => toggle("bf-twin")}
+      >
+        <Lede>
+          A 24-hour model of the ironmaking node in the chain above. The furnace runs continuously. Stoves heat the blast, the casthouse taps hot metal into torpedo ladles, and those ladles feed the meltshop. Click a unit to see what it does and who it coordinates with, and try a stove outage or a held runner.
+        </Lede>
+        <div className="mt-8">
+          <SteelBfTwin />
+        </div>
+      </TwinAccordion>
+      <TwinAccordion
+        id="melt-twin"
+        kicker="BOF meltshop, one day"
+        summary="24-hour model of the hot-metal mixer, scrap bay, charging crane, BOF, ladle furnace, and caster handoff."
+        open={open.has("melt-twin")}
+        onToggle={() => toggle("melt-twin")}
+      >
+        <Lede>
+          A 24-hour model of the meltshop node. Hot metal from the furnace waits in the mixer, scrap stretches the charge, the BOF blows a heat, and the ladle furnace trims chemistry and temperature before the caster. Click a unit, and try a BOF stop or a crane hold.
+        </Lede>
+        <div className="mt-8">
+          <SteelMeltTwin />
+        </div>
+      </TwinAccordion>
+      <TwinAccordion
+        id="caster-twin"
+        kicker="Slab caster, one day"
+        summary="24-hour model of the ladle, tundish, mould, strand, cut-off, and slab yard."
+        open={open.has("caster-twin")}
+        onToggle={() => toggle("caster-twin")}
+      >
+        <Lede>
+          A 24-hour model of the caster node. Heats cast back to back on one tundish, the strand is cut into numbered slabs, and the slab yard buffers the hot mill. Click a unit, and try a breakout stop or a shorter sequence.
+        </Lede>
+        <div className="mt-8">
+          <SteelCastTwin />
+        </div>
+      </TwinAccordion>
+      <TwinAccordion
+        id="hsm-twin"
+        kicker="Hot strip mill, one day"
+        summary="24-hour model of the slab yard, reheat furnace, roughing and finishing stands, downcoiler, and roll shop."
+        open={open.has("hsm-twin")}
+        onToggle={() => toggle("hsm-twin")}
+      >
+        <Lede>
+          A 24-hour model of the hot mill node. Slabs are soaked, rolled in a campaign, and coiled. A work-roll change ends the campaign. Click a unit, and try a cobble or a shorter campaign.
+        </Lede>
+        <div className="mt-8">
+          <SteelHsmTwin />
+        </div>
+      </TwinAccordion>
+      <TwinAccordion
+        id="finish-twin"
+        kicker="Finishing, one day"
+        summary="24-hour model of the hot-coil store, pickle line, cold mill, anneal, galvanizing, and dispatch."
+        open={open.has("finish-twin")}
+        onToggle={() => toggle("finish-twin")}
+      >
+        <Lede>
+          A 24-hour model of the finishing node. Hot coil is pickled, the cold share is rolled to gauge, and the coated share goes through galvanizing before dispatch. Click a unit, and try a cold mill or galvanizing stop.
+        </Lede>
+        <div className="mt-8">
+          <SteelFinishTwin />
+        </div>
+      </TwinAccordion>
+      <TwinAccordion
+        id="eaf-twin"
+        kicker="EAF flat-steel mini-mill, one day"
+        summary="The existing 24-hour scrap-route model: EAF, ladle furnaces, caster, reheat, hot mill, cold mill, and galvanizing."
+        open={open.has("eaf-twin")}
+        onToggle={() => toggle("eaf-twin")}
+      >
+        <Lede>
+          An abstracted 24-hour model of one scrap-route plant: scrap is melted in the EAF, refined in two ladle furnaces, cast into slabs, reheated, and rolled into coils that ship as hot band or go on to the cold mill and galvanizing line. Live operations replays the shift; Planning lets you change the levers and see the new schedule, unit loading, and bottleneck.
         </Lede>
         <div className="mt-8">
           <SteelTwin />
         </div>
-      </Section>
+      </TwinAccordion>
     </div>
   );
 }
@@ -609,6 +760,7 @@ export function SteelSwitch() {
         meltshop: <Meltshop />,
         operators: <Operators />,
         twin: <Twin />,
+        simulator: <SteelSimulator />,
         slides: <SteelSlides />,
       }}
     />

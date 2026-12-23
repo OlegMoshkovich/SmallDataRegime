@@ -45,7 +45,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <Header />
         </Suspense>
         <div aria-hidden className="h-[72px] shrink-0" />
-        <main className="min-h-[calc(100svh-72px)]">{children}</main>
+        <main className="min-h-[calc(100svh-72px)] min-w-0">{children}</main>
         <Footer />
         <OfflineRegister />
       </body>

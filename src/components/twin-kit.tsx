@@ -242,13 +242,15 @@ export function createStage(host: HTMLDivElement, { target: [tx, tz], plantWidth
   frame = requestAnimationFrame(loop);
 
   let lastWidth = width;
+  let lastHeight = height;
   const resize = new ResizeObserver(() => {
     const w = host.clientWidth;
     const h = host.clientHeight;
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
-    if (Math.abs(w - lastWidth) > 40) {
+    if (Math.abs(w - lastWidth) > 40 || Math.abs(h - lastHeight) > 40) {
       lastWidth = w;
+      lastHeight = h;
       fit(w / h);
       if (ring.visible && topView) goal = cameraGoal(new THREE.Vector3(ring.position.x, 0, ring.position.z), ring.scale.x);
       else if (!ring.visible) goal = homeGoal();
@@ -371,7 +373,7 @@ export function Gantt({ rows, t, onSeek, label: aria }: { rows: GanttRow[]; t: n
   }
 
   return (
-    <div className="overflow-x-auto border border-line bg-surface">
+    <div className="min-w-0 max-w-full overflow-x-auto border border-line bg-surface">
       <svg ref={svgRef} viewBox={`0 0 1000 ${height}`} className="block h-auto w-full min-w-[48rem] cursor-crosshair" onClick={seek} role="img" aria-label={aria}>
         {Array.from({ length: 13 }, (_, i) => i * 120).map((m) => (
           <g key={m}>

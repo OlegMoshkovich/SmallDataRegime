@@ -736,7 +736,7 @@ const glossary = [
 
 function Overview() {
   return (
-    <div className="grid gap-6">
+    <div className="grid min-w-0 gap-6">
       <Section kicker="Mine to metal">
         <Lede>
           A fully integrated aluminium producer mines bauxite, refines it to
@@ -776,7 +776,7 @@ function Overview() {
 
 function Systems() {
   return (
-    <div className="grid gap-6">
+    <div className="grid min-w-0 gap-6">
       <Section kicker="System map">
         <Lede>
           The systems by level, with vendors commonly found in alumina
@@ -799,7 +799,7 @@ function Systems() {
 
 function Flow() {
   return (
-    <div className="grid gap-6">
+    <div className="grid min-w-0 gap-6">
       <Section kicker="Order to coil">
         <Lede>
           One rolled-products order touches every level. The black path is the
@@ -849,7 +849,7 @@ function Flow() {
 
 function Smelter() {
   return (
-    <div className="grid gap-6">
+    <div className="grid min-w-0 gap-6">
       <Section kicker="The potline">
         <Lede>
           The smelter is the heart of an integrated producer and its most
@@ -888,7 +888,7 @@ function TwinAccordion({
   children: React.ReactNode;
 }) {
   return (
-    <div id={id} className="scroll-mt-24 border border-line bg-surface">
+    <div id={id} className="min-w-0 scroll-mt-24 border border-line bg-surface">
       <button
         type="button"
         onClick={onToggle}
@@ -907,7 +907,7 @@ function TwinAccordion({
         </span>
       </button>
       {open ? (
-        <div className="border-t border-line px-5 pt-6 pb-7 sm:px-7 sm:pb-9">
+        <div className="min-w-0 border-t border-line px-5 pt-6 pb-7 sm:px-7 sm:pb-9">
           {children}
         </div>
       ) : null}
@@ -937,7 +937,7 @@ function Twin() {
   }
 
   return (
-    <div className="grid gap-4">
+    <div className="grid min-w-0 gap-4">
       <TwinAccordion
         id="chain-twin"
         kicker="Whole value chain, mine to customer"
@@ -1082,7 +1082,7 @@ function Operators() {
           {allOpen ? "Collapse all" : "Expand all"}
         </button>
       </div>
-      <div className="mt-8 overflow-x-auto border border-line">
+      <div className="mt-8 min-w-0 max-w-full overflow-x-auto border border-line">
         <table className="w-full min-w-[48rem] border-collapse text-left">
           <thead className="bg-[#f4f3f2] font-mono text-[0.75rem] tracking-[-0.015rem] uppercase">
             <tr>
@@ -1141,7 +1141,7 @@ function Operators() {
                   {open ? (
                     <tr className="border-t border-line bg-background">
                       <td colSpan={5} className="px-4 py-6 lg:px-8">
-                        <div className="grid gap-6 md:grid-cols-2">
+                        <div className="grid min-w-0 gap-6 md:grid-cols-2">
                           <div className="border border-line bg-surface p-4">
                             <p className="font-mono text-[0.7rem] tracking-[-0.015rem] text-muted uppercase">
                               Operations
@@ -1263,7 +1263,7 @@ function Operators() {
 
 function SystemMap() {
   return (
-    <div className="grid gap-6">
+    <div className="grid min-w-0 gap-6">
       <Section kicker="System map · who touches what, and how data moves">
         <Lede>
           One picture of an integrated aluminum producer’s software. Columns

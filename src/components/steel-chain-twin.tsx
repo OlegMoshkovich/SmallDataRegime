@@ -416,7 +416,7 @@ export function SteelChainTwin() {
         <div className="grid min-w-0 gap-4">
       <Plant3D build={buildSteelChain3D} state={{ plan, t }} selected={selected} onPick={(id) => setSelected((prev) => (prev === id ? null : (id as NodeId)))} target={[100, 0]} plantWidth={248} ground={[250, 96]} />
 
-      <div className="overflow-x-auto border border-line bg-[#f9f9f9]">
+      <div className="min-w-0 max-w-full overflow-x-auto border border-line bg-[#f9f9f9]">
         <svg viewBox="0 0 1200 390" className="block h-auto w-full min-w-[64rem]" role="img" aria-label="Steel value chain twin: ore yard, coke ovens, blast furnace, BOF meltshop, slab caster, hot strip mill, finishing, and customers">
           <defs>
             <marker id="sct-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">

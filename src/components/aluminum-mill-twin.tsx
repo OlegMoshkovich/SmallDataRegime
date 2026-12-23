@@ -215,7 +215,7 @@ export function AluminumMillTwin() {
 
       <Plant3D build={buildMill3D} state={{ plan, t }} selected={selected} onPick={(id) => toggle(id as UnitId)} target={[52, 0]} plantWidth={116} ground={[150, 80]} />
 
-      <div className="overflow-x-auto border border-line bg-[#f9f9f9]">
+      <div className="min-w-0 max-w-full overflow-x-auto border border-line bg-[#f9f9f9]">
         <svg viewBox="0 0 1200 412" className="block h-auto w-full min-w-[64rem]" role="img" aria-label="Rolling mill twin: slab trains, slab yard, scalper, preheat furnaces, hot mill, coil store, cold mill, finishing, and dispatch">
             <ArrowDefs id="mlt-arrow" />
 

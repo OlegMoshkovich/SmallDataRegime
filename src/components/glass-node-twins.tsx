@@ -64,7 +64,7 @@ export function GlassBatchTwin() {
     <div className="grid grid-cols-[minmax(0,1fr)] gap-4">
       <ClockBar clockState={clk} note="24-hour batch day · live clock" />
       <Plant3D build={buildBatch3D} state={{ plan, t }} selected={selected} onPick={toggle} target={[46, -1]} plantWidth={116} ground={[128, 60]} reach={74} />
-      <div className="overflow-x-auto border border-line bg-[#f9f9f9]">
+      <div className="min-w-0 max-w-full overflow-x-auto border border-line bg-[#f9f9f9]">
         <svg viewBox="0 0 1000 220" className="block h-auto w-full min-w-[56rem]" role="img" aria-label="Batch house twin: silos, cullet, mixer, day bin, and furnace">
           <ArrowDefs id="batch-arrow" />
           <UnitBox b={boxes.mes} on={selected === "mes"} onClick={() => toggle("mes")} name="Batch MES · recipe and weigh list" sub="pull, cullet share, silo cover" />
@@ -161,7 +161,7 @@ export function GlassFurnaceTwin() {
     <div className="grid grid-cols-[minmax(0,1fr)] gap-4">
       <ClockBar clockState={clk} note="24-hour furnace day · live clock" />
       <Plant3D build={buildFurnace3D} state={{ plan, t }} selected={selected} onPick={toggle} target={[52, 0]} plantWidth={128} ground={[138, 64]} reach={80} />
-      <div className="overflow-x-auto border border-line bg-[#f9f9f9]">
+      <div className="min-w-0 max-w-full overflow-x-auto border border-line bg-[#f9f9f9]">
         <svg viewBox="0 0 1060 220" className="block h-auto w-full min-w-[56rem]" role="img" aria-label="Furnace twin: doghouse, tank, regenerators, boost, canal, and tin bath">
           <ArrowDefs id="furnace-arrow" />
           <UnitBox b={boxes.mes} on={selected === "mes"} onClick={() => toggle("mes")} name="Furnace DCS · firing and pull" sub="crown, boost, reversal, canal" />
@@ -252,7 +252,7 @@ export function GlassFloatTwin() {
     <div className="grid grid-cols-[minmax(0,1fr)] gap-4">
       <ClockBar clockState={clk} note="24-hour forming day · live clock" />
       <Plant3D build={buildFloat3D} state={{ plan, t }} selected={selected} onPick={toggle} target={[54, -1]} plantWidth={130} ground={[140, 58]} reach={78} />
-      <div className="overflow-x-auto border border-line bg-[#f9f9f9]">
+      <div className="min-w-0 max-w-full overflow-x-auto border border-line bg-[#f9f9f9]">
         <svg viewBox="0 0 880 220" className="block h-auto w-full min-w-[52rem]" role="img" aria-label="Float forming twin: canal, tin bath, lehr, and cold end">
           <ArrowDefs id="float-arrow" />
           <UnitBox b={boxes.mes} on={selected === "mes"} onClick={() => toggle("mes")} name="Forming MES · thickness and speed" sub="pull, thickness, lehr curve" />
@@ -345,7 +345,7 @@ export function GlassColdTwin() {
     <div className="grid grid-cols-[minmax(0,1fr)] gap-4">
       <ClockBar clockState={clk} note="24-hour cold-end day · live clock" />
       <Plant3D build={buildCold3D} state={{ plan, t }} selected={selected} onPick={toggle} target={[48, 2]} plantWidth={122} ground={[132, 62]} reach={74} />
-      <div className="overflow-x-auto border border-line bg-[#f9f9f9]">
+      <div className="min-w-0 max-w-full overflow-x-auto border border-line bg-[#f9f9f9]">
         <svg viewBox="0 0 980 220" className="block h-auto w-full min-w-[56rem]" role="img" aria-label="Cold end twin: scanner, cutter, stacker, cullet, and finishing">
           <ArrowDefs id="cold-arrow" />
           <UnitBox b={boxes.mes} on={selected === "mes"} onClick={() => toggle("mes")} name="Cold-end MES · cutting plan" sub="yield, rejects, jumbo packs" />
@@ -435,7 +435,7 @@ export function GlassFinishTwin() {
     <div className="grid grid-cols-[minmax(0,1fr)] gap-4">
       <ClockBar clockState={clk} note="24-hour finishing day · live clock" />
       <Plant3D build={buildFinish3D} state={{ plan, t }} selected={selected} onPick={toggle} target={[48, 2]} plantWidth={122} ground={[132, 62]} reach={74} />
-      <div className="overflow-x-auto border border-line bg-[#f9f9f9]">
+      <div className="min-w-0 max-w-full overflow-x-auto border border-line bg-[#f9f9f9]">
         <svg viewBox="0 0 980 220" className="block h-auto w-full min-w-[56rem]" role="img" aria-label="Finishing twin: jumbo store, coater, laminating line, autoclave, and yard">
           <ArrowDefs id="finish-arrow" />
           <UnitBox b={boxes.mes} on={selected === "mes"} onClick={() => toggle("mes")} name="Finishing MES · coat and laminate" sub="coated share, autoclave cycle" />

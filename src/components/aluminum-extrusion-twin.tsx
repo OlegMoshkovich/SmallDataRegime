@@ -232,7 +232,7 @@ export function AluminumExtrusionTwin() {
 
       <Plant3D build={buildExtrusion3D} state={{ plan, t }} selected={selected} onPick={(id) => toggle(id as UnitId)} target={[70, -2]} plantWidth={152} ground={[180, 80]} />
 
-      <div className="overflow-x-auto border border-line bg-[#f9f9f9]">
+      <div className="min-w-0 max-w-full overflow-x-auto border border-line bg-[#f9f9f9]">
         <svg viewBox="0 0 1200 412" className="block h-auto w-full min-w-[64rem]" role="img" aria-label="Extrusion twin: billet trucks, billet store, log heaters, two presses, die shop, cooling, saw, ageing ovens, packing, and dispatch">
           <ArrowDefs id="ext-arrow" />
 

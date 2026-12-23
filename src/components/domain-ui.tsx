@@ -16,7 +16,7 @@ export function Section({
   children: ReactNode;
 }) {
   return (
-    <section className="w-full border border-line bg-surface px-4 py-8 lg:px-8 lg:py-10">
+    <section className="w-full min-w-0 border border-line bg-surface px-4 py-8 lg:px-8 lg:py-10">
       <p className="flex items-center gap-2 font-mono text-[0.75rem] tracking-[-0.015rem] text-accent uppercase">
         <span className="size-1.5 bg-accent" aria-hidden />
         {kicker}
@@ -92,7 +92,7 @@ export function Cards({
   items: readonly { title: string; body: string }[];
 }) {
   return (
-    <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+    <div className="mt-8 grid min-w-0 gap-3 sm:grid-cols-2 lg:grid-cols-3">
       {items.map((item) => (
         <div key={item.title} className="border border-line px-4 py-4">
           <p className="font-mono text-[0.75rem] tracking-[-0.015rem] uppercase">
@@ -113,7 +113,7 @@ export function Facts({
   items: readonly (readonly [string, string])[];
 }) {
   return (
-    <dl className="mt-8 grid gap-px border border-line bg-line sm:grid-cols-2 lg:grid-cols-4">
+    <dl className="mt-8 grid min-w-0 gap-px border border-line bg-line sm:grid-cols-2 lg:grid-cols-4">
       {items.map(([value, label]) => (
         <div key={label} className="bg-surface px-4 py-4">
           <dt className="text-2xl tracking-[-0.03em]">{value}</dt>
@@ -182,12 +182,12 @@ export function DomainShell<T extends string>({
 
   return (
     <div className="min-w-0">
-      <div className="mb-4 flex flex-wrap items-center gap-4">
+      <div className="mb-4 flex min-w-0 flex-col gap-3 lg:flex-row lg:flex-wrap lg:items-center lg:gap-4">
         <p className="font-mono text-[0.75rem] tracking-[-0.015rem] text-muted uppercase">
           {title}
         </p>
         <div
-          className="ml-auto flex w-fit max-w-full flex-wrap justify-end gap-2 lg:gap-0 lg:border lg:border-line"
+          className="flex w-full min-w-0 flex-wrap justify-start gap-2 lg:ml-auto lg:w-fit lg:justify-end lg:gap-0 lg:border lg:border-line"
           role="group"
           aria-label={label}
         >

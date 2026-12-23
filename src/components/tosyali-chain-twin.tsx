@@ -25,24 +25,29 @@ import { GlossaryText } from "@/components/glossary-tooltip";
 import { Lever, Stat, Swatch, Toggle, buttonBase } from "@/components/twin-kit";
 import { Plant3D } from "@/components/plant-3d";
 import { buildTosyaliChain3D } from "@/components/tosyali-chain-3d";
+import { buildTosyaliFacility3D } from "@/components/tosyali-facility-3d";
+import { buildQuantumMeltshop3D } from "@/components/quantum-meltshop-3d";
+import { QuantumMeltshopPanel } from "@/components/quantum-meltshop-panel";
+import { advance, create as createMeltshop, type MeltState } from "@/lib/meltshop-twin";
+import { TosyaliInnerDiagram, innerMap, innerProcess, type TosyaliFacilityId } from "@/components/tosyali-inner";
 
-type NodeId =
-  | "erp"
-  | "logistics"
-  | "scrap"
-  | "pellet"
-  | "dri"
-  | "algeria"
-  | "algalgav"
-  | "iskenderun"
-  | "flatmill"
-  | "osmaniye"
-  | "toyo"
-  | "spain"
-  | "solar"
-  | "libya"
-  | "senegal"
-  | "customers";
+type NodeId = TosyaliFacilityId;
+
+function quantumProcessId(id: string) {
+  if (id === "scrap") return "isk-scrap";
+  if (id === "f1" || id === "f2" || id === "ladles") return "isk-eaf";
+  if (id === "caster") return "isk-cast";
+  if (id === "slabs") return "isk-slab";
+  return id;
+}
+
+function quantumUnitId(id: string | null) {
+  if (id === "isk-scrap") return "scrap";
+  if (id === "isk-eaf") return "f1";
+  if (id === "isk-cast") return "caster";
+  if (id === "isk-slab") return "slabs";
+  return id;
+}
 
 type Box = { x: number; y: number; w: number; h: number };
 
@@ -59,6 +64,7 @@ type Facility = {
   buffer: string;
   coordinates: string;
   systems: string;
+  importance: 1 | 2 | 3 | 4 | 5;
 };
 
 const ACCENT = "#FF5C00";
@@ -79,6 +85,7 @@ const facilities: Facility[] = [
     buffer: "Working capital in scrap, slabs, billets, and coils",
     coordinates: "SAP S/4HANA went live at the start of 2023. S&OP sets the monthly envelope; each works then plans its heats, casts, and campaigns inside that envelope.",
     systems: "SAP S/4HANA, production planning, variant pricing",
+    importance: 5,
   },
   {
     id: "logistics",
@@ -93,6 +100,7 @@ const facilities: Facility[] = [
     buffer: "Scrap yard, counted in days of melt cover",
     coordinates: "Watches days of scrap cover. A held cargo does not stop the EAFs at once; the yard is drawn down, and only then is the charge cut.",
     systems: "Transport management, yard system, ERP shipping",
+    importance: 4,
   },
   {
     id: "pellet",
@@ -107,6 +115,7 @@ const facilities: Facility[] = [
     buffer: "Pellet stock ahead of the shafts",
     coordinates: "Keeps the DRI modules on a steady feed. A pellet shortfall shows up as a slower shaft, then as less hot DRI at the EAF.",
     systems: "Pellet plant control, yard system, LIMS",
+    importance: 3,
   },
   {
     id: "dri",
@@ -121,6 +130,7 @@ const facilities: Facility[] = [
     buffer: "Hot DRI, held only briefly",
     coordinates: "Hot DRI is conveyed into the EAF. Module 2 produced 2.43 million tonnes in 2025. When the shaft slows, the meltshop raises the scrap share.",
     systems: "MIDREX Level 2, Paul Wurth, DRI handling",
+    importance: 5,
   },
   {
     id: "algeria",
@@ -135,6 +145,7 @@ const facilities: Facility[] = [
     buffer: "DRI and scrap at the meltshop",
     coordinates: "Runs the DRI-EAF route. The charge mix sets metallic yield, kWh/t, and chemistry. EU exports of finished sheet started from this works in 2026.",
     systems: "Meltshop Level 2, caster and mill control, MES",
+    importance: 4,
   },
   {
     id: "algalgav",
@@ -149,6 +160,7 @@ const facilities: Facility[] = [
     buffer: "Finished coil before dispatch",
     coordinates: "The line started in 2026. It pulls coil against the export book; when it stops, Algeria ships more uncoated coil.",
     systems: "Coating Level 2, quality, ERP shipping",
+    importance: 3,
   },
   {
     id: "scrap",
@@ -163,6 +175,7 @@ const facilities: Facility[] = [
     buffer: "Days of scrap cover",
     coordinates: "Feeds both Turkish melt routes. Cover under a few days is the signal back to the raw-material desk.",
     systems: "Scrap-yard management, ERP purchasing",
+    importance: 5,
   },
   {
     id: "iskenderun",
@@ -177,6 +190,7 @@ const facilities: Facility[] = [
     buffer: "None for liquid steel: a stopped caster backs up the meltshop",
     coordinates: "Commissioned in 2023. The Quantum furnaces set the flat-works rate. A caster stop leaves liquid steel with nowhere to go.",
     systems: "Primetals Level 2, scrap-yard management, charging, oxygen injection",
+    importance: 5,
   },
   {
     id: "flatmill",
@@ -191,6 +205,7 @@ const facilities: Facility[] = [
     buffer: "Slab yard",
     coordinates: "Pulls slabs against the flat book. A mill stop fills the slab yard because the Quantum furnaces cannot simply pause.",
     systems: "Mill Level 2, rolling MES, ERP",
+    importance: 4,
   },
   {
     id: "osmaniye",
@@ -205,6 +220,7 @@ const facilities: Facility[] = [
     buffer: "Billet stock",
     coordinates: "Sarıseki runs SMS Level 2 on three ladle furnaces and a seven-strand caster, with electrode regulation, temperature tracking, and slice-by-slice quality prediction.",
     systems: "SMS Level 2, ladle furnace control, long-product MES",
+    importance: 4,
   },
   {
     id: "toyo",
@@ -219,6 +235,7 @@ const facilities: Facility[] = [
     buffer: "Hot-coil and finished-coil stores",
     coordinates: "Only the finished share of the flat book comes here. The rest ships as hot band. An outage stops coated sheet and leaves hot coil in the store.",
     systems: "Cold-mill and coating Level 2, quality, MES",
+    importance: 4,
   },
   {
     id: "spain",
@@ -233,6 +250,7 @@ const facilities: Facility[] = [
     buffer: "Coil ahead of the mill",
     coordinates: "A downstream mill, separate from the Turkish and Algerian works. It pulls coil against its own pipe orders.",
     systems: "Pipe-mill control, ERP",
+    importance: 3,
   },
   {
     id: "customers",
@@ -247,6 +265,7 @@ const facilities: Facility[] = [
     buffer: "Finished stock at each works",
     coordinates: "Orders set the finishing share and, through S&OP, the melt rate at each works.",
     systems: "ERP shipping, customer orders",
+    importance: 4,
   },
   {
     id: "solar",
@@ -261,6 +280,7 @@ const facilities: Facility[] = [
     buffer: "None: melt power is used as it is generated",
     coordinates: "Solar does not replace the grid. The planning problem is matching melt windows to solar output and the tariff.",
     systems: "Energy management, meltshop power control",
+    importance: 2,
   },
   {
     id: "libya",
@@ -275,6 +295,7 @@ const facilities: Facility[] = [
     buffer: "Not yet a producing buffer",
     coordinates: "Shown so the group chain is complete. It does not feed the EAFs inside this horizon.",
     systems: "Project controls",
+    importance: 1,
   },
   {
     id: "senegal",
@@ -289,11 +310,62 @@ const facilities: Facility[] = [
     buffer: "Not yet a producing buffer",
     coordinates: "A designed long-product works, not part of the running 60-day balance.",
     systems: "Project controls",
+    importance: 1,
   },
 ];
 
 const byId = Object.fromEntries(facilities.map((f) => [f.id, f])) as Record<NodeId, Facility>;
 const cx = (b: Box) => b.x + b.w / 2;
+
+function ImportanceDots({ box, score, dark }: { box: Box; score: number; dark: boolean }) {
+  const gap = 5.4;
+  const width = gap * 4;
+  const x0 = box.x + box.w - 8 - width;
+  const y = box.y + 11;
+  return (
+    <g aria-label={`Importance ${score} of 5`}>
+      <title>{`Importance ${score} of 5`}</title>
+      {Array.from({ length: 5 }, (_, i) => {
+        const filled = i < score;
+        return (
+          <circle
+            key={i}
+            cx={x0 + i * gap}
+            cy={y}
+            r={2}
+            fill={filled ? (dark ? "#ffffff" : ACCENT) : dark ? "rgba(255,255,255,0.22)" : "#ece9e7"}
+            stroke={filled ? (dark ? "#ffffff" : ACCENT) : dark ? "rgba(255,255,255,0.5)" : LINE}
+            strokeWidth={0.6}
+          />
+        );
+      })}
+    </g>
+  );
+}
+
+function OpenInside({ box, dark, onOpen }: { box: Box; dark: boolean; onOpen: () => void }) {
+  const w = 46;
+  const h = 12;
+  const x = box.x + box.w - 6 - w;
+  const y = box.y + box.h - h - 4;
+  return (
+    <g
+      className="cursor-pointer"
+      role="button"
+      aria-label="Open the processes inside"
+      onClick={(e) => {
+        e.stopPropagation();
+        onOpen();
+      }}
+    >
+      <title>Open the processes inside</title>
+      <rect x={x} y={y} width={w} height={h} fill="transparent" />
+      <text x={box.x + box.w - 8} y={y + 9} textAnchor="end" className={`font-mono text-[7px] uppercase ${dark ? "fill-white" : "fill-accent"}`}>
+        inside →
+      </text>
+    </g>
+  );
+}
 
 const sites = [
   { label: "Türkiye yards", x0: 8, x1: 194 },
@@ -372,10 +444,10 @@ function rateFor(id: NodeId, d: TosyaliDay): string {
 }
 
 const speeds = [
-  { label: "0.5×", daysPerSecond: 0.25 },
-  { label: "1×", daysPerSecond: 0.5 },
-  { label: "3×", daysPerSecond: 1.5 },
-  { label: "10×", daysPerSecond: 5 },
+  { label: "0.5×", daysPerSecond: 0.25, meltMinutesPerSecond: 2 },
+  { label: "1×", daysPerSecond: 0.5, meltMinutesPerSecond: 6 },
+  { label: "3×", daysPerSecond: 1.5, meltMinutesPerSecond: 18 },
+  { label: "10×", daysPerSecond: 5, meltMinutesPerSecond: 48 },
 ] as const;
 
 const cadence: [string, string, string][] = [
@@ -425,6 +497,52 @@ function revealDescriptionStep(panel: HTMLElement, id: string) {
   step.scrollIntoView({ block: "center", behavior: "smooth" });
 }
 
+function InnerDescription({
+  facilityId,
+  facilityName,
+  activeId,
+  onOpen,
+}: {
+  facilityId: NodeId;
+  facilityName: string;
+  activeId: string | null;
+  onOpen: (id: string) => void;
+}) {
+  const map = innerMap(facilityId);
+  return (
+    <div className="border border-line bg-surface p-5 sm:p-7">
+      <p className="font-mono text-[0.7rem] tracking-[-0.015rem] text-accent uppercase">Inside · {facilityName}</p>
+      <p className="mt-3 max-w-3xl text-sm leading-relaxed text-foreground">
+        <GlossaryText>{map.note}</GlossaryText>
+      </p>
+      <ol className="mt-6 grid gap-5">
+        {map.nodes.map((step, i) => {
+          const on = activeId === step.id;
+          return (
+            <li
+              key={step.id}
+              data-step={step.id}
+              aria-current={on ? "true" : undefined}
+              className={`grid gap-1 border-t pt-4 sm:grid-cols-[2.5rem_minmax(0,1fr)] ${on ? "border-accent bg-[#fff1e8] px-3" : "border-line"}`}
+            >
+              <span className={`font-mono text-[0.75rem] ${on ? "text-accent" : "text-muted"}`}>{String(i + 1).padStart(2, "0")}</span>
+              <div>
+                <p className="text-base tracking-[-0.02em] text-foreground">
+                  <button type="button" onClick={() => onOpen(step.id)} className="text-accent underline decoration-accent/40 underline-offset-2 hover:decoration-accent">
+                    {step.name}
+                  </button>
+                </p>
+                <p className="mt-1 text-sm leading-relaxed text-foreground"><GlossaryText>{step.happens}</GlossaryText></p>
+                <p className="mt-1 text-sm leading-relaxed text-muted"><GlossaryText>{`Leaves this step: ${step.outputs}`}</GlossaryText></p>
+              </div>
+            </li>
+          );
+        })}
+      </ol>
+    </div>
+  );
+}
+
 function ProcessDescription({ onOpen, activeId }: { onOpen: (id: NodeId) => void; activeId: NodeId | null }) {
   return (
     <div className="border border-line bg-surface p-5 sm:p-7">
@@ -468,18 +586,26 @@ export function TosyaliChainTwin() {
   const [playing, setPlaying] = useState(true);
   const [speed, setSpeed] = useState(1);
   const [selected, setSelected] = useState<NodeId | null>(null);
+  const [drill, setDrill] = useState<NodeId | null>(null);
+  const [expanded, setExpanded] = useState<NodeId | null>(null);
+  const [innerSelected, setInnerSelected] = useState<string | null>(null);
   const [descriptionOpen, setDescriptionOpen] = useState(false);
   const descriptionRef = useRef<HTMLDivElement>(null);
-  const live = useRef({ playing, speed });
+  const live = useRef({ playing, speed, expanded: null as NodeId | null });
+  const shop = useRef<MeltState>(createMeltshop());
+  const [shopTick, setShopTick] = useState(0);
+  const shopPaint = useRef(0);
 
   useEffect(() => {
-    live.current = { playing, speed };
-  }, [playing, speed]);
+    live.current = { playing, speed, expanded };
+  }, [playing, speed, expanded]);
 
   useEffect(() => {
-    if (!descriptionOpen || !selected || !descriptionRef.current) return;
-    revealDescriptionStep(descriptionRef.current, selected);
-  }, [descriptionOpen, selected]);
+    if (!descriptionOpen || !descriptionRef.current) return;
+    const stepId = expanded || drill ? innerSelected : selected;
+    if (!stepId) return;
+    revealDescriptionStep(descriptionRef.current, stepId);
+  }, [descriptionOpen, selected, drill, expanded, innerSelected]);
 
   useEffect(() => {
     let raf = 0;
@@ -488,6 +614,13 @@ export function TosyaliChainTwin() {
       const dt = Math.max(0, Math.min((now - last) / 1000, 0.1));
       last = now;
       if (live.current.playing) setT((prev) => (prev + dt * speeds[live.current.speed].daysPerSecond) % HORIZON_DAYS);
+      if (live.current.playing && live.current.expanded === "iskenderun") {
+        advance(shop.current, dt * speeds[live.current.speed].meltMinutesPerSecond);
+        if (now - shopPaint.current > 120) {
+          shopPaint.current = now;
+          setShopTick((n) => n + 1);
+        }
+      }
       raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
@@ -499,7 +632,35 @@ export function TosyaliChainTwin() {
   const day = plan.days[dayIndex];
   const alerts = tosyaliAlerts(plan, dayIndex);
   const detail = selected ? byId[selected] : null;
+  const expandedFacility = expanded ? byId[expanded] : null;
+  const processFacility = expanded ?? drill;
+  const processUnit = processFacility ? byId[processFacility] : null;
+  const innerDetail = processFacility && innerSelected ? innerProcess(processFacility, innerSelected) : null;
   const scrapDays = scrapDaysOf(day, scenario);
+  const openFacility = (id: NodeId | null) => {
+    setSelected(id);
+    setDrill(null);
+    setExpanded(null);
+    setInnerSelected(null);
+  };
+  const enterDrill = (id: NodeId) => {
+    setSelected(id);
+    setDrill(id);
+    setInnerSelected(null);
+    if (expanded && expanded !== id) setExpanded(null);
+  };
+  const openExpanded = (id: NodeId) => {
+    setSelected(id);
+    setExpanded(id);
+    setInnerSelected(null);
+    if (id === "iskenderun") {
+      shop.current = createMeltshop();
+      setShopTick((n) => n + 1);
+    }
+  };
+  const quantumOpen = expanded === "iskenderun";
+  const shopView = shop.current;
+  void shopTick;
 
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-4">
@@ -520,23 +681,126 @@ export function TosyaliChainTwin() {
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="font-mono text-[0.7rem] tracking-[-0.015rem] text-muted uppercase">{descriptionOpen ? "Description · click a name to open that unit on the diagram" : "Diagram · click a unit for its place in the chain"}</p>
-        <button
-          type="button"
-          aria-pressed={descriptionOpen}
-          onClick={() => setDescriptionOpen((open) => !open)}
-          className={`h-[31px] border border-line px-3.5 font-mono text-[0.75rem] tracking-[-0.015rem] uppercase ${descriptionOpen ? "bg-foreground text-background" : "bg-surface text-muted"}`}
-        >
-          Description
-        </button>
+        <p className="font-mono text-[0.7rem] tracking-[-0.015rem] text-muted uppercase">
+          {processUnit
+            ? descriptionOpen
+              ? `Description · processes inside ${processUnit.name}`
+              : `Inside ${processUnit.name} · click a process`
+            : descriptionOpen
+              ? "Description · click a name to open that unit on the diagram"
+              : "Diagram · click a unit for its place in the chain"}
+        </p>
+        <div className="flex flex-wrap items-center gap-2">
+          {expanded ? (
+            <button type="button" onClick={() => { setExpanded(null); setInnerSelected(null); }} className={`${buttonBase} bg-foreground text-background hover:border-accent hover:bg-accent`}>
+              Group view
+            </button>
+          ) : detail && !drill ? (
+            <button type="button" onClick={() => openExpanded(detail.id)} className={`${buttonBase} bg-foreground text-background hover:border-accent hover:bg-accent`}>
+              See the expanded view
+            </button>
+          ) : null}
+          <button
+            type="button"
+            aria-pressed={descriptionOpen}
+            onClick={() => setDescriptionOpen((open) => !open)}
+            className={`h-[31px] border border-line px-3.5 font-mono text-[0.75rem] tracking-[-0.015rem] uppercase ${descriptionOpen ? "bg-foreground text-background" : "bg-surface text-muted"}`}
+          >
+            Description
+          </button>
+        </div>
       </div>
 
       <div className={descriptionOpen ? "grid items-start gap-4 xl:grid-cols-2" : "grid gap-4"}>
         <div className="grid min-w-0 gap-4">
-      <Plant3D build={buildTosyaliChain3D} state={{ plan, t }} selected={selected} onPick={(id) => setSelected((prev) => (prev === id ? null : (id as NodeId)))} target={[168, 4]} plantWidth={390} ground={[400, 148]} />
+      {expanded && expandedFacility ? (
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <button type="button" onClick={() => { setExpanded(null); setInnerSelected(null); }} className="font-mono text-[0.7rem] tracking-[-0.015rem] text-muted uppercase hover:text-foreground">
+            ← Back to the group plant
+          </button>
+          <p className="font-mono text-[0.7rem] tracking-[-0.015rem] text-muted uppercase">
+            {quantumOpen ? "Expanded view · Quantum meltshop" : `Expanded view · ${expandedFacility.name}`}
+          </p>
+        </div>
+      ) : null}
+      {quantumOpen ? (
+        <Plant3D
+          key="quantum-melt"
+          build={buildQuantumMeltshop3D}
+          state={{ shop: shopView }}
+          selected={quantumUnitId(innerSelected)}
+          onPick={(id) => {
+            const processId = quantumProcessId(id);
+            setInnerSelected((prev) => (prev === processId ? null : processId));
+          }}
+          target={[11, 0]}
+          plantWidth={104}
+          ground={[116, 50]}
+          className="h-[22rem] md:h-[34rem]"
+        />
+      ) : (
+        <Plant3D
+          key={expanded ?? "group"}
+          build={expanded ? buildTosyaliFacility3D(expanded) : buildTosyaliChain3D}
+          state={{ plan, t }}
+          selected={expanded ? innerSelected : selected}
+          onPick={(id) => {
+            if (expanded) setInnerSelected((prev) => (prev === id ? null : id));
+            else openFacility(selected === id ? null : (id as NodeId));
+          }}
+          target={expanded ? [0, 0] : [168, 4]}
+          plantWidth={expanded ? 128 : 390}
+          ground={expanded ? [150, 72] : [400, 148]}
+          reach={expanded ? 78 : undefined}
+        />
+      )}
+      {quantumOpen ? (
+        <QuantumMeltshopPanel
+          shop={shopView}
+          onParam={(key, value) => {
+            shop.current.P[key] = value;
+            setShopTick((n) => n + 1);
+          }}
+          onFault={(key, value) => {
+            shop.current.fault[key] = value;
+            setShopTick((n) => n + 1);
+          }}
+          onReset={() => {
+            shop.current = createMeltshop();
+            setShopTick((n) => n + 1);
+          }}
+        />
+      ) : null}
+      {processFacility && processUnit ? (
+        <>
+          {drill && !expanded ? (
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <button type="button" onClick={() => { setDrill(null); setInnerSelected(null); }} className="font-mono text-[0.7rem] tracking-[-0.015rem] text-muted uppercase hover:text-foreground">
+                ← Back to the group chain
+              </button>
+              <div className="flex flex-wrap items-center gap-2">
+                <button type="button" onClick={() => openExpanded(processFacility)} className={`${buttonBase} bg-foreground text-background hover:border-accent hover:bg-accent`}>
+                  See the expanded view
+                </button>
+                <p className="font-mono text-[0.7rem] tracking-[-0.015rem] text-muted uppercase">Processes inside {processUnit.name}</p>
+              </div>
+            </div>
+          ) : (
+            <p className="font-mono text-[0.7rem] tracking-[-0.015rem] text-muted uppercase">Processes inside {processUnit.name}</p>
+          )}
+          <p className="font-mono text-[0.7rem] tracking-[-0.015rem] text-muted uppercase">{innerMap(processFacility).note}</p>
+          <TosyaliInnerDiagram facilityId={processFacility} facilityName={processUnit.name} day={day} t={t} selected={innerSelected} onSelect={setInnerSelected} />
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2 font-mono text-[0.7rem] tracking-[-0.015rem] text-faint uppercase">
+            <Swatch color={ACCENT}>coordination layer and the main process link</Swatch>
+            <Swatch color={INK}>material moving through the unit</Swatch>
+            <span className="ml-auto text-muted normal-case">Click any process</span>
+          </div>
+        </>
+      ) : (
+        <>
       <p className="font-mono text-[0.7rem] tracking-[-0.015rem] text-muted uppercase">Dashed lines are the links: pellet to DRI, hot DRI to the Algeria EAF, scrap to Quantum and Osmaniye, slab to the flat mill, coil to Toyo in Osmaniye and to the Spain pipe mill, bar and finished coil to customers. Toyo sits inside Türkiye.</p>
 
-      <div className="overflow-x-auto border border-line bg-[#f9f9f9]">
+      <div className="min-w-0 max-w-full overflow-x-auto border border-line bg-[#f9f9f9]">
           <svg viewBox="0 0 1240 640" className="block h-auto w-full min-w-[64rem]" role="img" aria-label="Tosyalı operations twin: Algeria DRI route, İskenderun, Osmaniye, Toyo, Spain pipe, and customers">
           <defs>
             <marker id="tct-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
@@ -563,7 +827,7 @@ export function TosyaliChainTwin() {
             const f = byId[id];
             const on = selected === id;
             return (
-              <g key={id} className="cursor-pointer" onClick={() => setSelected(on ? null : id)}>
+                <g key={id} className="cursor-pointer" onClick={() => openFacility(on ? null : id)}>
                 <rect x={f.box.x} y={f.box.y} width={f.box.w} height={f.box.h} fill={on ? "#fff1e8" : "#ffffff"} stroke={ACCENT} strokeWidth={on ? 1.8 : 1} />
                 <text x={f.box.x + 12} y={f.box.y + 16} className="fill-accent font-mono text-[10px] uppercase">
                   {f.name}
@@ -571,6 +835,8 @@ export function TosyaliChainTwin() {
                 <text x={f.box.x + 12} y={f.box.y + 29} className="fill-muted font-mono text-[9px]">
                   {f.sub}
                 </text>
+                <ImportanceDots box={f.box} score={f.importance} dark={false} />
+                <OpenInside box={f.box} dark={false} onOpen={() => enterDrill(id)} />
               </g>
             );
           })}
@@ -611,11 +877,12 @@ export function TosyaliChainTwin() {
                 (f.id === "toyo" && day.toyo === 0 && scenario.toyoOutage) ||
                 (f.id === "scrap" && scrapDays < 4);
               return (
-                <g key={f.id} className="cursor-pointer" onClick={() => setSelected(on ? null : f.id)}>
+                <g key={f.id} className="cursor-pointer" onClick={() => openFacility(on ? null : f.id)}>
                   <rect x={f.box.x} y={f.box.y} width={f.box.w} height={f.box.h} fill={on ? INK : "#ffffff"} stroke={stopped ? "#d11a1a" : on ? INK : LINE} strokeWidth={stopped ? 1.8 : 1} />
                   <text x={f.box.x + 10} y={f.box.y + 18} className={`text-[11px] ${on ? "fill-white" : "fill-foreground"}`}>
                     {f.name}
                   </text>
+                  <ImportanceDots box={f.box} score={f.importance} dark={on} />
                   <text x={f.box.x + 10} y={f.box.y + 31} className={`font-mono text-[8.5px] ${on ? "fill-white/70" : "fill-muted"}`}>
                     {f.sub}
                   </text>
@@ -637,10 +904,11 @@ export function TosyaliChainTwin() {
                       <text x={f.box.x + 10} y={f.box.y + f.box.h - 22} className={`font-mono text-[8.5px] ${on ? "fill-white/80" : gauge.warn ? "fill-[#d11a1a]" : "fill-muted"}`}>
                         {gauge.label}
                       </text>
-                      <rect x={f.box.x + 10} y={f.box.y + f.box.h - 14} width={f.box.w - 20} height={7} fill={on ? "#3a3836" : "#eeecea"} />
-                      <rect x={f.box.x + 10} y={f.box.y + f.box.h - 14} width={Math.max(0, Math.min(1, gauge.value / gauge.cap)) * (f.box.w - 20)} height={7} fill={gauge.warn ? "#d11a1a" : "#8a8582"} />
+                      <rect x={f.box.x + 10} y={f.box.y + f.box.h - 14} width={f.box.w - 64} height={7} fill={on ? "#3a3836" : "#eeecea"} />
+                      <rect x={f.box.x + 10} y={f.box.y + f.box.h - 14} width={Math.max(0, Math.min(1, gauge.value / gauge.cap)) * (f.box.w - 64)} height={7} fill={gauge.warn ? "#d11a1a" : "#8a8582"} />
                     </g>
                   ) : null}
+                  <OpenInside box={f.box} dark={on} onOpen={() => enterDrill(f.id)} />
                 </g>
               );
             })}
@@ -666,26 +934,67 @@ export function TosyaliChainTwin() {
         <span className="flex items-center gap-1.5">
           <span className="h-0 w-4 border-t border-dashed border-[#8a8582]" /> site boundary
         </span>
-        <span className="ml-auto text-muted normal-case">Click any facility or planning layer</span>
+        <span className="text-muted normal-case">Dots · importance, 5 is highest</span>
+        <span className="ml-auto text-muted normal-case">Inside → opens the processes in that node</span>
       </div>
+        </>
+      )}
         </div>
         {descriptionOpen ? (
           <div ref={descriptionRef} className="min-w-0 xl:sticky xl:top-24 xl:max-h-[calc(100svh-7rem)] xl:overflow-y-auto">
-            <ProcessDescription activeId={selected} onOpen={(id) => setSelected(id)} />
+            {processFacility && processUnit ? (
+              <InnerDescription facilityId={processFacility} facilityName={processUnit.name} activeId={innerSelected} onOpen={setInnerSelected} />
+            ) : (
+              <ProcessDescription activeId={selected} onOpen={(id) => openFacility(id)} />
+            )}
           </div>
         ) : null}
       </div>
 
       <div className="grid gap-4 lg:grid-cols-[22rem_minmax(0,1fr)]">
         <div className="border border-line bg-surface p-4">
-          {detail ? (
+          {innerDetail && processFacility ? (
             <>
-              <button type="button" onClick={() => setSelected(null)} className="mb-3 font-mono text-[0.7rem] tracking-[-0.015rem] text-muted uppercase hover:text-foreground">
+              <button type="button" onClick={() => setInnerSelected(null)} className="mb-3 font-mono text-[0.7rem] tracking-[-0.015rem] text-muted uppercase hover:text-foreground">
+                ← Back to {byId[processFacility].name}
+              </button>
+              <p className="font-mono text-[0.7rem] tracking-[-0.015rem] text-muted uppercase">Inside {byId[processFacility].name}</p>
+              <h3 className="mt-1 text-xl tracking-[-0.03em] text-foreground">{innerDetail.name}</h3>
+              <p className="mt-1 font-mono text-[0.7rem] text-muted">{innerDetail.sub}</p>
+              <p className="mt-4 text-sm leading-relaxed text-foreground">{innerDetail.happens}</p>
+              <dl className="mt-4 grid gap-2 text-sm">
+                {(
+                  [
+                    ["In", innerDetail.inputs],
+                    ["Out", innerDetail.outputs],
+                  ] as const
+                ).map(([k, v]) => (
+                  <div key={k} className="grid grid-cols-[4.5rem_minmax(0,1fr)] gap-2 border-t border-line pt-2">
+                    <dt className="font-mono text-[0.68rem] text-muted uppercase">{k}</dt>
+                    <dd className="text-foreground">{v}</dd>
+                  </div>
+                ))}
+              </dl>
+            </>
+          ) : detail ? (
+            <>
+              <button
+                type="button"
+                onClick={() => openFacility(null)}
+                className="mb-3 font-mono text-[0.7rem] tracking-[-0.015rem] text-muted uppercase hover:text-foreground"
+              >
                 ← Back to the whole chain
               </button>
               <p className="font-mono text-[0.7rem] tracking-[-0.015rem] text-muted uppercase">{detail.site}</p>
               <h3 className="mt-1 text-xl tracking-[-0.03em] text-foreground">{detail.name}</h3>
               <p className="mt-1 font-mono text-[0.7rem] text-muted">{detail.sub}</p>
+              <p className="mt-2 font-mono text-[0.68rem] tracking-[-0.015rem] text-accent uppercase">Importance · {detail.importance} of 5</p>
+              {expanded ? (
+                <p className="mt-4 text-sm leading-relaxed text-foreground">The 3D plant is showing the operations inside this unit. Click a process to see what happens there.</p>
+              ) : null}
+              {processFacility ? (
+                <p className="mt-4 text-sm leading-relaxed text-foreground">The diagram is showing the processes inside this unit. Click a process to see what happens there.</p>
+              ) : null}
               <p className="mt-4 font-mono text-[0.68rem] text-accent uppercase">How it is structured</p>
               <ul className="mt-2 grid gap-1.5 text-sm text-foreground">
                 {detail.units.map((u) => (

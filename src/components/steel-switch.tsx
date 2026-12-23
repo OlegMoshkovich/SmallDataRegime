@@ -1,14 +1,14 @@
 "use client";
 
 import { Fragment, useState } from "react";
+import { useTwinAccordions } from "@/lib/twin-accordions";
 import { Cards, DomainShell, Facts, GlossaryList, Lede, Section, Table } from "@/components/domain-ui";
 import { GlossaryText } from "@/components/glossary-tooltip";
 import { SteelSimulator } from "@/components/steel-simulator";
 import { SteelSlides } from "@/components/steel-slides";
 import { SteelSystemMap } from "@/components/steel-system-map";
-import { SteelTwin } from "@/components/steel-twin";
 import { SteelChainTwin } from "@/components/steel-chain-twin";
-import { SteelBfTwin, SteelCastTwin, SteelFinishTwin, SteelHsmTwin, SteelMeltTwin } from "@/components/steel-node-twins";
+import { TosyaliChainTwin } from "@/components/tosyali-chain-twin";
 import {
   MeltshopControlDiagram,
   SteelGenealogyDiagram,
@@ -270,9 +270,9 @@ const operators: readonly SteelOperatorDetail[] = [
     company: "Erdemir & İsdemir (OYAK)",
     footprint: "Türkiye's largest integrated flat and long steel producer (Karadeniz Ereğli and İskenderun)",
     route: "Integrated BF-BOF",
-    notes: "SAP ERP is reported across OYAK Mining Metallurgy, paired with metals MES and OEM Level 2 automation.",
+    notes: "SAP ERP is reported across OYAK Mining Metallurgy, paired with metals MES and OEM Level 2 automation. worldsteel ranked Erdemir Group 52nd in 2025 with 8.09 million tonnes of crude steel.",
     operations:
-      "Türkiye's flagship integrated steel group running iron-ore mining (Ermaden), coking plants, blast furnaces, BOFs, hot/cold strip mills, and tinplate/galvanizing lines at Erdemir (flat) and İsdemir (flat + long).",
+      "Türkiye's largest integrated steel group, running iron-ore mining (Ermaden), coking plants, blast furnaces, BOFs, hot/cold strip mills, and tinplate/galvanizing lines at Erdemir (flat) and İsdemir (flat + long). worldsteel recorded 8.09 million tonnes of group crude steel in 2025, second among Türkiye-based producers.",
     stack:
       "SAP ERP and SAP PM across group sites; metals MES for meltshop, slab yards, and rolling; process historians, LIMS, and Primetals/SMS/Danieli Level 2 control.",
     problems: [
@@ -293,27 +293,27 @@ const operators: readonly SteelOperatorDetail[] = [
   },
   {
     company: "Tosyalı Holding",
-    footprint: "Major Turkish and international steelmaker (İskenderun, Osmaniye, Algeria DRI-EAF, Senegal, Spain)",
-    route: "EAF and DRI-EAF (green steel focus)",
-    notes: "Rapidly expanding modern EAF/DRI plants with heavy investments in captive solar power and automation.",
+    footprint: "Türkiye-based group: Osmaniye and İskenderun works, Tosyalı Algérie DRI-EAF, Angola iron ore, Spain spiral-pipe mill, Libya DRI project, Senegal mill project",
+    route: "Scrap EAF and DRI-EAF, with flat, long, and pipe rolling",
+    notes: "worldsteel ranked Tosyali Holding 32nd in 2025 with 12.11 million tonnes of crude steel, the highest-ranked Türkiye-based producer. SAP S/4HANA launched at the start of 2023.",
     operations:
-      "One of Türkiye's largest and fastest-growing steel producers, running modern EAF flat/long mills in İskenderun and Osmaniye, large DRI-EAF complexes in Algeria, and major captive solar-power capacity for low-carbon steel.",
+      "Highest-ranked Türkiye-based producer on worldsteel’s 2025 list. The holding describes the group as Europe’s second-largest steel producer. Group crude-steel output rose from 9.12 million tonnes in 2024 to 12.11 million tonnes in 2025, a climb of 14 places from 46th. The holding reports about 15 million tonnes of liquid-steel capacity and about $9 billion of 2025 revenue. Domestic companies in İskenderun and Osmaniye make liquid steel, hot-rolled coil, merchant bar, rebar, wire rod, and pipe; Tosyalı Toyo in Osmaniye cold-rolls, galvanizes, and tins sheet. The İskenderun flat works, commissioned in 2023, is rated at 4 million tonnes a year and uses Quantum arc furnaces. Tosyalı Algérie runs pellet, MIDREX DRI, EAF, and long and flat rolling; DRI module 2 produced 2.43 million tonnes in 2025. In 2026 the Algerian works started galvanized sheet and began EU exports. Rooftop solar reached 235 MWp in 2023, with a stated path to 1.5 GWp by 2027. The group also holds Angola iron-ore work, the STS spiral-pipe mill in Spain, a Benghazi DRI complex under construction with first production targeted for 2028, and a Senegal rebar and wire-rod project designed for 750 thousand tonnes a year.",
     stack:
-      "SAP ERP paired with modern OEM Level 2 (Quantum EAF, thin-slab/billet casters, hot mills), metals MES, process historians, and energy-management platforms.",
+      "SAP S/4HANA, launched at the start of 2023 after the 2021 digital-transformation project, covering production planning, variant pricing, and bank integration; product and quality records are also kept in SAP. İskenderun Quantum meltshop: Primetals Level 2, scrap-yard management, charging, and oxygen injection. Sarıseki: SMS Level 2 on three ladle furnaces and a seven-strand caster, including electrode regulation, temperature tracking, and slice-by-slice quality prediction. Algeria DRI: MIDREX modules supplied with Paul Wurth, with hot DRI conveyed into the EAF.",
     problems: [
-      "Coordinating rapid capacity ramp-ups across Türkiye and Algeria while standardizing plant data and KPIs.",
-      "Matching captive solar-power generation profiles with EAF meltshop load and grid tariffs.",
-      "Optimizing scrap vs. DRI charge mixes for low-carbon flat-steel exports under EU CBAM.",
+      "Coordinating the 2025 output step-up across İskenderun, Osmaniye, and Algeria while keeping heat, coil, and KPI data on one group record.",
+      "Matching rooftop and planned solar generation with EAF meltshop load and Turkish and Algerian power tariffs.",
+      "Optimizing scrap and DRI charge mixes for low-carbon flat-steel exports under EU CBAM, including the new Algerian galvanized line.",
     ],
     aiValue: [
-      "Solar-and-EAF dispatch agents aligning furnace melting windows with captive solar output and Turkish/Algerian power tariffs.",
-      "DRI/scrap charge-mix agents balancing metallic yield, kWh/t, and target chemistry across Quantum EAFs.",
-      "Cross-site performance agents benchmarking kWh/t, electrode consumption, and yield across Turkish and Algerian plants.",
+      "Solar-and-EAF dispatch agents aligning furnace melting windows with captive solar output and Turkish and Algerian power tariffs.",
+      "DRI and scrap charge-mix agents balancing metallic yield, kWh/t, and target chemistry on the Quantum furnaces and the Algerian DRI-fed EAFs.",
+      "Cross-site performance agents benchmarking kWh/t, electrode consumption, and yield across the Turkish works and Tosyalı Algérie.",
     ],
     simulationValue: [
-      "Captive-solar and EAF-load simulators modeling renewable intermittency, battery/grid buffering, and low-carbon CBAM premiums.",
-      "DRI-to-EAF metallic-mix simulators testing gas prices, ore pellet grades, and scrap availability across Algeria and Türkiye.",
-      "New-mill ramp-up simulators stress-testing caster, tunnel-furnace, and hot-mill throughput under shifting export order books.",
+      "Captive-solar and EAF-load simulators modeling renewable intermittency, grid buffering, and low-carbon CBAM premiums.",
+      "DRI-to-EAF metallic-mix simulators testing gas prices, pellet grades, and scrap availability across Algeria and Türkiye.",
+      "Ramp-up simulators stress-testing the İskenderun caster and hot mill, and the Algerian cold mill and galvanizing line, against a shifting export book.",
     ],
   },
   {
@@ -356,6 +356,31 @@ const glossary = [
   ["Breakout", "A caster failure where the solidifying steel shell ruptures below the mold, spilling liquid steel."],
   ["EN 10204 (3.1)", "Mill test certificate proving chemistry and mechanical test results for each delivered coil or batch."],
   ["CBAM", "EU Carbon Border Adjustment Mechanism: carbon tariff on steel imported into the EU based on embedded emissions."],
+  ["S&OP", "Sales and operations planning: the monthly balance of orders, capacity, and stock that sets each works’ rate and product mix."],
+  ["ERP", "Enterprise resource planning: orders, inventory, purchasing, and finance. Second-by-second plant control stays below it."],
+  ["MIDREX", "Direct-reduction technology that turns iron-ore pellets into DRI with reformed natural gas, without melting the iron."],
+  ["Pellet", "Iron ore formed into small balls, so a reduction shaft can be charged with an even feed that gas can pass through."],
+  ["Ladle furnace", "Secondary steelmaking in the ladle: reheating and alloy additions to hit chemistry and temperature before casting."],
+  ["Galvanizing (galvanized / galvanizes)", "Zinc coating on steel sheet, applied so the finished surface resists corrosion."],
+  ["Scrap", "Recycled steel charged to an EAF. It is graded by size and chemistry before melting."],
+  ["Caster", "Continuous caster: liquid steel is solidified into a strand and cut into slabs, blooms, or billets."],
+  ["Slab", "A thick rectangular cast used as the feed for a plate mill or hot strip mill."],
+  ["Billet", "A square cast used as the feed for bar, rebar, and wire-rod mills."],
+  ["Hot band", "Hot-rolled coil that ships without cold rolling or a metallic coating."],
+  ["Cold rolling (cold rolled / cold-rolls / cold-rolled)", "Rolling cooled strip to a thinner gauge and a smoother surface after the hot mill."],
+  ["Hot-rolled coil (hot-rolled)", "Coil wound straight off the hot strip mill, still carrying mill scale."],
+  ["Tinplate (tinned / tins)", "Thin steel sheet coated with tin, used mainly for cans and packaging."],
+  ["Rebar", "Ribbed reinforcing bar cast into concrete."],
+  ["Wire rod (wire-rod)", "Hot-rolled rod sold in coils and drawn later into wire."],
+  ["Meltshop", "The furnaces and ladle stations that melt scrap or DRI and refine the steel into heats."],
+  ["Hot metal", "Liquid iron tapped from a blast furnace, before oxygen refining turns it into steel."],
+  ["Coke", "Coal baked without air. In a blast furnace it is both the fuel and the reductant."],
+  ["Burden", "The blend of iron-bearing materials charged to a blast furnace."],
+  ["Tundish", "The vessel between ladle and caster that keeps a steady flow of steel into the mould."],
+  ["Pickling (pickled)", "Acid cleaning that removes oxide scale from hot-rolled strip before cold rolling."],
+  ["Charge mix", "The shares of scrap, DRI, and other metallics in one furnace charge."],
+  ["Quantum", "Primetals electric-arc furnace design used at the İskenderun flat works."],
+  ["MWp", "Megawatt-peak: the rated output of a solar plant under standard test conditions."],
 ] as const;
 
 function Overview() {
@@ -605,22 +630,13 @@ function TwinAccordion({
 }
 
 function Twin() {
-  const [open, setOpen] = useState<Set<string>>(() => new Set(["chain-twin"]));
+  const [open, setOpen] = useTwinAccordions("air-twin-accordions:steel");
 
   function toggle(id: string) {
     setOpen((prev) => {
       const next = new Set(prev);
       if (next.has(id)) next.delete(id);
       else next.add(id);
-      return next;
-    });
-  }
-
-  function openTwin(id: string) {
-    setOpen((prev) => {
-      if (prev.has(id)) return prev;
-      const next = new Set(prev);
-      next.add(id);
       return next;
     });
   }
@@ -638,91 +654,21 @@ function Twin() {
           A 60-day model of a mid-size integrated steelworks. Ore and coke feed a blast furnace that runs continuously; hot metal and scrap become heats in the BOF; the caster cuts slabs; the hot strip mill rolls coil; finishing pickles, cold rolls, and coats the share of the book that needs it. Rates are planning figures, not a named plant. Click a facility to see how it is structured and who it coordinates with, and switch on disruptions to watch them move through the yards.
         </Lede>
         <div className="mt-8">
-          <SteelChainTwin onOpenTwin={openTwin} />
+          <SteelChainTwin />
         </div>
       </TwinAccordion>
       <TwinAccordion
-        id="bf-twin"
-        kicker="Blast furnace, one day"
-        summary="24-hour model of the burden yard, coke ovens, hot-blast stoves, furnace, casthouse, and torpedo ladles."
-        open={open.has("bf-twin")}
-        onToggle={() => toggle("bf-twin")}
+        id="tosyali-twin"
+        kicker="Tosyalı operations, group chain"
+        summary="60-day model of the Tosyalı works — Algeria pellet, MIDREX DRI, and galvanizing; İskenderun Quantum and flat mill; Osmaniye, Sarıseki, and Toyo; Spain spiral pipe."
+        open={open.has("tosyali-twin")}
+        onToggle={() => toggle("tosyali-twin")}
       >
         <Lede>
-          A 24-hour model of the ironmaking node in the chain above. The furnace runs continuously. Stoves heat the blast, the casthouse taps hot metal into torpedo ladles, and those ladles feed the meltshop. Click a unit to see what it does and who it coordinates with, and try a stove outage or a held runner.
+          A 60-day model of Tosyalı Holding’s running works. Algeria turns pellets into DRI and feeds a DRI-EAF with long and flat rolling, then galvanizing. İskenderun melts scrap in Quantum furnaces and rolls flat coil. Osmaniye and Sarıseki make bar, rebar, and wire rod; Tosyalı Toyo cold-rolls, galvanizes, and tins sheet; the Spain mill makes spiral pipe. Libya and Senegal are shown as projects and make no tonnes in this horizon. Rates are planning figures anchored to the published numbers on this page. Click a facility to see how it is structured and who it coordinates with, and switch on disruptions to watch them move through the yards.
         </Lede>
         <div className="mt-8">
-          <SteelBfTwin />
-        </div>
-      </TwinAccordion>
-      <TwinAccordion
-        id="melt-twin"
-        kicker="BOF meltshop, one day"
-        summary="24-hour model of the hot-metal mixer, scrap bay, charging crane, BOF, ladle furnace, and caster handoff."
-        open={open.has("melt-twin")}
-        onToggle={() => toggle("melt-twin")}
-      >
-        <Lede>
-          A 24-hour model of the meltshop node. Hot metal from the furnace waits in the mixer, scrap stretches the charge, the BOF blows a heat, and the ladle furnace trims chemistry and temperature before the caster. Click a unit, and try a BOF stop or a crane hold.
-        </Lede>
-        <div className="mt-8">
-          <SteelMeltTwin />
-        </div>
-      </TwinAccordion>
-      <TwinAccordion
-        id="caster-twin"
-        kicker="Slab caster, one day"
-        summary="24-hour model of the ladle, tundish, mould, strand, cut-off, and slab yard."
-        open={open.has("caster-twin")}
-        onToggle={() => toggle("caster-twin")}
-      >
-        <Lede>
-          A 24-hour model of the caster node. Heats cast back to back on one tundish, the strand is cut into numbered slabs, and the slab yard buffers the hot mill. Click a unit, and try a breakout stop or a shorter sequence.
-        </Lede>
-        <div className="mt-8">
-          <SteelCastTwin />
-        </div>
-      </TwinAccordion>
-      <TwinAccordion
-        id="hsm-twin"
-        kicker="Hot strip mill, one day"
-        summary="24-hour model of the slab yard, reheat furnace, roughing and finishing stands, downcoiler, and roll shop."
-        open={open.has("hsm-twin")}
-        onToggle={() => toggle("hsm-twin")}
-      >
-        <Lede>
-          A 24-hour model of the hot mill node. Slabs are soaked, rolled in a campaign, and coiled. A work-roll change ends the campaign. Click a unit, and try a cobble or a shorter campaign.
-        </Lede>
-        <div className="mt-8">
-          <SteelHsmTwin />
-        </div>
-      </TwinAccordion>
-      <TwinAccordion
-        id="finish-twin"
-        kicker="Finishing, one day"
-        summary="24-hour model of the hot-coil store, pickle line, cold mill, anneal, galvanizing, and dispatch."
-        open={open.has("finish-twin")}
-        onToggle={() => toggle("finish-twin")}
-      >
-        <Lede>
-          A 24-hour model of the finishing node. Hot coil is pickled, the cold share is rolled to gauge, and the coated share goes through galvanizing before dispatch. Click a unit, and try a cold mill or galvanizing stop.
-        </Lede>
-        <div className="mt-8">
-          <SteelFinishTwin />
-        </div>
-      </TwinAccordion>
-      <TwinAccordion
-        id="eaf-twin"
-        kicker="EAF flat-steel mini-mill, one day"
-        summary="The existing 24-hour scrap-route model: EAF, ladle furnaces, caster, reheat, hot mill, cold mill, and galvanizing."
-        open={open.has("eaf-twin")}
-        onToggle={() => toggle("eaf-twin")}
-      >
-        <Lede>
-          An abstracted 24-hour model of one scrap-route plant: scrap is melted in the EAF, refined in two ladle furnaces, cast into slabs, reheated, and rolled into coils that ship as hot band or go on to the cold mill and galvanizing line. Live operations replays the shift; Planning lets you change the levers and see the new schedule, unit loading, and bottleneck.
-        </Lede>
-        <div className="mt-8">
-          <SteelTwin />
+          <TosyaliChainTwin />
         </div>
       </TwinAccordion>
     </div>

@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { Archivo, Geist, Geist_Mono } from "next/font/google";
 import { Footer } from "@/components/footer";
 import { Header } from "@/components/header";
+import { OfflineRegister } from "@/components/offline-register";
 import { fontSizeBoot } from "@/lib/font-size";
 import "./globals.css";
 
@@ -46,6 +47,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <div aria-hidden className="h-[72px] shrink-0" />
         <main className="min-h-[calc(100svh-72px)]">{children}</main>
         <Footer />
+        <OfflineRegister />
       </body>
     </html>
   );

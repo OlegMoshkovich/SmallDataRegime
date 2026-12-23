@@ -52,6 +52,12 @@ function extractAliases(rawTerm: string): string[] {
     const inside = parenMatch[2].trim();
     if (base.length >= 3) aliases.add(base);
     if (inside.length >= 2 && /[A-Za-z]/.test(inside)) aliases.add(inside);
+    if (inside.includes("/")) {
+      for (const part of inside.split("/")) {
+        const clean = part.trim();
+        if (clean.length >= 2) aliases.add(clean);
+      }
+    }
   }
 
   // Split slash-separated terms, e.g. "DRI / HBI" -> "DRI", "HBI"
@@ -87,6 +93,18 @@ function buildTokenizer(items: readonly GlossaryEntry[]) {
           caseSensitive: isAcronym(alias) && alias.length <= 5,
         });
         patterns.push(alias);
+        if (!alias.toLowerCase().endsWith("s")) {
+          const plural = `${alias}s`;
+          const pluralKey = plural.toLowerCase();
+          if (!lookup.has(pluralKey)) {
+            lookup.set(pluralKey, {
+              term,
+              meaning,
+              caseSensitive: isAcronym(alias) && alias.length <= 5,
+            });
+            patterns.push(plural);
+          }
+        }
       }
     }
   }
@@ -110,7 +128,11 @@ function buildTokenizer(items: readonly GlossaryEntry[]) {
       const matched = match[0];
       const entry = lookup.get(matched.toLowerCase());
       if (!entry) continue;
-      if (entry.caseSensitive && matched !== matched.toUpperCase()) continue;
+      if (entry.caseSensitive) {
+        const upper = matched.toUpperCase();
+        const plural = upper.endsWith("S") ? `${upper.slice(0, -1)}s` : upper;
+        if (matched !== upper && matched !== plural) continue;
+      }
 
       if (match.index > lastIndex) {
         tokens.push({ type: "text", value: text.slice(lastIndex, match.index) });

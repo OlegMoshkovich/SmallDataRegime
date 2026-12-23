@@ -1,6 +1,6 @@
 import { HORIZON, Machines, busyShare, mixRoute, type Op as TwinOp } from "./twin-sim";
 
-export type AlStationId = "tap" | "furnace" | "caster" | "saw" | "scalper" | "preheat" | "hot" | "cold" | "yard" | "billets";
+export type AlStationId = "tap" | "furnace" | "caster" | "saw" | "scalper" | "preheat" | "hot" | "cold" | "finish" | "dispatch" | "yard" | "billets";
 
 export type AlRoute = "billet" | "hot" | "cold";
 
@@ -32,6 +32,7 @@ export const DROP_TONNES = CRUCIBLE_TONNES * CRUCIBLES_PER_DROP;
 export const INGOTS_PER_DROP = 3;
 export const INGOT_TONNES = DROP_TONNES / INGOTS_PER_DROP;
 export const PREHEAT_SLOTS = 14;
+export const DISPATCH_BAYS = 2;
 export const AL_CASTER_STOP: [number, number] = [6 * 60, 8 * 60];
 
 const TAP_MINUTES = 20;
@@ -44,7 +45,9 @@ const SCALP_MINUTES = 10;
 const PREHEAT_MINUTES = 360;
 const HOT_MINUTES = 22;
 const COLD_MINUTES = 35;
-const TRANSPORT: Partial<Record<AlStationId, number>> = { saw: 8, scalper: 8, preheat: 10, hot: 10, cold: 15, yard: 10, billets: 8 };
+const FINISH_MINUTES = 28;
+const DISPATCH_MINUTES = 14;
+const TRANSPORT: Partial<Record<AlStationId, number>> = { saw: 8, scalper: 8, preheat: 10, hot: 10, cold: 15, finish: 10, dispatch: 8, yard: 6, billets: 6 };
 
 /** Faraday: 0.3356 kg of aluminium per kA·h at 100% current efficiency. */
 export function metalPerMinute(kA: number) {
@@ -60,6 +63,8 @@ export const alStations: { id: Exclude<AlStationId, "yard" | "billets">; name: s
   { id: "preheat", name: "Preheat pit" },
   { id: "hot", name: "Hot rolling mill" },
   { id: "cold", name: "Cold mill" },
+  { id: "finish", name: "Finishing & slitting" },
+  { id: "dispatch", name: "Shipping & dispatch" },
 ];
 
 export type AlOp = TwinOp<AlStationId>;
@@ -83,7 +88,9 @@ export type AlPlan = {
     shippedCoils: number;
     hot: number;
     cold: number;
+    finishedCold: number;
     billetTonnes: number;
+    dispatchedTonnes: number;
     backlog: number;
     bottleneck: Exclude<AlStationId, "yard" | "billets">;
     avgWait: number;
@@ -149,6 +156,8 @@ export function buildAlPlan(s: AlScenario): AlPlan {
     ["preheat", new Machines(PREHEAT_SLOTS), PREHEAT_MINUTES, sheet],
     ["hot", new Machines(1), HOT_MINUTES, sheet],
     ["cold", new Machines(1), COLD_MINUTES, (i) => i.route === "cold"],
+    ["finish", new Machines(1), FINISH_MINUTES, (i) => i.route === "cold"],
+    ["dispatch", new Machines(DISPATCH_BAYS), DISPATCH_MINUTES, () => true],
   ];
   for (const [station, machines, minutes, applies] of downstream) {
     const queue = ingots
@@ -182,7 +191,9 @@ export function buildAlPlan(s: AlScenario): AlPlan {
       shippedCoils: shipped.filter(sheet).length,
       hot: shipped.filter((i) => i.route === "hot").length,
       cold: shipped.filter((i) => i.route === "cold").length,
+      finishedCold: ingots.filter((i) => (i.ops.find((op) => op.station === "finish")?.end ?? Infinity) <= HORIZON).length,
       billetTonnes: shipped.filter((i) => i.route === "billet").length * INGOT_TONNES,
+      dispatchedTonnes: shipped.length * INGOT_TONNES,
       backlog: crucibles.filter((c) => c.ops[0].start > HORIZON).length * CRUCIBLE_TONNES,
       bottleneck: ranked[0],
       avgWait: waits.reduce((a, b) => a + b, 0) / Math.max(waits.length, 1),
@@ -196,5 +207,6 @@ export function alUtilization(plan: Pick<AlPlan, "scenario" | "crucibles" | "dro
   if (id === "furnace") return busyShare(plan.drops.map((d) => d.ops[0]), plan.scenario.furnaces, horizon);
   if (id === "caster") return busyShare(plan.drops.map((d) => d.ops[1]), 1, horizon);
   const ops = plan.ingots.flatMap((i) => i.ops.filter((op) => op.station === id));
-  return busyShare(ops, id === "preheat" ? PREHEAT_SLOTS : 1, horizon);
+  const capacity = id === "preheat" ? PREHEAT_SLOTS : id === "dispatch" ? DISPATCH_BAYS : 1;
+  return busyShare(ops, capacity, horizon);
 }

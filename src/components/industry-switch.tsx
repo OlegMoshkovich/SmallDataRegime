@@ -1,6 +1,7 @@
 "use client";
 
 import { Fragment, useState } from "react";
+import { useTwinAccordions } from "@/lib/twin-accordions";
 import {
   Caption,
   Cards,
@@ -915,7 +916,7 @@ function TwinAccordion({
 }
 
 function Twin() {
-  const [open, setOpen] = useState<Set<string>>(() => new Set(["chain-twin"]));
+  const [open, setOpen] = useTwinAccordions("air-twin-accordions:aluminum");
 
   function toggle(id: string) {
     setOpen((prev) => {

@@ -5,7 +5,7 @@ import { MarketSwitch } from "@/components/market-switch";
 export const metadata: Metadata = {
   title: "Market case",
   description:
-    "The market reference for each module: Databricks for data, Glean for documents, Baseten for inference, and Cognition for coding, plus deep studies of SAP and Oracle AI agents for steel, aluminum, and glass, and the AI startups competing with SAP in steel and glass.",
+    "The market reference for each module: Databricks for data, Glean for documents, Baseten for inference, and Cognition for coding, plus Ansys SimAI for AI simulation and QForm for metal forming simulation, deep studies of SAP and Oracle AI agents for steel, aluminum, and glass, and the AI startups competing with SAP in steel and glass.",
 };
 
 export default function MarketCasePage() {

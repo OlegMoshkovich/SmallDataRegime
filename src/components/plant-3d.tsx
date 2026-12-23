@@ -53,6 +53,7 @@ export function Plant3D<S>({
   plantWidth,
   ground,
   reach,
+  className,
 }: {
   build: (kit: Kit) => Built<S>;
   state: S;
@@ -62,6 +63,7 @@ export function Plant3D<S>({
   plantWidth: number;
   ground: [number, number];
   reach?: number;
+  className?: string;
 }) {
   const hostRef = useRef<HTMLDivElement>(null);
   const live = useRef({ state, onPick });
@@ -173,7 +175,7 @@ export function Plant3D<S>({
     });
   }, [selected]);
 
-  return <div ref={hostRef} className="relative h-[34rem] w-full overflow-hidden border border-line bg-[#f9f9f9]" />;
+  return <div ref={hostRef} className={`relative w-full overflow-hidden border border-line bg-[#f9f9f9] ${className ?? "h-[34rem]"}`} />;
 }
 
 export function ViewSwitch({ view, onChange }: { view: "2d" | "3d"; onChange: (v: "2d" | "3d") => void }) {

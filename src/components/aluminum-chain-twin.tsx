@@ -361,7 +361,7 @@ export function AluminumChainTwin({ onOpenTwin }: { onOpenTwin?: (anchor: string
 
       <Plant3D build={buildChain3D} state={{ plan, t }} selected={selected} onPick={(id) => setSelected((prev) => (prev === id ? null : (id as NodeId)))} target={[88, -2]} plantWidth={198} ground={[224, 80]} />
 
-      <div className="overflow-x-auto border border-line bg-[#f9f9f9]">
+      <div className="min-w-0 max-w-full overflow-x-auto border border-line bg-[#f9f9f9]">
         <svg viewBox="0 0 1200 430" className="block h-auto w-full min-w-[64rem]" role="img" aria-label="Aluminum value chain twin: mine, refinery, port, shipping, smelter, casthouse, rolling mill, and extrusion">
           <defs>
             <marker id="act-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">

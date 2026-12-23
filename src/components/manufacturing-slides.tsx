@@ -374,7 +374,7 @@ const asasSlides: readonly Slide[] = [
     title: "Production physics sits in the extrusion die shop",
     content: (
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
-        <div className="overflow-x-auto border border-line">
+        <div className="min-w-0 max-w-full overflow-x-auto border border-line">
           <div className="grid min-w-[32rem] grid-cols-[7.5rem_minmax(0,1fr)_minmax(0,1.1fr)] bg-[#f4f3f2] px-4 py-2 font-mono text-[0.7rem] text-muted uppercase">
             <span>Tool</span>
             <span>Model</span>

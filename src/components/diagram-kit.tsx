@@ -22,7 +22,7 @@ export function Arrow({ id }: { id: string }) {
 
 export function Frame({ children, minWidth = "56rem" }: { children: ReactNode; minWidth?: string }) {
   return (
-    <div className="mt-8 max-w-full overflow-x-auto border border-line bg-[#f4f3f2]">
+    <div className="mt-8 w-full min-w-0 max-w-full overflow-x-auto border border-line bg-[#f4f3f2]">
       <div style={{ minWidth }}>{children}</div>
     </div>
   );

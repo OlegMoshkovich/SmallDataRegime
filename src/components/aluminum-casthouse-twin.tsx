@@ -275,7 +275,7 @@ export function AluminumCasthouseTwin() {
 
       <Plant3D build={buildCasthouse3D} state={{ plan, t }} selected={selected} onPick={(id) => toggle(id as UnitId)} target={[50, 0]} plantWidth={110} ground={[130, 70]} />
 
-      <div className="overflow-x-auto border border-line bg-[#f9f9f9]">
+      <div className="min-w-0 max-w-full overflow-x-auto border border-line bg-[#f9f9f9]">
         <svg viewBox="0 0 1200 446" className="block h-auto w-full min-w-[64rem]" role="img" aria-label="Casthouse twin: potroom crucibles, holding furnaces, melt treatment, slab and billet casters, slab yard, homogenizing, and dispatch">
             <defs>
               <marker id="cht-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">

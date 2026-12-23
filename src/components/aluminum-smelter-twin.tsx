@@ -183,7 +183,7 @@ export function AluminumSmelterTwin() {
 
       <Plant3D build={buildSmelter3D} state={{ plan, t }} selected={selected} onPick={(id) => toggle(id as UnitId)} target={[52, 0]} plantWidth={116} ground={[150, 80]} />
 
-      <div className="overflow-x-auto border border-line bg-[#f9f9f9]">
+      <div className="min-w-0 max-w-full overflow-x-auto border border-line bg-[#f9f9f9]">
         <svg viewBox="0 0 1200 446" className="block h-auto w-full min-w-[64rem]" role="img" aria-label="Smelter twin: alumina, carbon, and power feeding two potlines of 300 pots, tapping into crucibles for the casthouse">
             <ArrowDefs id="smt-arrow" />
 

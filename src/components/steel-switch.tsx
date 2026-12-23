@@ -385,7 +385,7 @@ const glossary = [
 
 function Overview() {
   return (
-    <div className="grid gap-6">
+    <div className="grid min-w-0 gap-6">
       <Section kicker="Ore or scrap to coil">
         <Lede>
           A steelmaker turns iron ore and coal (BF-BOF) or scrap and DRI (EAF) into liquid steel at 1,600 °C, casts it into numbered slabs or billets, and rolls it into coils, plate, or rebar. Like aluminum, it never runs on one ERP: a tier-1 ERP sits at the top, while metals MES, process historians, and OEM Level 2 physics models run the plant.
@@ -406,7 +406,7 @@ function Overview() {
 
 function Systems() {
   return (
-    <div className="grid gap-6">
+    <div className="grid min-w-0 gap-6">
       <Section kicker="System map">
         <Lede>
           The systems by Purdue/ISA-95 level, with vendors commonly found in integrated BF-BOF steelworks and EAF mini-mills.
@@ -423,7 +423,7 @@ function Systems() {
 
 function Flow() {
   return (
-    <div className="grid gap-6">
+    <div className="grid min-w-0 gap-6">
       <Section kicker="Order to coil">
         <Lede>
           Customer orders flow down from ERP into meltshop heat schedules, continuous caster sequences, and rolling-mill pass schedules. Actual chemistry, gauge, surface-camera maps, and weights flow back up to close yield, cost per tonne, and EN 10204 certificates.
@@ -440,7 +440,7 @@ function Flow() {
 
 function Meltshop() {
   return (
-    <div className="grid gap-6">
+    <div className="grid min-w-0 gap-6">
       <Section kicker="The meltshop and mill">
         <Lede>
           The meltshop and continuous caster set the plant&apos;s pace and chemistry; the rolling mill sets surface quality and gauge. Every 45-minute heat is a live optimization problem across scrap, alloys, electricity, and crane timing.
@@ -484,7 +484,7 @@ function Operators() {
           {allOpen ? "Collapse all" : "Expand all"}
         </button>
       </div>
-      <div className="mt-8 overflow-x-auto border border-line">
+      <div className="mt-8 min-w-0 max-w-full overflow-x-auto border border-line">
         <table className="w-full min-w-[48rem] border-collapse text-left">
           <thead className="bg-[#f4f3f2] font-mono text-[0.75rem] tracking-[-0.015rem] uppercase">
             <tr>
@@ -530,7 +530,7 @@ function Operators() {
                   {open ? (
                     <tr className="border-t border-line bg-background">
                       <td colSpan={5} className="px-4 py-6 lg:px-8">
-                        <div className="grid gap-6 md:grid-cols-2">
+                        <div className="grid min-w-0 gap-6 md:grid-cols-2">
                           <div className="border border-line bg-surface p-4">
                             <p className="font-mono text-[0.7rem] tracking-[-0.015rem] text-muted uppercase">Operations</p>
                             <p className="mt-2 text-sm leading-relaxed text-faint"><GlossaryText>{op.operations}</GlossaryText></p>
@@ -608,7 +608,7 @@ function TwinAccordion({
   children: React.ReactNode;
 }) {
   return (
-    <div id={id} className="scroll-mt-24 border border-line bg-surface">
+    <div id={id} className="min-w-0 scroll-mt-24 border border-line bg-surface">
       <button
         type="button"
         onClick={onToggle}
@@ -624,7 +624,7 @@ function TwinAccordion({
         </div>
         <span className="shrink-0 font-mono text-[0.72rem] text-muted uppercase">{open ? "− Hide" : "+ Open"}</span>
       </button>
-      {open ? <div className="border-t border-line px-5 pt-6 pb-7 sm:px-7 sm:pb-9">{children}</div> : null}
+      {open ? <div className="min-w-0 border-t border-line px-5 pt-6 pb-7 sm:px-7 sm:pb-9">{children}</div> : null}
     </div>
   );
 }
@@ -642,7 +642,7 @@ function Twin() {
   }
 
   return (
-    <div className="grid gap-4">
+    <div className="grid min-w-0 gap-4">
       <TwinAccordion
         id="chain-twin"
         kicker="Whole value chain, ore to coil"
@@ -677,7 +677,7 @@ function Twin() {
 
 function SystemMap() {
   return (
-    <div className="grid gap-6">
+    <div className="grid min-w-0 gap-6">
       <Section kicker="System map · who touches what, and how data moves">
         <Lede>
           One picture of a steel plant’s software. Columns follow the steel from scrap to shipping; rows go from ERP, which thinks in days, down to sensors, which think in milliseconds. Every box spans the stages that system touches, and every numbered arrow is a real interface with its data, protocol, and cadence. Switch the lens to see only the systems and flows used for planning, operations, or maintenance.

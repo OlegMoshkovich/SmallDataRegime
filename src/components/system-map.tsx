@@ -155,7 +155,7 @@ export function SystemMap({
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-4">
       <div className="flex flex-wrap items-center gap-2">
-        <div className="flex border border-line" role="group" aria-label="Activity lens">
+        <div className="flex max-w-full flex-wrap gap-2 lg:flex-nowrap lg:gap-0 lg:border lg:border-line" role="group" aria-label="Activity lens">
           {(["all", "plan", "ops", "maint"] as Filter[]).map((f, i) => (
             <button
               key={f}
@@ -165,7 +165,7 @@ export function SystemMap({
                 setFilter(f);
                 clearSelection();
               }}
-              className={`flex h-[31px] items-center gap-1.5 px-3.5 font-mono text-[0.75rem] tracking-[-0.015rem] uppercase ${i ? "border-l border-line" : ""} ${filter === f ? "bg-foreground text-background" : "bg-surface text-muted"}`}
+              className={`flex h-[31px] items-center gap-1.5 px-3.5 font-mono text-[0.75rem] tracking-[-0.015rem] uppercase max-lg:border max-lg:border-line ${i ? "lg:border-l lg:border-line" : ""} ${filter === f ? "bg-foreground text-background" : "bg-surface text-muted"}`}
             >
               {f !== "all" ? <span className="size-2 rounded-full" style={{ background: activityColor[f] }} /> : null}
               {f === "all" ? "Whole map" : activityLabel[f]}
@@ -185,7 +185,7 @@ export function SystemMap({
         <span className="ml-auto font-mono text-[0.7rem] text-muted">Click a system or a numbered interface</span>
       </div>
 
-      <div className="overflow-x-auto border border-line bg-surface">
+      <div className="min-w-0 max-w-full overflow-x-auto border border-line bg-surface">
         <svg viewBox={`0 0 1200 ${height}`} className="block h-auto w-full min-w-[72rem]" role="img" aria-label={label}>
           <defs>
             <marker id="ssm-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
@@ -382,7 +382,7 @@ export function SystemMap({
           )}
         </div>
 
-        <div className="overflow-x-auto border border-line bg-surface">
+        <div className="min-w-0 max-w-full overflow-x-auto border border-line bg-surface">
           <table className="w-full min-w-[44rem] text-left text-sm">
             <thead>
               <tr className="border-b border-line font-mono text-[0.68rem] tracking-[-0.015rem] text-muted uppercase">

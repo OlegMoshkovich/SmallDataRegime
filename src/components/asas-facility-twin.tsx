@@ -492,7 +492,7 @@ export function AsasFacilityTwin() {
       <ClockBar clockState={clk} note="ASAŞ Sakarya campus · one day" />
       <Plant3D build={buildAsas3D} state={{ plan, t: time }} selected={selected} onPick={(id) => toggle(id)} target={[94, 14]} plantWidth={300} ground={[240, 190]} />
 
-      <div className="overflow-x-auto border border-line bg-[#f9f9f9]">
+      <div className="min-w-0 max-w-full overflow-x-auto border border-line bg-[#f9f9f9]">
         <svg viewBox="0 0 1560 1080" className="block h-auto w-full min-w-[84rem]" role="img" aria-label="ASAŞ campus twin: Akyazı profile plant, Karapürçek flat-rolled plant, and the other Akyazı facilities">
           <ArrowDefs id="asas-arrow" />
           <text x={24} y={28} className="fill-accent font-mono text-[11px] uppercase">Systems and utilities</text>

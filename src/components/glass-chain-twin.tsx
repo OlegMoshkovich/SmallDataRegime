@@ -281,7 +281,7 @@ export function GlassChainTwin({ onOpenTwin }: { onOpenTwin?: (anchor: string) =
 
       <Plant3D build={buildGlassChain3D} state={{ plan, t }} selected={selected} onPick={(id) => setSelected((prev) => (prev === id ? null : (id as NodeId)))} target={[78, 0]} plantWidth={176} ground={[188, 64]} reach={104} />
 
-      <div className="overflow-x-auto border border-line bg-[#f9f9f9]">
+      <div className="min-w-0 max-w-full overflow-x-auto border border-line bg-[#f9f9f9]">
         <svg viewBox="0 0 1200 390" className="block h-auto w-full min-w-[64rem]" role="img" aria-label="Glass value chain twin: batch house, melting furnace, float line, cold end, coating and laminating, and customers">
           <defs>
             <marker id="gct-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">

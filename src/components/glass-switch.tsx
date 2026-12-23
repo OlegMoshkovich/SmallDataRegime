@@ -333,7 +333,7 @@ const glossary = [
 
 function Overview() {
   return (
-    <div className="grid gap-6">
+    <div className="grid min-w-0 gap-6">
       <Section kicker="Sand to sheet and bottle">
         <Lede>
           A glassmaker melts silica sand, soda ash, limestone, and recycled cullet at 1,550 °C in a furnace that runs non-stop for 10–18 years, then forms it on a molten tin bath (float) or IS machines (containers) and inspects every millimeter optically. Like aluminum and steel, it pairs a tier-1 ERP at the top with specialist furnace DCS, vision scanners, and plant MES below.
@@ -354,7 +354,7 @@ function Overview() {
 
 function Systems() {
   return (
-    <div className="grid gap-6">
+    <div className="grid min-w-0 gap-6">
       <Section kicker="System map">
         <Lede>
           The systems by Purdue/ISA-95 level, with vendors commonly found in float, container, and specialty glass plants.
@@ -371,7 +371,7 @@ function Systems() {
 
 function Flow() {
   return (
-    <div className="grid gap-6">
+    <div className="grid min-w-0 gap-6">
       <Section kicker="Batch to pack">
         <Lede>
           Orders flow down from ERP into furnace pull-rate, thickness/color campaigns, and cutting/packing schedules. Cold-end optical scanners, cutting optimizers, and palletizers report pack-to-melt yield back up — separated from hot-end causes by a 24–48 hour residence lag.
@@ -388,7 +388,7 @@ function Flow() {
 
 function Furnace() {
   return (
-    <div className="grid gap-6">
+    <div className="grid min-w-0 gap-6">
       <Section kicker="The furnace and forming line">
         <Lede>
           A glass furnace is a 15-year continuous thermal reactor. Holding melting stability, cullet chemistry, tin-bath/IS forming, and cold-end pack-to-melt yield together is the heart of the operation.
@@ -432,7 +432,7 @@ function Operators() {
           {allOpen ? "Collapse all" : "Expand all"}
         </button>
       </div>
-      <div className="mt-8 overflow-x-auto border border-line">
+      <div className="mt-8 min-w-0 max-w-full overflow-x-auto border border-line">
         <table className="w-full min-w-[48rem] border-collapse text-left">
           <thead className="bg-[#f4f3f2] font-mono text-[0.75rem] tracking-[-0.015rem] uppercase">
             <tr>
@@ -478,7 +478,7 @@ function Operators() {
                   {open ? (
                     <tr className="border-t border-line bg-background">
                       <td colSpan={5} className="px-4 py-6 lg:px-8">
-                        <div className="grid gap-6 md:grid-cols-2">
+                        <div className="grid min-w-0 gap-6 md:grid-cols-2">
                           <div className="border border-line bg-surface p-4">
                             <p className="font-mono text-[0.7rem] tracking-[-0.015rem] text-muted uppercase">Operations</p>
                             <p className="mt-2 text-sm leading-relaxed text-faint">{op.operations}</p>
@@ -556,7 +556,7 @@ function TwinAccordion({
   children: React.ReactNode;
 }) {
   return (
-    <div id={id} className="scroll-mt-24 border border-line bg-surface">
+    <div id={id} className="min-w-0 scroll-mt-24 border border-line bg-surface">
       <button
         type="button"
         onClick={onToggle}
@@ -572,7 +572,7 @@ function TwinAccordion({
         </div>
         <span className="shrink-0 font-mono text-[0.72rem] text-muted uppercase">{open ? "− Hide" : "+ Open"}</span>
       </button>
-      {open ? <div className="border-t border-line px-5 pt-6 pb-7 sm:px-7 sm:pb-9">{children}</div> : null}
+      {open ? <div className="min-w-0 border-t border-line px-5 pt-6 pb-7 sm:px-7 sm:pb-9">{children}</div> : null}
     </div>
   );
 }
@@ -599,7 +599,7 @@ function Twin() {
   }
 
   return (
-    <div className="grid gap-4">
+    <div className="grid min-w-0 gap-4">
       <TwinAccordion
         id="chain-twin"
         kicker="Whole value chain, batch to packed glass"
@@ -704,7 +704,7 @@ function Twin() {
 
 function SystemMap() {
   return (
-    <div className="grid gap-6">
+    <div className="grid min-w-0 gap-6">
       <Section kicker="System map · who touches what, and how data moves">
         <Lede>
           One picture of a float-glass plant’s software. Columns follow the glass from batch house to shipping; rows go from ERP, which thinks in days, down to sensors, which think in milliseconds. Every box spans the stages that system touches, and every numbered arrow is a real interface with its data, protocol, and cadence. Switch the lens to see only the systems and flows used for planning, operations, or maintenance.

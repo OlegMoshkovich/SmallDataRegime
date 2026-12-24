@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import Link from "next/link";
 import {
   ALG_DRI,
   ALG_MELT,
@@ -697,8 +698,13 @@ export function TosyaliChainTwin() {
             </button>
           ) : detail && !drill ? (
             <button type="button" onClick={() => openExpanded(detail.id)} className={`${buttonBase} bg-foreground text-background hover:border-accent hover:bg-accent`}>
-              See the expanded view
+              Expanded view
             </button>
+          ) : null}
+          {(selected === "iskenderun" || expanded === "iskenderun") && !(drill && !expanded) ? (
+            <Link href="/steel/quantum/detail" className={`${buttonBase} inline-flex items-center bg-foreground text-background hover:border-accent hover:bg-accent`}>
+              Detail view
+            </Link>
           ) : null}
           <button
             type="button"
@@ -780,8 +786,13 @@ export function TosyaliChainTwin() {
               </button>
               <div className="flex flex-wrap items-center gap-2">
                 <button type="button" onClick={() => openExpanded(processFacility)} className={`${buttonBase} bg-foreground text-background hover:border-accent hover:bg-accent`}>
-                  See the expanded view
+                  Expanded view
                 </button>
+                {processFacility === "iskenderun" ? (
+                  <Link href="/steel/quantum/detail" className={`${buttonBase} inline-flex items-center bg-foreground text-background hover:border-accent hover:bg-accent`}>
+                    Detail view
+                  </Link>
+                ) : null}
                 <p className="font-mono text-[0.7rem] tracking-[-0.015rem] text-muted uppercase">Processes inside {processUnit.name}</p>
               </div>
             </div>

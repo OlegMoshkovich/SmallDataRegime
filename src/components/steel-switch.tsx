@@ -1,6 +1,7 @@
 "use client";
 
 import { Fragment, useState } from "react";
+import Link from "next/link";
 import { useTwinAccordions } from "@/lib/twin-accordions";
 import { Cards, DomainShell, Facts, GlossaryList, Lede, Section, Table } from "@/components/domain-ui";
 import { GlossaryText } from "@/components/glossary-tooltip";
@@ -667,6 +668,11 @@ function Twin() {
         <Lede>
           A 60-day model of Tosyalı Holding’s running works. Algeria turns pellets into DRI and feeds a DRI-EAF with long and flat rolling, then galvanizing. İskenderun melts scrap in Quantum furnaces and rolls flat coil. Osmaniye and Sarıseki make bar, rebar, and wire rod; Tosyalı Toyo cold-rolls, galvanizes, and tins sheet; the Spain mill makes spiral pipe. Libya and Senegal are shown as projects and make no tonnes in this horizon. Rates are planning figures anchored to the published numbers on this page. Click a facility to see how it is structured and who it coordinates with, and switch on disruptions to watch them move through the yards.
         </Lede>
+        <p className="mt-4">
+          <Link href="/steel/quantum/detail" className="font-mono text-[0.75rem] tracking-[-0.015rem] text-accent uppercase underline decoration-accent/40 underline-offset-2 hover:decoration-accent">
+            Open the Quantum detail
+          </Link>
+        </p>
         <div className="mt-8">
           <TosyaliChainTwin />
         </div>

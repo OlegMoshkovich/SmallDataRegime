@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>İskenderun Quantum twin</title>
+<meta name="claude:search" content="Interactive 3D digital twin of an electric-arc flat-steel works: scrap yard, two shaft furnaces, ladle treatment, slab caster, slab yard and flat mill. A person orbits the plant, clicks stations for live readings, changes casting speed or scrap supply, and stops the caster or a furnace to watch steel back up. Each station opens a close-up with its named parts. A set of what-if simulations ranks bottlenecks and shows results as columns and pins on the plant. It opens on a simple abstract view, one shape per station, and can switch to a detailed plant model. White and orange, with a process simulation running behind the 3D view.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500&family=Geist+Mono&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#141110);--ink:light-dark(#0c0a09,#f6f0ec);--dim:light-dark(#756c66,#a99d95);--line:light-dark(#d6d3d1,#3a322d);--hot:light-dark(#d14a10,#ff7a3d);--wash:light-dark(#fff,#251912);--sky:light-dark(#fff,#1c1411);--mono:"Geist Mono",ui-monospace,Menlo,monospace}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 0.875rem/1.45 Geist,"Helvetica Neue",Arial,sans-serif;overflow-x:clip}
+h1,h2,h3,p,ul,dl,dd{margin:0}h1,h2,h3,b,strong{font-weight:300}
+.m{font:400 0.7rem/1.4 var(--mono);letter-spacing:-0.015rem;text-transform:uppercase;color:var(--dim)}.m.o,h3.m{color:var(--hot)}
+button{font:inherit;font-weight:400;color:inherit;background:none;border:1px solid var(--line);min-height:31px;padding:0 12px;cursor:pointer}
+button[aria-pressed=true]{background:var(--hot);border-color:var(--hot);color:light-dark(#fff,#140c08)}
+button:hover{border-color:var(--hot)}:focus-visible{outline:2px solid var(--hot);outline-offset:2px}
+a{color:inherit;text-decoration-color:var(--hot);text-underline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+#top{display:flex;flex-wrap:wrap;gap:8px 28px;align-items:end;justify-content:space-between;padding:14px 24px 12px}
+#top h1{font-size:1.25rem;line-height:1.15;letter-spacing:-.03em;font-weight:300}
+#top .m{font-size:0.7rem;letter-spacing:-0.015rem}
+#kp{display:flex;flex-wrap:wrap;gap:4px 24px}#kp div{display:grid}#kp .m{font-size:0.65rem}#kp b{font-weight:300;font-size:1.25rem;line-height:1.2;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+#app{display:grid;grid-template-columns:minmax(0,1fr) 380px;border-block:1px solid var(--line)}
+#view{position:relative;height:max(520px,calc(100svh - 170px));background:var(--sky);overflow:hidden}
+#view canvas{display:block;touch-action:none;cursor:grab}
+#lab button{position:absolute;left:0;top:0;min-height:0;padding:2px 6px;background:var(--bg);font:400 10px/1.2 var(--mono);letter-spacing:-0.015rem;text-transform:uppercase;text-align:left;white-space:nowrap;will-change:transform}
+#lab button::after{content:"";position:absolute;inset:-9px 0}
+#lab span{display:block;font:400 9px/1.25 var(--mono);letter-spacing:-0.015rem;text-transform:uppercase;color:var(--dim)}#lab .hot{border-color:var(--hot)}#lab .hot span{color:var(--hot)}
+#lab button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}#lab button[aria-pressed=true] span{color:inherit}
+#tags span{position:absolute;left:0;top:0;padding:2px 6px;background:var(--bg);border:1px solid var(--line);font:400 10px/1.2 var(--mono);letter-spacing:-0.015rem;text-transform:uppercase;white-space:nowrap}#tags button{position:absolute;left:0;top:0;min-height:0;padding:2px 6px;background:var(--bg);border-color:var(--hot);font:400 10px/1.2 var(--mono);letter-spacing:-0.015rem;text-transform:uppercase;white-space:nowrap;pointer-events:auto}#tags button::after{content:"";position:absolute;inset:-8px 0}#tags .r{background:var(--hot);border-color:var(--hot);color:light-dark(#fff,#140c08);font-size:10px}#side .go{background:var(--hot);border-color:var(--hot);color:light-dark(#fff,#140c08)}#side .sc svg{display:block;width:100%;height:190px;overflow:visible}#side .sc text{font:10px var(--mono);fill:var(--dim)}.bars div{padding:6px 0}.bars p{display:flex;justify-content:space-between;gap:12px;font-size:0.875rem}.bars i{display:block;height:8px;background:var(--hot);margin-top:3px;min-width:2px}.find{font-size:1.25rem;line-height:1.25;letter-spacing:-.03em;font-weight:300;margin:12px 0}.nx p{padding:8px 0;border-top:1px solid var(--line);font-size:0.875rem}.row small{display:block;font-size:0.7rem;color:var(--hot)}
+#tags,#lead{pointer-events:none}#lead{position:absolute;inset:0;width:100%;height:100%}#lead path{stroke:var(--ink);fill:none}#lead circle{fill:var(--hot);stroke:var(--bg)}#side b{font-weight:400}.nav{margin-top:16px}#lab[hidden],#view.nolab :is(#lab,#tags,#lead){display:none}
+#cam{position:absolute;right:12px;left:12px;top:12px;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;pointer-events:none}#cam button{pointer-events:auto}#cam [hidden]{display:none}#cam button,#ctl button,#side .bt button,#side .go{background:var(--bg);font:400 0.75rem/1 var(--mono);letter-spacing:-0.015rem;text-transform:uppercase}#cam button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}#ctl button[aria-pressed=true],#side .bt button[aria-pressed=true],#side .go{background:var(--hot);border-color:var(--hot);color:light-dark(#fff,#140c08)}
+#msg{position:absolute;inset:0;display:grid;place-items:center;padding:24px;text-align:center}
+#side{border-left:1px solid var(--line);padding:16px;max-height:max(520px,calc(100svh - 170px));overflow:auto;font-size:0.875rem;line-height:1.625;color:#020202}
+#side h2{font-size:1.25rem;line-height:1.4;letter-spacing:-.03em;font-weight:400;margin:2px 0 4px;color:#020202}#side h2#bh{font-family:var(--mono);font-size:0.7rem;font-weight:400;line-height:1.5;letter-spacing:-.015rem;text-transform:uppercase;color:#FF5C00;margin:0 0 12px}#side h3{margin:16px 0 8px}
+#side p{font-size:0.875rem;line-height:1.625;font-weight:400;color:#020202}
+#side p.m{font-size:0.7rem;line-height:1.5;color:#8a8380;letter-spacing:normal}
+#side h3.m{font-size:0.68rem;line-height:1.5;color:#FF5C00;letter-spacing:normal}
+#side ul{padding:0;list-style:none}#side li{padding:2px 0 2px 14px;position:relative;font-size:0.875rem;line-height:1.428;font-weight:400;color:#020202}#side li::before{content:"";position:absolute;left:0;top:8px;width:4px;height:4px;background:#FF5C00}
+#side dl>div{display:grid;grid-template-columns:88px minmax(0,1fr);gap:8px;border-top:1px solid var(--line);padding:8px 0}#side dt{padding-top:2px;font-size:0.68rem;color:#8a8380}#side dl{margin-top:12px}
+#side dd{font-variant-numeric:tabular-nums;font-size:0.875rem;line-height:1.428;font-weight:400;color:#020202}#back{border:0;padding:0;min-height:0;font:400 0.7rem/1.3 var(--mono);letter-spacing:-0.015rem;text-transform:uppercase}
+.row{display:block;width:100%;text-align:left;padding:8px 0;border-width:1px 0 0;font:400 0.875rem/1.35 Geist,"Helvetica Neue",Arial,sans-serif;text-transform:none;letter-spacing:normal}.row span{float:right;font:400 0.7rem/1.35 var(--mono);letter-spacing:-0.015rem}
+@media(max-width:899px){#app{grid-template-columns:minmax(0,1fr)}#view{height:56svh;min-height:380px}#side{border:0;border-top:1px solid var(--line);max-height:none;padding:16px}#top{padding:12px 16px}#top h1{font-size:1.25rem}#kp{gap:4px 18px}#kp b{font-size:1.25rem}}
+@media(max-width:560px){#lab span{display:none}#lab button{font-size:10px;padding:2px 6px}}
+</style>
+<header id="top"><div><h1>İskenderun Quantum</h1><p class="m" style="text-transform:none">Digital twin, simulated. Not connected to plant data.</p></div>
+<div id="kp"><div><span class="m">Slab output</span><b id="k1">–</b></div><div><span class="m">Liquid steel held</span><b id="k2">–</b></div><div><span class="m">Bottleneck</span><b id="k3">–</b></div></div></header>
+<main>
+<div id="app">
+<section id="view" aria-label="3D view of the works"><div id="lab"></div><div id="cam"><button id="simb" aria-pressed="false">Simulations</button><button id="vw">Simple view</button><button id="shell" aria-pressed="true" hidden>Building</button><button id="lb" aria-pressed="true">Labels</button><button id="home">Whole plant</button></div><p id="msg">Loading the 3D plant…</p></section>
+<aside id="side" aria-live="off"></aside>
+</div>
+
+<style>
+#ctl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px 48px;padding:22px 24px 30px;background:var(--wash)}
+#ctl h2,.sec h2{font-size:1.25rem;letter-spacing:-.03em;font-weight:300;margin-bottom:10px}
+#ctl h2,.sec h2{font-family:var(--mono);font-size:0.7rem;font-weight:400;line-height:1.5;letter-spacing:-.015rem;text-transform:uppercase;color:#FF5C00;margin-bottom:12px}
+.bt{display:flex;flex-wrap:wrap;gap:8px}.bt button{background:var(--bg);color:var(--ink)}.bt button[aria-pressed=true]{background:var(--hot);border-color:var(--hot);color:#fff}
+#clock{font:400 0.85rem var(--mono);letter-spacing:-0.015rem;align-self:center;margin-left:6px}
+.sl{display:grid;grid-template-columns:150px minmax(0,1fr) 104px;gap:12px;align-items:center;min-height:31px}.sl label{font:400 0.7rem/1.3 var(--mono);letter-spacing:-0.015rem;text-transform:uppercase;color:var(--dim)}.sl input{width:100%;height:30px;accent-color:var(--hot)}.sl output{text-align:right;font:400 0.75rem var(--mono);letter-spacing:-0.015rem}
+.ck{display:flex;gap:10px;align-items:center;min-height:31px;font:400 0.7rem/1.3 var(--mono);letter-spacing:-0.015rem;text-transform:uppercase}.ck input{width:16px;height:16px;accent-color:var(--hot)}
+@media(max-width:760px){#ctl{grid-template-columns:minmax(0,1fr);padding:18px 16px 24px}.sl{grid-template-columns:minmax(0,1fr) auto;gap:0 12px}.sl input{grid-row:2;grid-column:1/3}}
+</style>
+<section id="ctl">
+<div><h2>Break something</h2><div class="bt" id="flt"></div>
+<p id="what" style="margin-top:14px;min-height:3em"></p>
+<div class="bt" style="margin-top:14px"><button id="play" aria-pressed="false">Pause</button><button data-s="1">1 min/s</button><button data-s="5">5 min/s</button><button data-s="20">20 min/s</button><button id="reset">Reset</button><span id="clock"></span></div></div>
+<div><h2>Set the works</h2>
+<div class="sl"><label for="speed">Casting speed</label><input id="speed" type="range" min="0.7" max="2.6" step="0.05"><output for="speed"></output></div>
+<div class="sl"><label for="width">Slab width</label><input id="width" type="range" min="900" max="1800" step="50"><output for="width"></output></div>
+<div class="sl"><label for="scrapIn">Scrap arrivals</label><input id="scrapIn" type="range" min="0" max="18000" step="100"><output for="scrapIn"></output></div>
+<div class="sl"><label for="mill">Flat mill demand</label><input id="mill" type="range" min="0" max="15000" step="100"><output for="mill"></output></div>
+<div class="sl"><label for="ttt">Furnace cycle</label><input id="ttt" type="range" min="26" max="60" step="1"><output for="ttt"></output></div>
+<div class="sl"><label for="treat">Treatment time</label><input id="treat" type="range" min="12" max="60" step="1"><output for="treat"></output></div>
+<div class="sl"><label for="ladles">Ladles</label><input id="ladles" type="range" min="3" max="10" step="1"><output for="ladles"></output></div>
+<div class="sl"><label for="restart">Caster restart</label><input id="restart" type="range" min="15" max="120" step="1"><output for="restart"></output></div>
+<label class="ck"><input id="pace" type="checkbox">Match the furnaces and the caster to each other’s speed</label></div>
+</section>
+
+<style>
+.sec{padding:32px 24px}.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px 48px}
+.ch svg{display:block;width:100%;height:170px;overflow:visible}.ch text{font:10px var(--mono);fill:var(--dim)}
+#ev{max-height:230px;overflow:auto;border-top:1px solid var(--line)}#ev p{display:grid;grid-template-columns:84px minmax(0,1fr);gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:0.875rem}#ev .hot span+span{color:var(--hot)}
+table{border-collapse:collapse;width:100%;font-size:0.875rem}td,th{text-align:left;font-weight:400;vertical-align:top;padding:8px 16px 8px 0;border-top:1px solid var(--line)}td.a{color:var(--hot)}
+@media(max-width:760px){.sec{padding:26px 16px}.two{grid-template-columns:minmax(0,1fr)}table{font-size:0.875rem}td,th{padding-right:8px}}
+</style>
+<section class="sec two"><div class="ch"><h2>Slab output, last 12 hours</h2><svg id="c1" role="img" aria-label="Slab output in tonnes per hour"></svg></div><div class="ch"><h2>Liquid steel held, last 12 hours</h2><svg id="c2" role="img" aria-label="Liquid steel in ladles and tundish, tonnes"></svg></div></section>
+<section class="sec" style="padding-top:0"><h2>Event log</h2><div id="ev"></div></section>
+<section class="sec" style="background:var(--wash)"><h2>What is real here, and what is assumed</h2>
+<p style="max-width:68ch;margin-bottom:16px">The equipment and its ratings come from the supplier’s published order data. The site layout and the shapes of the equipment are drawn from general steelworks practice, not from plant drawings. Replace the orange rows with plant values before using any result for planning.</p>
+<table><thead><tr class="m"><th>Input</th><th>Value used</th><th>Basis</th></tr></thead><tbody id="basis"></tbody></table></section>
+</main>
+<style>
+#ctl .bt button,#flt button{color:var(--ink);background:var(--bg)}
+#ctl .bt button[aria-pressed=true],#flt button[aria-pressed=true]{color:#fff;background:var(--hot);border-color:var(--hot)}
+#cam button[aria-pressed=true]{color:var(--bg);background:var(--ink);border-color:var(--ink)}
+</style>
+<script src="vendor/three.min.js"></script>
+<script src="vendor/OrbitControls.js"></script>
+<script src="sim.js"></script><script src="studies.js"></script><script src="detail.js"></script><script src="simple.js"></script><script src="scene.js?v=ground"></script><script src="app-detail.js"></script>
+</body></html>

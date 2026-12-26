@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import Link from "next/link";
 import { useDayClock } from "@/components/plant-twin-kit";
 import { Plant3D } from "@/components/plant-3d";
 import { buildAsas3D } from "@/components/asas-facility-3d";
@@ -478,7 +479,7 @@ const cadence: Cadence = [
 export function AsasFacilityTwin() {
   const [scenario, setScenario] = useState<AsasScenario>(defaultAsasScenario);
   const plan = useMemo(() => buildAsasPlan(scenario), [scenario]);
-  const clk = useDayClock(6 * 60, 0.1, { live: true });
+  const clk = useDayClock(6 * 60, 0.1);
   const { t: time, m, setT } = clk;
   const [selected, setSelected] = useState<UnitId | null>(null);
   const set = <K extends keyof AsasScenario>(key: K, value: AsasScenario[K]) => setScenario((prev) => ({ ...prev, [key]: value }));
@@ -489,7 +490,15 @@ export function AsasFacilityTwin() {
 
   return (
     <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4" onClick={(event) => event.stopPropagation()}>
-      <ClockBar clockState={clk} note="ASAŞ Sakarya campus · one day" />
+      <ClockBar
+        clockState={clk}
+        note="ASAŞ Sakarya campus · one day"
+        trail={
+          <Link href="/aluminum/steel/detail" className={`${buttonBase} inline-flex items-center bg-foreground text-background hover:border-accent hover:bg-accent`}>
+            Detail view
+          </Link>
+        }
+      />
       <Plant3D build={buildAsas3D} state={{ plan, t: time }} selected={selected} onPick={(id) => toggle(id)} target={[94, 14]} plantWidth={300} ground={[240, 190]} />
 
       <div className="min-w-0 max-w-full overflow-x-auto border border-line bg-[#f9f9f9]">

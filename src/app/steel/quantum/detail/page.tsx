@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 export default function QuantumDetailPage() {
   return (
     <div className="flex min-h-[calc(100svh-72px)] flex-col bg-background">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-4 py-2 lg:px-9">
+      <div className="sticky top-[72px] z-30 flex flex-wrap items-center justify-between gap-2 border-b border-line bg-background px-4 py-2 lg:px-9">
         <p className="font-mono text-[0.7rem] tracking-[-0.015rem] text-muted uppercase">Steel · İskenderun Quantum · detail</p>
         <Link href="/verticals/steel?view=twin" className="font-mono text-[0.7rem] tracking-[-0.015rem] text-muted uppercase hover:text-foreground">
           Back to the steel twin

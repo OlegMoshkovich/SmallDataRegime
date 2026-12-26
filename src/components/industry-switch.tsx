@@ -1041,13 +1041,32 @@ function Twin() {
           <AluminumExtrusionTwin />
         </div>
       </TwinAccordion>
+      <TwinAccordion
+        id="asas-facility-twin"
+        kicker="ASAŞ Alüminyum · Akyazı and Karapürçek, one day"
+        summary="Campus twin of billet casting, seven presses, two anodize lines, eight Jumbo casters, the cold mill, foil, and paint."
+        open={open.has("asas-facility-twin")}
+        onToggle={() => toggle("asas-facility-twin")}
+      >
+        <Lede>
+          A campus twin of the two sites. Akyazı casts 6–14 inch billet,
+          homogenizes and ultrasonically checks it, and runs seven published
+          presses, two anodizing lines, powder coating, CNC, and assembly.
+          Karapürçek melts, mixes, and casts on eight Jumbo 3CM lines, then
+          cold-rolls, anneals, stretches, cuts, foils, and paints. Click a
+          unit, run the day, and switch on a furnace, press, caster,
+          anodize, mill, or foil stop.
+        </Lede>
+        <div className="mt-8">
+          <AsasFacilityTwin />
+        </div>
+      </TwinAccordion>
     </div>
   );
 }
 
 function Operators() {
   const [expanded, setExpanded] = useState<Set<string>>(() => new Set());
-  const [asasTwinOpen, setAsasTwinOpen] = useState(false);
 
   function toggle(company: string) {
     setExpanded((prev) => {
@@ -1233,30 +1252,6 @@ function Operators() {
           </tbody>
         </table>
       </div>
-      {expanded.has("ASAŞ Alüminyum") ? (
-        <div className="mt-6 min-w-0">
-          <TwinAccordion
-            id="asas-facility-twin"
-            kicker="ASAŞ Alüminyum · Akyazı and Karapürçek, one day"
-            summary="Campus twin of billet casting, seven presses, two anodize lines, eight Jumbo casters, the cold mill, foil, and paint."
-            open={asasTwinOpen}
-            onToggle={() => setAsasTwinOpen((open) => !open)}
-          >
-            <Lede>
-              A campus twin of the two sites. Akyazı casts 6–14 inch billet,
-              homogenizes and ultrasonically checks it, and runs seven published
-              presses, two anodizing lines, powder coating, CNC, and assembly.
-              Karapürçek melts, mixes, and casts on eight Jumbo 3CM lines, then
-              cold-rolls, anneals, stretches, cuts, foils, and paints. Click a
-              unit, run the day, and switch on a furnace, press, caster,
-              anodize, mill, or foil stop.
-            </Lede>
-            <div className="mt-8">
-              <AsasFacilityTwin />
-            </div>
-          </TwinAccordion>
-        </div>
-      ) : null}
     </Section>
   );
 }

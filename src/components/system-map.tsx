@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 
 export type Activity = "plan" | "ops" | "maint";
 type Filter = Activity | "all";
-type Selection = { kind: "system" | "iface"; id: string };
+type Selection = { kind: "system" | "iface" | "row" | "col"; id: string };
 
 export type System = {
   id: string;
@@ -126,11 +126,17 @@ export function SystemMap({
           : activityLabel[filter]
         : previous.kind === "system"
           ? byId[previous.id].name.split(" · ")[0]
-          : `Interface ${previous.id}`;
+          : previous.kind === "iface"
+            ? `Interface ${previous.id}`
+            : previous.kind === "row"
+              ? rows[Number(previous.id)].label
+              : stages[Number(previous.id)];
 
   const inFilter = (acts: Activity[]) => filter === "all" || acts.includes(filter);
   const focusSystem = selected?.kind === "system" ? selected.id : null;
   const focusIface = selected?.kind === "iface" ? Number(selected.id) : null;
+  const focusRow = selected?.kind === "row" ? Number(selected.id) : null;
+  const focusCol = selected?.kind === "col" ? Number(selected.id) : null;
 
   const related = useMemo(() => {
     if (focusSystem) {
@@ -141,8 +147,20 @@ export function SystemMap({
       const f = ifaces.find((i) => i.n === focusIface)!;
       return { ifaces: new Set([f.n]), systems: new Set(ends(f)) };
     }
+    if (focusRow !== null) {
+      const ids = systems.filter((s) => s.row === focusRow).map((s) => s.id);
+      const inRow = new Set(ids);
+      const list = ifaces.filter((f) => ends(f).every((id) => inRow.has(id)));
+      return { ifaces: new Set(list.map((f) => f.n)), systems: inRow };
+    }
+    if (focusCol !== null) {
+      const ids = systems.filter((s) => s.span[0] <= focusCol && s.span[1] >= focusCol).map((s) => s.id);
+      const inCol = new Set(ids);
+      const list = ifaces.filter((f) => Math.floor(f.x) === focusCol && ends(f).every((id) => inCol.has(id)));
+      return { ifaces: new Set(list.map((f) => f.n)), systems: inCol };
+    }
     return null;
-  }, [focusSystem, focusIface, ifaces]);
+  }, [focusSystem, focusIface, focusRow, focusCol, ifaces, systems]);
 
   const systemOn = (s: System) => (related ? related.systems.has(s.id) : inFilter(s.activities));
   const ifaceOn = (f: Iface) => (related ? related.ifaces.has(f.n) : inFilter(f.activities));
@@ -182,7 +200,7 @@ export function SystemMap({
             </button>
           </>
         ) : null}
-        <span className="ml-auto font-mono text-[0.7rem] text-muted">Click a system or a numbered interface</span>
+        <span className="ml-auto font-mono text-[0.7rem] text-muted">Click a row, a column, a system, or a numbered interface</span>
       </div>
 
       <div className="min-w-0 max-w-full overflow-x-auto border border-line bg-surface">
@@ -196,27 +214,41 @@ export function SystemMap({
             </marker>
           </defs>
 
-          {stages.map((st, i) => (
-            <g key={st}>
-              <rect x={X0 + i * COL} y={8} width={COL} height={height - 12} fill={i % 2 ? "#faf9f8" : "#ffffff"} />
-              <text x={X0 + i * COL + COL / 2} y={30} textAnchor="middle" className="fill-foreground font-mono text-[10px] uppercase">
-                {st}
-              </text>
-            </g>
-          ))}
+          {stages.map((st, i) => {
+            const on = focusCol === i;
+            return (
+              <g
+                key={st}
+                className="cursor-pointer"
+                onClick={() => (on ? goBack() : select({ kind: "col", id: String(i) }))}
+              >
+                <rect x={X0 + i * COL} y={8} width={COL} height={height - 12} fill={on ? "#fff1e8" : i % 2 ? "#faf9f8" : "#ffffff"} />
+                <rect x={X0 + i * COL} y={8} width={COL} height={TOP - 16} fill="transparent" />
+                <text x={X0 + i * COL + COL / 2} y={30} textAnchor="middle" className={`font-mono text-[10px] uppercase ${on ? "fill-accent" : "fill-foreground"}`}>
+                  {st}
+                </text>
+              </g>
+            );
+          })}
           <path d={`M${X0},${TOP - 8} H1190`} stroke="#d6d3d2" />
 
-          {rows.map((r, i) => (
-            <g key={r.label}>
-              <path d={`M10,${rowY(i) + BOX + GAP / 2} H1190`} stroke="#eeecea" />
-              <text x={14} y={rowY(i) + 14} className={`font-mono text-[10px] uppercase ${r.level === "overlay" ? "fill-accent" : "fill-foreground"}`}>
-                {r.label}
-              </text>
-              <text x={14} y={rowY(i) + 27} className="fill-muted font-mono text-[9px]">
-                {r.level === "overlay" ? "agent layer" : `ISA-95 ${r.level}`}
-              </text>
-            </g>
-          ))}
+          {rows.map((r, i) => {
+            const on = focusRow === i;
+            return (
+              <g key={r.label}>
+                <path d={`M10,${rowY(i) + BOX + GAP / 2} H1190`} stroke="#eeecea" />
+                <g className="cursor-pointer" onClick={() => (on ? goBack() : select({ kind: "row", id: String(i) }))}>
+                  <rect x={4} y={rowY(i) - 4} width={X0 - 12} height={BOX + 8} fill={on ? "#fff1e8" : "transparent"} />
+                  <text x={14} y={rowY(i) + 14} className={`font-mono text-[10px] uppercase ${on || r.level === "overlay" ? "fill-accent" : "fill-foreground"}`}>
+                    {r.label}
+                  </text>
+                  <text x={14} y={rowY(i) + 27} className="fill-muted font-mono text-[9px]">
+                    {r.level === "overlay" ? "agent layer" : `ISA-95 ${r.level}`}
+                  </text>
+                </g>
+              </g>
+            );
+          })}
 
           {ifaces.map((f) => {
             const g = geometry(f);
@@ -240,11 +272,14 @@ export function SystemMap({
 
           {systems.map((s) => {
             const on = systemOn(s);
-            const picked = focusSystem === s.id;
+            const inSlice =
+              (focusRow !== null && s.row === focusRow) ||
+              (focusCol !== null && s.span[0] <= focusCol && s.span[1] >= focusCol);
+            const picked = focusSystem === s.id || inSlice;
             const linked = !picked && (related?.systems.has(s.id) ?? false);
             const w = boxW(s);
             return (
-              <g key={s.id} opacity={on ? 1 : 0.22} className="cursor-pointer" onClick={() => (picked ? goBack() : select({ kind: "system", id: s.id }))}>
+              <g key={s.id} opacity={on ? 1 : 0.22} className="cursor-pointer" onClick={() => (focusSystem === s.id ? goBack() : select({ kind: "system", id: s.id }))}>
                 <rect
                   x={boxX(s)}
                   y={rowY(s.row)}
@@ -335,6 +370,46 @@ export function SystemMap({
                 ))}
               </div>
             </>
+          ) : focusRow !== null ? (
+            <>
+              <p className="font-mono text-[0.7rem] tracking-[-0.015rem] text-muted uppercase">
+                Row · {rows[focusRow].level === "overlay" ? "agent layer" : `ISA-95 ${rows[focusRow].level}`}
+              </p>
+              <h3 className="mt-1 text-xl tracking-[-0.03em] text-foreground">{rows[focusRow].label}</h3>
+              <p className="mt-3 text-sm leading-relaxed text-foreground">
+                {systems.filter((s) => s.row === focusRow).length} systems on this layer. Every box in the row is selected.
+              </p>
+              <ul className="mt-3 grid gap-1.5">
+                {systems
+                  .filter((s) => s.row === focusRow)
+                  .map((s) => (
+                    <li key={s.id}>
+                      <button type="button" onClick={() => select({ kind: "system", id: s.id })} className="text-left text-sm text-foreground underline decoration-line underline-offset-2 hover:text-accent">
+                        {s.name}
+                      </button>
+                    </li>
+                  ))}
+              </ul>
+            </>
+          ) : focusCol !== null ? (
+            <>
+              <p className="font-mono text-[0.7rem] tracking-[-0.015rem] text-muted uppercase">Column · process stage</p>
+              <h3 className="mt-1 text-xl tracking-[-0.03em] text-foreground">{stages[focusCol]}</h3>
+              <p className="mt-3 text-sm leading-relaxed text-foreground">
+                {systems.filter((s) => s.span[0] <= focusCol && s.span[1] >= focusCol).length} systems in this stage. Every box in the column is selected.
+              </p>
+              <ul className="mt-3 grid gap-1.5">
+                {systems
+                  .filter((s) => s.span[0] <= focusCol && s.span[1] >= focusCol)
+                  .map((s) => (
+                    <li key={s.id}>
+                      <button type="button" onClick={() => select({ kind: "system", id: s.id })} className="text-left text-sm text-foreground underline decoration-line underline-offset-2 hover:text-accent">
+                        {s.name}
+                      </button>
+                    </li>
+                  ))}
+              </ul>
+            </>
           ) : detailIface ? (
             <>
               <p className="font-mono text-[0.7rem] tracking-[-0.015rem] text-muted uppercase">Interface {detailIface.n}</p>
@@ -368,7 +443,7 @@ export function SystemMap({
                   <b className="font-medium">Columns</b> are process stages, left to right as the {material} moves.
                 </li>
                 <li>
-                  <b className="font-medium">Rows</b> are software layers, from ERP (days) at the top to sensors (milliseconds) at the bottom.
+                  <b className="font-medium">Rows</b> are software layers, from ERP (days) at the top to sensors (milliseconds) at the bottom. Click a row or a column to select every system in it.
                 </li>
                 <li>
                   <b className="font-medium">Each box</b> spans the stages that system touches. Dots show whether it serves planning, operations, or maintenance.

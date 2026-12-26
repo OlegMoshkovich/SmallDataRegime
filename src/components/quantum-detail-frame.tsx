@@ -111,7 +111,7 @@ export function QuantumDetailFrame() {
     <iframe
       ref={frame}
       title="İskenderun Quantum detailed twin"
-      src="/quantum-twin/detail.html?v=seckicker"
+      src="/quantum-twin/detail.html?v=nohome"
       className="h-[calc(100svh-7.5rem)] w-full border-0"
     />
   );

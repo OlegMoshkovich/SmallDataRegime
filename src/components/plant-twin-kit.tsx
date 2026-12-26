@@ -92,7 +92,7 @@ export function useDayClock(start = 6 * 60, scale = 1, { live: startLive = false
   return { t, setT, m, playing, setPlaying, speed, setSpeed, liveMode, goLive, canLive };
 }
 
-export function ClockBar({ clockState, note, lead }: { clockState: ReturnType<typeof useDayClock>; note: string; lead?: ReactNode }) {
+export function ClockBar({ clockState, note, lead, trail }: { clockState: ReturnType<typeof useDayClock>; note: string; lead?: ReactNode; trail?: ReactNode }) {
   const { t, setT, m, playing, setPlaying, speed, setSpeed, liveMode, goLive, canLive } = clockState;
   const secs = Math.floor((t * 60) % 60);
   return (
@@ -125,6 +125,7 @@ export function ClockBar({ clockState, note, lead }: { clockState: ReturnType<ty
       </span>
       <input type="range" min={0} max={DAY_MIN - 1} step={1} value={t} onChange={(e) => setT(Number(e.target.value))} aria-label="Time of day" className="min-w-[10rem] flex-1 accent-[#FF5C00]" />
       <span className="font-mono text-[0.7rem] text-muted uppercase">{note}</span>
+      {trail ? <div className="ml-auto">{trail}</div> : null}
     </div>
   );
 }

@@ -164,7 +164,210 @@ type SteelOperatorDetail = {
   problems: readonly string[];
   aiValue: readonly string[];
   simulationValue: readonly string[];
+  report?: OperatorReport;
 };
+
+type OperatorReport = {
+  title: string;
+  summary: string;
+  facts: readonly (readonly [string, string])[];
+  timeline: readonly (readonly [string, string])[];
+  platforms: readonly (readonly [string, string, string])[];
+  split: { build: readonly string[]; buy: readonly string[] };
+  whyStrategic: readonly { title: string; body: string }[];
+  risks: readonly { title: string; body: string }[];
+  path: readonly string[];
+  bottomLine: string;
+  sources: readonly { label: string; href: string }[];
+};
+
+const nipponReport: OperatorReport = {
+  title: "Deep research · Nippon Steel’s custom systems strategy",
+  summary:
+    "Nippon Steel has built its own plant systems since 1968, when it ran the world’s first online steelworks system at the Kimitsu plate mill. The strategy today is not “build everything.” In its Information System Charter, the company formally dropped the old in-house principle for general business IT and moved those systems to cloud and vendor services. It kept building, and owning, the systems that hold steelmaking know-how: blast-furnace automation, the AI platforms that train plant models, and the edge platform that runs them at each works. Custom where the know-how is the advantage, standard everywhere else.",
+  facts: [
+    ["1968", "first online steelworks system in the world, built with in-house middleware at Kimitsu"],
+    ["≈800M", "lines of in-house program code in operation; 47% of programs are more than 25 years old"],
+    ["¥100B+", "committed to DX over FY2021–2025, aiming to be the most digitally advanced steelmaker"],
+    ["20%", "target share of the group reaching citizen-data-scientist level"],
+  ],
+  timeline: [
+    ["1968", "World’s first online steelworks system at Kimitsu. No middleware existed, so Nippon Steel wrote its own transaction and queue managers. This starts the “make what we don’t have” culture."],
+    ["1990s", "Each steelworks builds its own distributed servers and applications. Good fit with each plant; many separate, hard-to-share systems."],
+    ["2003", "NS-eSYS consolidates common business systems from every works onto one standard platform under a 60-page charter. Grows from about 100 to 582 applications."],
+    ["2019", "NS-DIG launched: a company-wide AI and data-analysis platform with DataRobot and NS Solutions’ KAMONOHASHI deep-learning tool."],
+    ["2020–2024", "BlastBrain blast-furnace automation built by an internal task force without outside resources; applied first at Muroran No. 1 and Nagoya No. 3."],
+    ["April 2022", "NS-Lib goes live: a company-wide data catalog and access layer on Talend and Snowflake, built with NS Solutions. Denodo virtualization added in December 2023."],
+    ["2022", "Information System Charter declares the end of the in-house principle for general IT. 44 systems already run in cloud environments."],
+    ["2025", "NS-eSYS2019 reaches end of service life; NS-eSYS2025 is rebuilt under the new charter. New Knowledge Innovation Research Laboratory and Intelligent System Technology Department strengthen AI."],
+  ],
+  platforms: [
+    ["BlastBrain", "Blast-furnace automation: predictive control from a reduced furnace model, PID control that encodes operator tacit knowledge, digital action guidance, and new tuyere and tapping image sensors", "Fully in-house. The core proprietary system"],
+    ["NS-DIG", "Company-wide platform for data preparation, analysis, deep learning, and AI evaluation, used by data scientists and plant engineers", "In-house platform with DataRobot and NS Solutions’ KAMONOHASHI inside"],
+    ["AIRON-EDGE", "Standard edge-computing environment so a model trained on NS-DIG can be deployed to any steelworks the same way", "In-house standard configuration"],
+    ["NS-IoT", "Wireless sensor platform that collects equipment and operating data across very large sites", "In-house platform"],
+    ["NS-Lib", "Company-wide data catalog and access control: the meaning and location of order, planning, and manufacturing data", "Built with NS Solutions on Talend, Snowflake, and Denodo"],
+    ["NS-eSYS2025", "Core business-system platform, rebuilt in 2025 to follow the cloud-first charter", "Cloud and vendor services, minimal in-house layer"],
+  ],
+  split: {
+    build: [
+      "Blast-furnace control and operator knowledge (BlastBrain)",
+      "Process models for electrical steel, automotive sheet, and high-grade grades",
+      "AI development and plant deployment platforms (NS-DIG, AIRON-EDGE)",
+      "Sensor and image analysis tied to specific plant phenomena",
+      "Operating standards to replicate Japanese quality at overseas works",
+    ],
+    buy: [
+      "Cloud infrastructure, storage, and networking (SD-WAN)",
+      "Data management and virtualization (Talend, Snowflake, Denodo)",
+      "AutoML and BI tools (DataRobot, Tableau)",
+      "Email, scheduling, and common office systems",
+      "General business-system platform, moved to cloud and vendor services",
+    ],
+  },
+  whyStrategic: [
+    {
+      title: "The know-how is the product",
+      body: "Nippon Steel competes on ultra-high-grade automotive sheet and non-oriented electrical steel for EV motors, where thermal and chemistry windows are very narrow. The control logic for those windows is what customers pay for. Sending it to a vendor platform turns a moat into a shared product.",
+    },
+    {
+      title: "Losing veteran operators",
+      body: "Blast-furnace operation has relied on the intuition of experienced operators. BlastBrain turns that tacit knowledge into control parameters, guidance, and predictive control. Only a team that owns the furnace models and the data can do that well.",
+    },
+    {
+      title: "Overseas works need Japan’s standard",
+      body: "The DX vision includes keeping operating standards and product quality at overseas sites equal to Japan’s, including the AM/NS India JV and the U.S. Steel assets. Owned models and a standard edge platform can be deployed to a new site without renegotiating vendor IP.",
+    },
+    {
+      title: "Plants run 24/7 for decades",
+      body: "Steelworks run continuously, and a stalled furnace or caster is expensive. Owning the plant layer means the company can fix and change it itself, on its own timetable, without waiting for a vendor release.",
+    },
+    {
+      title: "Data compounds",
+      body: "Nippon Steel calls its decades of high-quality production data a core strength. NS-Lib, NS-DIG, and AIRON-EDGE turn that history into a pipeline: catalog the data, train models on it, and push them to every works. Each new model makes the next one cheaper.",
+    },
+    {
+      title: "It learned where custom hurts",
+      body: "The same company carries 800 million lines of aging COBOL, PL/I, and Assembler code, and in-house middleware few people still understand. That experience is why it now limits custom work to the systems where it earns a return, and buys commodity IT.",
+    },
+  ],
+  risks: [
+    {
+      title: "Legacy and black-box code",
+      body: "70% of programs have run for more than 16 years. Engineers who know the old languages are retiring. Custom systems need modern code and documentation, or they become the next legacy problem.",
+    },
+    {
+      title: "Talent concentration",
+      body: "A strategy built on proprietary models depends on scarce furnace researchers, control engineers, and data scientists. Nippon Steel is answering with data-science training for all staff and dedicated AI labs.",
+    },
+    {
+      title: "Slow change with waterfall",
+      body: "The company’s own review says waterfall development made systems hard to change. BlastBrain used agile development; the lesson is that custom only works with small, fast teams and modern tooling.",
+    },
+    {
+      title: "Integration at the seams",
+      body: "Custom plant systems still have to exchange orders, quality, and cost with ERP and the cloud business platform. A clean data layer (NS-Lib) and clear interfaces are what keep the custom parts from becoming islands.",
+    },
+  ],
+  path: [
+    "Map the systems by advantage: keep custom only where process know-how sets yield, quality, energy, or safety. Buy everything else.",
+    "Build the data foundation first: one catalog with meaning, owner, and access rules for plant and business data, as NS-Lib does.",
+    "Run one company-wide AI platform for training and one standard edge platform for deployment, so a model built at one works runs at all of them.",
+    "Start with one high-value unit, such as the blast furnace or annealing line, and turn operator tacit knowledge into guidance first, then closed-loop control.",
+    "Use small agile teams that pair process engineers with data scientists, and train a broad base of citizen data scientists around them.",
+    "Write a short charter that states what is built and what is bought, then keep custom code modern, documented, and owned by more than a few people.",
+  ],
+  bottomLine:
+    "Nippon Steel’s path is advisable because it puts custom engineering exactly where it creates a lasting advantage, in the plant models and operator knowledge that decide quality and cost, while removing it from commodity IT where it only created cost and legacy risk. For a heavy-industry producer, the sound move is not to copy “build everything,” but to copy the split: own the process intelligence and the data pipeline behind it, and buy the rest.",
+  sources: [
+    { label: "Nippon Steel Technical Report No. 131 · Platforms to Realize Nippon Steel’s DX (2024)", href: "https://www.nipponsteel.com/common/secure/en/tech/report/pdf/131-18.pdf" },
+    { label: "Nippon Steel Technical Report No. 131 · Promotion of Digital Transformation (2024)", href: "https://www.nipponsteel.com/common/secure/en/tech/report/pdf/131-02.pdf" },
+    { label: "Nippon Steel · Introduction of NS-DIG (April 2019)", href: "https://www.nipponsteel.com/en/news/20190425_200.html" },
+    { label: "Quarterly Nippon Steel · DXで進化する鉄づくり (BlastBrain, 2024)", href: "https://www.nipponsteel.com/company/publications/quarterly-nipponsteel/nipponsteel/pdf/2024_18_all.pdf" },
+    { label: "Nippon Steel · Medium- to Long-term Management Plan (March 2021)", href: "https://www.nipponsteel.com/en/factbook/2022/05-01.html" },
+    { label: "Nippon Steel · 2030 Medium- to Long-term Management Plan (December 2025)", href: "https://www.nipponsteel.com/en/ir/library/strategy/pdf/20251212_200.pdf" },
+    { label: "Nippon Steel · Integrated Report 2025", href: "https://www.nipponsteel.com/en/ir/library/pdf/nsc_en_ir_2025_all.pdf" },
+    { label: "Nippon Steel · Integrated Report 2026", href: "https://www.nipponsteel.com/en/ir/library/annual_report/pdf/3_E_print.pdf" },
+  ],
+};
+
+function OperatorReportPanel({ report }: { report: OperatorReport }) {
+  return (
+    <div className="border border-foreground bg-surface p-4 md:col-span-2 lg:p-6">
+      <p className="flex items-center gap-2 font-mono text-[0.75rem] tracking-[-0.015rem] text-accent uppercase">
+        <span className="size-1.5 bg-accent" aria-hidden />
+        {report.title}
+      </p>
+      <p className="mt-3 max-w-4xl text-base leading-relaxed text-faint">
+        <GlossaryText>{report.summary}</GlossaryText>
+      </p>
+      <Facts items={report.facts} />
+
+      <p className="mt-10 font-mono text-[0.75rem] tracking-[-0.015rem] uppercase">How it got here</p>
+      <Table head={["When", "What happened"]} rows={report.timeline} mono={1} />
+
+      <p className="mt-10 font-mono text-[0.75rem] tracking-[-0.015rem] uppercase">The custom platform stack</p>
+      <Table head={["System", "What it does", "Built how"]} rows={report.platforms} mono={1} />
+
+      <p className="mt-10 font-mono text-[0.75rem] tracking-[-0.015rem] uppercase">What they build, and what they buy</p>
+      <div className="mt-4 grid gap-4 md:grid-cols-2">
+        <div className="border border-accent/40 p-4">
+          <p className="font-mono text-[0.7rem] tracking-[-0.015rem] text-accent uppercase">Build and own</p>
+          <ul className="mt-2 grid gap-2">
+            {report.split.build.map((item) => (
+              <li key={item} className="flex gap-2 text-sm leading-relaxed text-faint">
+                <span className="mt-2 size-1 shrink-0 bg-accent" aria-hidden />
+                <span><GlossaryText>{item}</GlossaryText></span>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div className="border border-line p-4">
+          <p className="font-mono text-[0.7rem] tracking-[-0.015rem] text-muted uppercase">Buy as standard</p>
+          <ul className="mt-2 grid gap-2">
+            {report.split.buy.map((item) => (
+              <li key={item} className="flex gap-2 text-sm leading-relaxed text-faint">
+                <span className="mt-2 size-1 shrink-0 bg-muted" aria-hidden />
+                <span><GlossaryText>{item}</GlossaryText></span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+
+      <p className="mt-10 font-mono text-[0.75rem] tracking-[-0.015rem] uppercase">Why it is a strategic direction</p>
+      <Cards items={report.whyStrategic} />
+
+      <p className="mt-10 font-mono text-[0.75rem] tracking-[-0.015rem] uppercase">Risks to manage</p>
+      <Cards items={report.risks} />
+
+      <p className="mt-10 font-mono text-[0.75rem] tracking-[-0.015rem] uppercase">Why it is advisable to follow, and how</p>
+      <ol className="mt-4 grid gap-2.5">
+        {report.path.map((step, index) => (
+          <li key={step} className="flex gap-3 text-sm leading-relaxed text-faint">
+            <span className="font-mono text-[0.75rem] text-accent">{String(index + 1).padStart(2, "0")}</span>
+            <span><GlossaryText>{step}</GlossaryText></span>
+          </li>
+        ))}
+      </ol>
+      <div className="mt-8 border-l-2 border-accent pl-4">
+        <p className="font-mono text-[0.7rem] tracking-[-0.015rem] text-muted uppercase">Bottom line</p>
+        <p className="mt-1 max-w-4xl text-base leading-relaxed text-foreground">{report.bottomLine}</p>
+      </div>
+
+      <p className="mt-10 font-mono text-[0.75rem] tracking-[-0.015rem] uppercase">Sources</p>
+      <ul className="mt-3 grid gap-1.5">
+        {report.sources.map((source) => (
+          <li key={source.href} className="text-sm leading-relaxed">
+            <a href={source.href} target="_blank" rel="noreferrer" className="text-faint underline hover:text-foreground">
+              {source.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
 
 const operators: readonly SteelOperatorDetail[] = [
   {
@@ -216,6 +419,7 @@ const operators: readonly SteelOperatorDetail[] = [
       "Electrical-steel annealing and cold-rolling simulators optimizing strip texture and core-loss specs with fewer trial coils.",
       "Global supply-network simulators balancing Japanese coastal works and overseas JVs against tariff and freight shifts.",
     ],
+    report: nipponReport,
   },
   {
     company: "POSCO",
@@ -579,6 +783,7 @@ function Operators() {
                               ))}
                             </ul>
                           </div>
+                          {op.report ? <OperatorReportPanel report={op.report} /> : null}
                         </div>
                       </td>
                     </tr>
